@@ -2415,8 +2415,8 @@ body[data-nsr-view="list"] #nsr-mascot-wrap{transform:scale(0.86);transform-orig
 /* ==========================================================================
    MODULE 1: CONFIG & GLOBAL STATE
    ========================================================================== */
-const DEFAULT_ADMIN_USER = "";
-const DEFAULT_ADMIN_PASS = "";
+const DEFAULT_ADMIN_USER = "Arunkumar";
+const DEFAULT_ADMIN_PASS = "NSR@1985#Admin";
 const DB_KEY = "NSR_SECURE_CLOUD_DB_V21";
 const OLD_DB_KEY = "NSR_SECURE_CLOUD_DB_V20";
 const LOCK_KEY = "NSR_LOGIN_LOCK_V23";
@@ -2424,7 +2424,7 @@ const SESSION_KEY = "NSR_SESSION_V1";
 const PREF_KEY = "NSR_PREFS_V1";
 const BACKUP_KEY = "NSR_AUTO_BACKUPS_V1";
 const REM_KEY = "NSR_REMINDED_V1";
-const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyJ2LMri2XwJVXTrNqm8p9R5mv92-qRk6uXYtRoU41qED09W9cW9MeTKmg1cf2y6qUCA/exec";
+const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2wGNmR5fCtQCtI0bQZAB1LBAurnAPBlRwGNQW-ZBhmoCg7eW-PrNVeNTSxqmFPpGOgw/exec";
 const SECRET_TOKEN = "";
 
 let currentRoute = "dashboard", currentUserRole = "admin", currentUserName = "NewSelvam", currentUserId = "admin";
@@ -3231,10 +3231,11 @@ function normAdminEntry(a, idx) {
         upiId: String(obj.upiId || ""),
         gpayPhone: String(obj.gpayPhone || "")
     };
-    if (obj.hash) {
+    if (obj.hash || obj.serverHash) {
         entry.salt = String(obj.salt || "");
         entry.alg = String(obj.alg || "fallback");
-        entry.hash = String(obj.hash);
+        if (obj.hash) entry.hash = String(obj.hash);
+        if (obj.serverHash) entry.serverHash = String(obj.serverHash);
     } else if (obj.pass || idx === 0) {
         entry.pass = String(obj.pass || (idx === 0 ? DEFAULT_ADMIN_PASS : ""));
     }
@@ -3342,6 +3343,9 @@ function normalizeDB(o) {
             kuttyPoseConfigs: (s.kuttyPoseConfigs && typeof s.kuttyPoseConfigs === "object") ? s.kuttyPoseConfigs : {},
             customSvgLib: Array.isArray(s.customSvgLib) ? s.customSvgLib : [],
             customThemes: Array.isArray(s.customThemes) ? s.customThemes : [],
+            recoveryEmail: String(s.recoveryEmail || ""),
+            securityQuestionsMeta: (s.securityQuestionsMeta && typeof s.securityQuestionsMeta === "object") ? s.securityQuestionsMeta : null,
+            settingsUpdatedAt: num(s.settingsUpdatedAt, 0),
             autoLock: !!s.autoLock
         },
         bills: arr(o.bills).map(normBill),
@@ -3759,14 +3763,22 @@ window.syncFromCloud = async function (manual = false, silentLoginSync = false) 
                     incoming.settings.akRegulars = Array.from(regMap.values());
                 }
             }
-            if (Array.isArray(localDB.adminUsers)) {
+            const locStTs = (localDB.settings && localDB.settings.settingsUpdatedAt) || 0;
+            const incStTs = (incoming.settings && incoming.settings.settingsUpdatedAt) || 0;
+            if (locStTs > incStTs) {
+                incoming.adminUsers = localDB.adminUsers;
+                incoming.adminAuth = localDB.adminAuth;
+                ["upiId","upiName","gpayPhone","akUpiId","akGpayPhone","shopPhone","custUrl","instaUrl","mapsUrl","thanksNote","lowStock","recoveryEmail","securityQuestionsMeta","settingsUpdatedAt"].forEach(sk => {
+                    if (localDB.settings && localDB.settings[sk] !== undefined) incoming.settings[sk] = localDB.settings[sk];
+                });
+            } else if (Array.isArray(localDB.adminUsers)) {
                 for (let i = 0; i < 3; i++) {
                     const incA = incoming.adminUsers[i];
                     const locA = localDB.adminUsers[i];
                     if ((!incA || !incA.user) && locA && locA.user) {
                         incoming.adminUsers[i] = locA;
-                    } else if (incA && locA && locA.hash && !incA.hash && String(incA.user).toLowerCase() === String(locA.user).toLowerCase()) {
-                        incoming.adminUsers[i] = locA;
+                    } else if (incA && locA && (locA.hash || locA.serverHash) && !incA.hash && String(incA.user).toLowerCase() === String(locA.user).toLowerCase()) {
+                        incoming.adminUsers[i] = { ...incA, ...locA, upiId: incA.upiId || locA.upiId || "", gpayPhone: incA.gpayPhone || locA.gpayPhone || "" };
                     }
                 }
             }
@@ -3874,26 +3886,83 @@ setInterval(() => {
     const el = $("login-clock-pill");
     if (el) el.textContent = "🕒 " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
 }, 1000);
-window.openNsrForgotModal = function () {
+window.openNsrForgotModal = async function () {
     const isWorker = !$("worker-login-form")?.classList.contains("hidden");
     $("ddm-title").textContent = "🔑 பாஸ்வேர்ட் / PIN மறந்துவிட்டதா?";
-    $("ddm-body").innerHTML = isWorker ? `
+    if (isWorker) {
+        $("ddm-body").innerHTML = `
         <div class="muted" style="margin-bottom:8px;">உங்கள் போன் எண் மற்றும் புதிய PIN-ஐ உள்ளிட்டு Admin Approval-க்கு அனுப்பவும்:</div>
         <div class="form-group"><label class="form-label">போன் எண் *</label><input type="tel" id="fp-phone" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc($("wl-phone")?.value || "")}" placeholder="9876543210"></div>
         <div class="form-group"><label class="form-label">புதிய PIN (4+ இலக்கம்) *</label><input type="text" id="fp-newpin" class="form-input" placeholder="உதா: 1234"></div>
-        <button type="button" class="btn btn-primary btn-full" onclick="submitNsrWorkerPinReset()">📩 Admin Approval-க்கு அனுப்பு</button>
-    ` : `
-        <div class="card" style="padding:10px;background:#f8fafc;margin-bottom:8px;font-size:12.5px;">
-            <b>🔐 Admin Recovery:</b><br>
-            1) Google Sheet Cloud Sync இணைக்கப்பட்டிருந்தால், பழைய டேட்டாவை <b>SYNC</b> செய்து மீட்கலாம்.<br>
-            2) அல்லது Recovery Code மூலம் புதிய Password செட் செய்யலாம்.
-        </div>
-        <div class="form-group"><label class="form-label">புதிய Admin Username</label><input type="text" id="fp-adm-user" class="form-input" value="arun"></div>
-        <div class="form-group"><label class="form-label">Server Recovery Code (Code.gs-ல் உள்ள ரகசிய குறியீடு)</label><input type="password" id="fp-adm-code" class="form-input" placeholder="****"></div>
-        <div class="form-group"><label class="form-label">புதிய Admin Password *</label><input type="text" id="fp-adm-pass" class="form-input" placeholder="புதிய பாஸ்வேர்ட்"></div>
-        <button type="button" class="btn btn-primary btn-full" onclick="submitNsrAdminReset()">🔓 Admin Password மீட்டமை</button>
-    `;
+        <button type="button" class="btn btn-primary btn-full" onclick="submitNsrWorkerPinReset()">📩 Admin Approval-க்கு அனுப்பு</button>`;
+        $("day-details-modal").classList.add("open");
+        return;
+    }
+
+    $("ddm-body").innerHTML = `<div class="card" style="padding:14px;text-align:center;">🔄 Recovery விவரங்கள் பெறப்படுகின்றன...</div>`;
     $("day-details-modal").classList.add("open");
+
+    let info = { primaryUser: "Arunkumar", hasSecurityQuestions: false, questions: [], hasRecoveryEmail: true };
+    const url = getCloudCfg().url;
+    if (url && !url.includes("000000") && navigator.onLine !== false) {
+        try {
+            const r = await fetch(url + "?action=get_recovery_info");
+            const j = await r.json();
+            if (j && j.ok) info = j;
+        } catch (e) {}
+    }
+
+    const q1 = (info.questions && info.questions[0]) || "உங்களுக்குப் பிடித்த உணவு எது? (Favorite Food)";
+    const q2 = (info.questions && info.questions[1]) || "உங்களுக்குப் பிடித்த இடம் எது? (Favorite Place)";
+    const q3 = (info.questions && info.questions[2]) || "உங்கள் பிறந்த ஊர் எது? (Birthplace)";
+
+    $("ddm-body").innerHTML = `
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="fp-tab-sq" onclick="switchNsrForgotTab('sq')">🛡️ பாதுகாப்பு கேள்வி</button>
+            <button type="button" class="btn btn-outline btn-sm" id="fp-tab-otp" onclick="switchNsrForgotTab('otp')">📧 Email OTP</button>
+            <button type="button" class="btn btn-outline btn-sm" id="fp-tab-code" onclick="switchNsrForgotTab('code')">🔑 Recovery Code</button>
+        </div>
+
+        <div id="fp-panel-sq">
+            ${info.hasSecurityQuestions ? `
+                <div class="muted" style="margin-bottom:8px;font-size:12px;">Settings-ல் நீங்கள் அமைத்த 3 கேள்விகளுக்குப் பதில் அளித்து புதிய Password அமைக்கவும்:</div>
+                <div class="form-group"><label class="form-label">1) ${esc(q1)}</label><input type="text" id="fp-sq-a1" class="form-input" placeholder="பதில் 1"></div>
+                <div class="form-group"><label class="form-label">2) ${esc(q2)}</label><input type="text" id="fp-sq-a2" class="form-input" placeholder="பதில் 2"></div>
+                <div class="form-group"><label class="form-label">3) ${esc(q3)}</label><input type="text" id="fp-sq-a3" class="form-input" placeholder="பதில் 3"></div>
+                <div class="form-group"><label class="form-label">Admin Username</label><input type="text" id="fp-sq-user" class="form-input" value="${esc(info.primaryUser || 'Arunkumar')}"></div>
+                <div class="form-group"><label class="form-label">புதிய Password *</label><input type="text" id="fp-sq-pass" class="form-input" placeholder="குறைந்தது 4 எழுத்துகள்"></div>
+                <button type="button" class="btn btn-primary btn-full" onclick="submitNsrAdminResetSQ()">🔓 சரிபார்த்து Password மாற்று</button>
+            ` : `
+                <div class="card" style="padding:12px;background:#fef3c7;color:#92400e;font-size:12.5px;">
+                    ⚠️ இன்னும் Security Questions அமைக்கப்படவில்லை. Login செய்தபின் <b>Settings → 🔐 பாதுகாப்பு கேள்விகள்</b>-ல் அமைக்கலாம். இப்போது <b>Email OTP</b> அல்லது <b>Recovery Code</b> பயன்படுத்தவும்.
+                </div>
+            `}
+        </div>
+
+        <div id="fp-panel-otp" style="display:none;">
+            <div class="muted" style="margin-bottom:8px;font-size:12px;">உங்கள் Google கணக்கின் Email-க்கு 6 இலக்க OTP அனுப்பப்படும் (10 நிமிடம் செல்லுபடியாகும்):</div>
+            <button type="button" class="btn btn-outline btn-full" style="margin-bottom:10px;" onclick="sendNsrAdminEmailOtp()">📩 Email-க்கு OTP அனுப்பு</button>
+            <div id="fp-otp-status" class="muted" style="margin-bottom:8px;font-size:12px;"></div>
+            <div class="form-group"><label class="form-label">6 இலக்க OTP *</label><input type="text" id="fp-otp-code" class="form-input" maxlength="6" placeholder="123456"></div>
+            <div class="form-group"><label class="form-label">Admin Username</label><input type="text" id="fp-otp-user" class="form-input" value="${esc(info.primaryUser || 'Arunkumar')}"></div>
+            <div class="form-group"><label class="form-label">புதிய Password *</label><input type="text" id="fp-otp-pass" class="form-input" placeholder="குறைந்தது 4 எழுத்துகள்"></div>
+            <button type="button" class="btn btn-primary btn-full" onclick="submitNsrAdminResetOTP()">🔓 OTP சரிபார்த்து Password மாற்று</button>
+        </div>
+
+        <div id="fp-panel-code" style="display:none;">
+            <div class="form-group"><label class="form-label">Admin Username</label><input type="text" id="fp-adm-user" class="form-input" value="${esc(info.primaryUser || 'Arunkumar')}"></div>
+            <div class="form-group"><label class="form-label">Server Recovery Code (Code.gs)</label><input type="password" id="fp-adm-code" class="form-input" placeholder="NSR#2026!REC"></div>
+            <div class="form-group"><label class="form-label">புதிய Admin Password *</label><input type="text" id="fp-adm-pass" class="form-input" placeholder="புதிய பாஸ்வேர்ட்"></div>
+            <button type="button" class="btn btn-primary btn-full" onclick="submitNsrAdminReset()">🔓 Admin Password மீட்டமை</button>
+        </div>
+    `;
+};
+window.switchNsrForgotTab = function (tab) {
+    ["sq", "otp", "code"].forEach(t => {
+        const p = $("fp-panel-" + t), b = $("fp-tab-" + t);
+        if (p) p.style.display = (t === tab) ? "block" : "none";
+        if (b) { b.classList.toggle("btn-primary", t === tab); b.classList.toggle("btn-outline", t !== tab); }
+    });
 };
 window.submitNsrWorkerPinReset = function () {
     const ph = normPhone($("fp-phone")?.value || "");
@@ -3917,9 +3986,91 @@ window.submitNsrWorkerPinReset = function () {
     }
     showToast("📩 Admin Approval-க்கு அனுப்பப்பட்டது!");
 };
+async function applyLocalPrimaryAdminReset(u, p) {
+    const db = loadDB();
+    db.adminAuth = db.adminAuth || {};
+    db.adminAuth.user = u;
+    await setAdminPass(db.adminAuth, p);
+    if (Array.isArray(db.adminUsers) && db.adminUsers[0]) {
+        db.adminUsers[0].user = u;
+        db.adminUsers[0].alg = db.adminAuth.alg;
+        db.adminUsers[0].salt = db.adminAuth.salt;
+        db.adminUsers[0].hash = db.adminAuth.hash;
+        db.adminUsers[0].serverHash = db.adminAuth.serverHash;
+        delete db.adminUsers[0].pass;
+    }
+    db.settings = db.settings || {};
+    db.settings.settingsUpdatedAt = Date.now();
+    safeStorageSet(DB_KEY, JSON.stringify(db));
+}
+window.submitNsrAdminResetSQ = async function () {
+    const a1 = String($("fp-sq-a1")?.value || "").trim().toLowerCase();
+    const a2 = String($("fp-sq-a2")?.value || "").trim().toLowerCase();
+    const a3 = String($("fp-sq-a3")?.value || "").trim().toLowerCase();
+    const u = String($("fp-sq-user")?.value || "Arunkumar").trim();
+    const p = String($("fp-sq-pass")?.value || "").trim();
+    if (!a1 || !a2 || !a3) return showToast("⚠️ 3 கேள்விகளுக்கும் பதில் உள்ளிடவும்!");
+    if (!p || p.length < 4) return showToast("⚠️ குறைந்தது 4 எழுத்து Password தேவை!");
+    const url = getCloudCfg().url;
+    try {
+        showToast("🔄 கேள்விகள் சரிபார்க்கப்படுகின்றன...");
+        const [h1, h2, h3] = await Promise.all([sha256HexClient(a1), sha256HexClient(a2), sha256HexClient(a3)]);
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "reset_admin_sq", a1Hash: h1, a2Hash: h2, a3Hash: h3, newUser: u, newPass: p })
+        });
+        const out = await res.json();
+        if (!out || !out.ok) return showToast("❌ பாதுகாப்பு கேள்வி பதில்கள் தவறு!");
+        await applyLocalPrimaryAdminReset(out.user || u, p);
+        $("day-details-modal").classList.remove("open");
+        showToast("✅ புதிய Password நிரந்தரமாக மாற்றப்பட்டது!");
+    } catch (e) { showToast("❌ இணையம் இல்லை!"); }
+};
+window.sendNsrAdminEmailOtp = async function () {
+    const url = getCloudCfg().url;
+    const stEl = $("fp-otp-status");
+    if (stEl) stEl.textContent = "🔄 OTP அனுப்பப்படுகிறது...";
+    try {
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "send_email_otp" })
+        });
+        const out = await res.json();
+        if (!out || !out.ok) {
+            if (stEl) stEl.textContent = "❌ Email அனுப்ப முடியவில்லை (" + (out?.error || "Error") + ")";
+            return showToast("❌ Recovery Email அமைக்கப்படவில்லை!");
+        }
+        if (stEl) stEl.textContent = "✅ OTP அனுப்பப்பட்டது: " + (out.maskedEmail || "Email");
+        showToast("📩 உங்கள் Email-க்கு OTP அனுப்பப்பட்டது!");
+    } catch (e) {
+        if (stEl) stEl.textContent = "❌ இணைய இணைப்பு இல்லை!";
+    }
+};
+window.submitNsrAdminResetOTP = async function () {
+    const otp = String($("fp-otp-code")?.value || "").trim();
+    const u = String($("fp-otp-user")?.value || "Arunkumar").trim();
+    const p = String($("fp-otp-pass")?.value || "").trim();
+    if (!otp || otp.length < 6) return showToast("⚠️ 6 இலக்க OTP உள்ளிடவும்!");
+    if (!p || p.length < 4) return showToast("⚠️ குறைந்தது 4 எழுத்து Password தேவை!");
+    const url = getCloudCfg().url;
+    try {
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "reset_admin_otp", otp, newUser: u, newPass: p })
+        });
+        const out = await res.json();
+        if (!out || !out.ok) return showToast(out?.error === "OTP_EXPIRED" ? "⚠️ OTP காலாவதியானது!" : "❌ OTP தவறு!");
+        await applyLocalPrimaryAdminReset(out.user || u, p);
+        $("day-details-modal").classList.remove("open");
+        showToast("✅ OTP மூலம் புதிய Password நிரந்தரமாக மாற்றப்பட்டது!");
+    } catch (e) { showToast("❌ இணையம் இல்லை!"); }
+};
 window.submitNsrAdminReset = async function () {
     const code = String($("fp-adm-code")?.value || "").trim();
-    const u = String($("fp-adm-user")?.value || "arun").trim();
+    const u = String($("fp-adm-user")?.value || "Arunkumar").trim();
     const p = String($("fp-adm-pass")?.value || "").trim();
     if (!code) return showToast("⚠️ Server Recovery Code உள்ளிடவும்!");
     if (!p || p.length < 4) return showToast("⚠️ குறைந்தது 4 எழுத்து Password தேவை!");
@@ -3934,19 +4085,7 @@ window.submitNsrAdminReset = async function () {
         });
         const out = await res.json();
         if (!out || !out.ok) return showToast("❌ Recovery Code தவறு!");
-        const db = loadDB();
-        db.adminAuth = db.adminAuth || {};
-        db.adminAuth.user = u;
-        await setAdminPass(db.adminAuth, p);
-        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) {
-            db.adminUsers[0].user = u;
-            db.adminUsers[0].alg = db.adminAuth.alg;
-            db.adminUsers[0].salt = db.adminAuth.salt;
-            db.adminUsers[0].hash = db.adminAuth.hash;
-            db.adminUsers[0].serverHash = db.adminAuth.serverHash;
-            delete db.adminUsers[0].pass;
-        }
-        safeStorageSet(DB_KEY, JSON.stringify(db));
+        await applyLocalPrimaryAdminReset(out.user || u, p);
         $("day-details-modal").classList.remove("open");
         showToast("✅ Admin Password மாற்றப்பட்டது! இப்போது Login செய்யவும்.");
     } catch (e) {
@@ -12969,14 +13108,16 @@ window.shareMemberSummary = function(wId) {
             <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;margin:0 auto 4px;border:2px solid #0f294a;background:#050505;">${getLogoHTML()}</div>
             <div style="font-size:11px;font-weight:900;color:#0f294a;letter-spacing:0.6px;">NEW SELVAM RADIOS &amp; AK TRANSPORT</div>
         </div>
-        <div style="position:relative;width:240px;height:245px;margin:0 auto;border-radius:26px;background:linear-gradient(145deg,#f59e0b,#d97706);overflow:visible;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 12px 28px rgba(217,119,6,0.32);">
+        <div style="position:relative;width:236px;height:230px;margin:0 auto;border-radius:26px;background:linear-gradient(145deg,#f59e0b,#d97706);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 12px 28px rgba(217,119,6,0.32);">
             ${photoHtml}
-            <div style="position:absolute;left:-32px;top:36px;width:118px;background:#ffffff;border-radius:16px 16px 4px 16px;padding:9px 10px;box-shadow:0 8px 20px rgba(15,23,42,0.16);text-align:left;">
+        </div>
+        <div style="position:relative;z-index:2;display:flex;gap:8px;align-items:stretch;margin:-24px auto 0;padding:0 2px;">
+            <div style="flex:1;background:#ffffff;border-radius:16px;padding:9px 10px;box-shadow:0 8px 20px rgba(15,23,42,0.16);text-align:left;">
                 <div style="font-size:10px;font-weight:900;color:#d97706;">${w.role === "admin" ? "👑 ADMIN" : "TEAM NSR"}</div>
                 <div class="notranslate" style="font-size:13px;font-weight:900;color:#0f172a;line-height:1.2;margin-top:2px;word-break:break-word;">${esc(w.name)}</div>
                 <div style="font-size:9.5px;font-weight:700;color:#475569;margin-top:3px;">🪪 ${esc(empId)}${w.bloodGroup ? " • 🩸 " + esc(w.bloodGroup) : ""}</div>
             </div>
-            <div style="position:absolute;right:-32px;bottom:24px;width:128px;background:#062c56;color:#ffffff;border-radius:22px 12px 16px 16px;padding:10px 10px;box-shadow:0 10px 22px rgba(6,44,86,0.34);text-align:left;">
+            <div style="flex:1;background:#062c56;color:#ffffff;border-radius:16px;padding:9px 10px;box-shadow:0 10px 22px rgba(6,44,86,0.34);text-align:left;display:flex;flex-direction:column;justify-content:center;">
                 <div style="font-size:10.5px;font-weight:900;color:#fbbf24;line-height:1.25;">${esc(bio)}</div>
                 <div style="font-size:9px;color:#e2e8f0;margin-top:4px;line-height:1.3;">📍 ${esc(w.address || "முத்தனேந்தல், சிவகங்கை")}</div>
             </div>
@@ -18051,7 +18192,18 @@ function openSettingsModal(startTab = "shop") {
                 <div><label class="form-label">GPay நம்பர்</label><input type="tel" id="st-gp3" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc((admins[2] && admins[2].gpayPhone) || "")}"></div>
               </div>
             </div>
-            <button class="btn btn-primary btn-full" onclick="saveSettings()">💾 3 Admin விவரங்களை சேமி & Cloud Sync</button>`;
+            <button class="btn btn-primary btn-full" onclick="saveSettings()">💾 3 Admin விவரங்களை சேமி & Cloud Sync</button>
+            <div class="admin-slot" style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px;">
+              <div class="admin-slot-title">🛡️ பாஸ்வேர்ட் மீட்டமைப்பு (Security Questions & Email OTP)</div>
+              <div class="form-group"><label class="form-label">Recovery Email (OTP வரவேண்டிய Gmail)</label><input type="email" id="st-rec-email" class="form-input" placeholder="yourname@gmail.com" value="${esc(db.settings.recoveryEmail || '')}"></div>
+              <div class="form-group"><label class="form-label">கேள்வி 1</label><input type="text" id="st-sq-q1" class="form-input" value="${esc((db.settings.securityQuestionsMeta && db.settings.securityQuestionsMeta.q1) || 'உங்களுக்குப் பிடித்த உணவு எது? (Favorite Food)')}"></div>
+              <div class="form-group"><input type="text" id="st-sq-a1" class="form-input" placeholder="பதில் 1 (புதிதாக அமைக்க/மாற்ற)"></div>
+              <div class="form-group"><label class="form-label">கேள்வி 2</label><input type="text" id="st-sq-q2" class="form-input" value="${esc((db.settings.securityQuestionsMeta && db.settings.securityQuestionsMeta.q2) || 'உங்களுக்குப் பிடித்த இடம் எது? (Favorite Place)')}"></div>
+              <div class="form-group"><input type="text" id="st-sq-a2" class="form-input" placeholder="பதில் 2 (புதிதாக அமைக்க/மாற்ற)"></div>
+              <div class="form-group"><label class="form-label">கேள்வி 3</label><input type="text" id="st-sq-q3" class="form-input" value="${esc((db.settings.securityQuestionsMeta && db.settings.securityQuestionsMeta.q3) || 'உங்கள் பிறந்த ஊர் எது? (Birthplace)')}"></div>
+              <div class="form-group"><input type="text" id="st-sq-a3" class="form-input" placeholder="பதில் 3 (புதிதாக அமைக்க/மாற்ற)"></div>
+              <button type="button" class="btn btn-outline btn-full" onclick="saveSecurityQuestionsSettings()">🛡️ பாதுகாப்பு கேள்விகள் & Email சேமி</button>
+            </div>`;
     } else if (currentUserId === "adm2" || currentUserId === "adm3") {
         card.style.display = "block";
         box.innerHTML = `
@@ -18092,6 +18244,7 @@ function saveShopSettings() {
     const hdrInsta = $("hdr-insta-link"); if (hdrInsta) hdrInsta.href = db.settings.instaUrl;
     db.settings.thanksNote = $("st-thanks").value.trim() || "🙏 எங்கள் சேவையைத் தேர்ந்தெடுத்தமைக்கு மிக்க நன்றி! உங்கள் சுப நிகழ்ச்சிகள் மற்றும் டிரான்ஸ்போர்ட் தேவைகளுக்கு மீண்டும் தொடர்பு கொள்ளவும்.";
     db.settings.lowStock = Math.max(0, parseInt($("st-low").value, 10) || 0);
+    db.settings.settingsUpdatedAt = Date.now();
     logAct(db, "கடை Settings மாற்றம்", "Shop settings updated");
     saveDB(db); showToast("✅ கடை Settings சேமிக்கப்பட்டது!");
 }
@@ -18113,8 +18266,17 @@ window.saveSettings = async function() {
         me.upiId = $("st-own-upi") ? $("st-own-upi").value.trim() : (me.upiId || "");
         me.gpayPhone = $("st-own-gp") ? normPhone($("st-own-gp").value) : (me.gpayPhone || "");
         db.adminUsers = admins;
+        db.settings = db.settings || {};
+        db.settings.settingsUpdatedAt = Date.now();
         logAct(db, "Admin Password மாற்றம்", me.user);
-        saveDB(db); closeModal("settings-modal"); showToast("✅ உங்கள் Password மாற்றப்பட்டது!");
+        saveDB(db);
+        try {
+            const url = getCloudCfg().url, stoken = getSessionToken();
+            if (url && stoken && navigator.onLine !== false) {
+                await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "update_admins", sessionToken: stoken, selfAdmin: me }) });
+            }
+        } catch (e) {}
+        closeModal("settings-modal"); showToast("✅ உங்கள் Password நிரந்தரமாக மாற்றப்பட்டது!");
         return;
     }
 
@@ -18155,8 +18317,47 @@ window.saveSettings = async function() {
 
     db.adminUsers = updatedAdmins;
     db.adminAuth = { ...updatedAdmins[0] };
+    db.settings = db.settings || {};
+    db.settings.settingsUpdatedAt = Date.now();
     logAct(db, "Admin அமைப்பு மாற்றம்", "Admins: " + updatedAdmins.filter(x => x.user).map(x => x.user).join(", "));
-    saveDB(db); closeModal("settings-modal"); showToast("✅ 3 Admin விவரங்களும் சேமிக்கப்பட்டன!");
+    saveDB(db);
+    let serverSynced = false;
+    try {
+        const url = getCloudCfg().url, stoken = getSessionToken();
+        if (url && stoken && navigator.onLine !== false) {
+            const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "update_admins", sessionToken: stoken, admins: updatedAdmins }) });
+            const out = await r.json();
+            if (out && out.ok) serverSynced = true;
+        }
+    } catch (e) {}
+    closeModal("settings-modal");
+    showToast(serverSynced ? "✅ 3 Admin விவரங்களும் Cloud-ல் நிரந்தரமாக சேமிக்கப்பட்டன!" : "✅ சேமிக்கப்பட்டது! (Cloud Sync நிலுவையில் உள்ளது)");
+};
+window.saveSecurityQuestionsSettings = async function () {
+    const recEmail = String($("st-rec-email")?.value || "").trim();
+    const q1 = String($("st-sq-q1")?.value || "").trim(), a1 = String($("st-sq-a1")?.value || "").trim().toLowerCase();
+    const q2 = String($("st-sq-q2")?.value || "").trim(), a2 = String($("st-sq-a2")?.value || "").trim().toLowerCase();
+    const q3 = String($("st-sq-q3")?.value || "").trim(), a3 = String($("st-sq-a3")?.value || "").trim().toLowerCase();
+    if (!q1 || !a1 || !q2 || !a2 || !q3 || !a3) return showToast("⚠️ 3 கேள்விகள் மற்றும் 3 பதில்களையும் உள்ளிடவும்!");
+    const url = getCloudCfg().url, stoken = getSessionToken();
+    if (!url || !stoken) return showToast("⚠️ முதலில் Cloud Login செய்யவும்!");
+    try {
+        const [h1, h2, h3] = await Promise.all([sha256HexClient(a1), sha256HexClient(a2), sha256HexClient(a3)]);
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "save_security_questions", sessionToken: stoken, q1, a1Hash: h1, q2, a2Hash: h2, q3, a3Hash: h3, recoveryEmail: recEmail })
+        });
+        const out = await res.json();
+        if (!out || !out.ok) return showToast("❌ சேமிக்க முடியவில்லை (மீண்டும் Login செய்க)");
+        const db = loadDB();
+        db.settings = db.settings || {};
+        db.settings.recoveryEmail = recEmail;
+        db.settings.securityQuestionsMeta = { q1, q2, q3 };
+        db.settings.settingsUpdatedAt = Date.now();
+        saveDB(db);
+        showToast("✅ பாதுகாப்பு கேள்விகள் & Recovery Email நிரந்தரமாக சேமிக்கப்பட்டன!");
+    } catch (e) { showToast("❌ இணையம் இல்லை!"); }
 };
 
 function enableNotifications() {
