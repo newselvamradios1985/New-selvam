@@ -1629,6 +1629,27 @@ body.dark .ak-urgent-pill.soon { background: #451a03; color: #fbbf24; border-col
         .ak-rem-ico { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; color: #fff; }
         .ak-rem-red { background: #dc2626; } .ak-rem-amber { background: #d97706; } .ak-rem-green { background: #16a34a; } .ak-rem-blue { background: #2563eb; }
 
+
+        body:not(.no-3d) .menu-card, body:not(.no-3d) .card, body:not(.no-3d) .stat {
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+            border-bottom: 3px solid rgba(15, 23, 42, 0.14) !important;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        body:not(.no-3d) .menu-card:active { transform: translateY(2px) scale(0.98); }
+        body.no-3d .menu-card, body.no-3d .card, body.no-3d .stat, body.no-3d .adm1-clay-card {
+            box-shadow: none !important;
+            border-bottom: 1px solid var(--border-light) !important;
+            transform: none !important;
+        }
+        #nsr-mascot-bubble {
+            background: var(--white, #ffffff) !important;
+            color: var(--text-dark, #0f172a) !important;
+            border-color: var(--primary, #f59e0b) !important;
+        }
+        #nsr-mascot-btn {
+            filter: drop-shadow(0 6px 14px var(--glow, rgba(15, 23, 42, 0.28))) !important;
+        }
+
     </style>
   <style id="nsr-member-dash">
 .nd-wrap{position:relative;display:flex;flex-direction:column;gap:14px;margin-bottom:12px;isolation:isolate;color:var(--text)}
@@ -2394,8 +2415,8 @@ body[data-nsr-view="list"] #nsr-mascot-wrap{transform:scale(0.86);transform-orig
 /* ==========================================================================
    MODULE 1: CONFIG & GLOBAL STATE
    ========================================================================== */
-const DEFAULT_ADMIN_USER = "arun";
-const DEFAULT_ADMIN_PASS = "nsr@2026";
+const DEFAULT_ADMIN_USER = "";
+const DEFAULT_ADMIN_PASS = "";
 const DB_KEY = "NSR_SECURE_CLOUD_DB_V21";
 const OLD_DB_KEY = "NSR_SECURE_CLOUD_DB_V20";
 const LOCK_KEY = "NSR_LOGIN_LOCK_V23";
@@ -2403,8 +2424,8 @@ const SESSION_KEY = "NSR_SESSION_V1";
 const PREF_KEY = "NSR_PREFS_V1";
 const BACKUP_KEY = "NSR_AUTO_BACKUPS_V1";
 const REM_KEY = "NSR_REMINDED_V1";
-const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnyfziAkGImZE94vkU9IRjs5cYvSufc7MPKxdzjRTiQSJ9uJila2hNhHiAU7LxfKyzIA/exec";
-const SECRET_TOKEN = "NSR_SECURE_ADMIN_KEY_2026";
+const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyJ2LMri2XwJVXTrNqm8p9R5mv92-qRk6uXYtRoU41qED09W9cW9MeTKmg1cf2y6qUCA/exec";
+const SECRET_TOKEN = "";
 
 let currentRoute = "dashboard", currentUserRole = "admin", currentUserName = "NewSelvam", currentUserId = "admin";
 let draftItems = [], draftOperatorLogs = [], editBillItems = [], clockTimer = null, reminderTimer = null, rtBillId = "";
@@ -3320,6 +3341,7 @@ function normalizeDB(o) {
             kuttyCustomActions: Array.isArray(s.kuttyCustomActions) ? s.kuttyCustomActions : [],
             kuttyPoseConfigs: (s.kuttyPoseConfigs && typeof s.kuttyPoseConfigs === "object") ? s.kuttyPoseConfigs : {},
             customSvgLib: Array.isArray(s.customSvgLib) ? s.customSvgLib : [],
+            customThemes: Array.isArray(s.customThemes) ? s.customThemes : [],
             autoLock: !!s.autoLock
         },
         bills: arr(o.bills).map(normBill),
@@ -3465,6 +3487,7 @@ function normalizeDB(o) {
             name: String(w.name || ""), phone: String(w.phone || ""), role: String(w.role || "worker"),
             salt: String(w.salt || ""), alg: String(w.alg || "fallback"), pinHash: String(w.pinHash || ""), photo: String(w.photo || ""),
             ...Object.fromEntries(["bloodGroup", "empId", "emergencyContact", "birthday", "anniversary", "address", "upiId", "instagram", "licenseExpiry", "bio"].filter(k => w[k]).map(k => [k, String(w[k])])),
+            idPhotoCfg: (w.idPhotoCfg && typeof w.idPhotoCfg === "object") ? { pos: String(w.idPhotoCfg.pos || "center"), size: Number(w.idPhotoCfg.size || 90), bw: !!w.idPhotoCfg.bw, tx: Number(w.idPhotoCfg.tx || 0), ty: Number(w.idPhotoCfg.ty || 0), scale: Number(w.idPhotoCfg.scale || 1) } : null,
             perms: (w.perms && typeof w.perms === "object") ? { akAccess: !!w.perms.akAccess, viewMoney: !!w.perms.viewMoney, directSave: !!w.perms.directSave, kuttyAccess: !!w.perms.kuttyAccess } : { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false }
         })),
         loginHistory: arr(o.loginHistory).slice(0, 20),
@@ -3527,11 +3550,12 @@ function recalcStockOut(db) {
     });
     (db.exchanges || []).forEach(ex => {
         if (ex.dir !== "given" || ex.status !== "out") return;
-        if (!ex.invId && typeof findInvMatch === "function") {
-            const m = findInvMatch(db, ex.itemName);
+        if (!ex.invId) {
+            let m = typeof findInvMatch === "function" ? findInvMatch(db, ex.itemName) : null;
+            if (!m && typeof nsrPhoneticMatch === "function") m = (db.inventory || []).find(iv => nsrPhoneticMatch(ex.itemName, iv.name));
             if (m) ex.invId = m.id;
         }
-        if (ex.invId) outMap[ex.invId] = (outMap[ex.invId] || 0) + (ex.qty || 1);
+        if (ex.invId) outMap[ex.invId] = (outMap[ex.invId] || 0) + (Number(ex.qty) || 1);
     });
     (db.repairs || []).forEach(r => {
         if (r.returned) return;
@@ -3547,8 +3571,28 @@ function recalcStockOut(db) {
 }
 function stampUpdatedAt(db) {
     const now = Date.now();
+    let prev = null;
+    try { const raw = localStorage.getItem(DB_KEY); if (raw) prev = JSON.parse(raw); } catch (e) {}
+    const stripTs = o => {
+        if (!o || typeof o !== "object") return "";
+        const c = Object.assign({}, o);
+        delete c.updatedAt;
+        return JSON.stringify(c);
+    };
     ["bills","customers","inventory","events","repairs","purchases","workers","assignments","akTrips","akHiredVehicles","akDailyKm","akDieselLogs","akMaintLogs","akPurchases","outsideMaterials","exchanges"].forEach(k => {
-        if (Array.isArray(db[k])) db[k].forEach(x => { if (x && typeof x === "object" && !x.updatedAt) x.updatedAt = now; });
+        if (!Array.isArray(db[k])) return;
+        const prevMap = new Map();
+        if (prev && Array.isArray(prev[k])) {
+            prev[k].forEach(p => { if (p && typeof p === "object" && p.id !== undefined) prevMap.set(String(p.id), stripTs(p)); });
+        }
+        db[k].forEach(x => {
+            if (!x || typeof x !== "object") return;
+            if (!x.updatedAt) { x.updatedAt = now; return; }
+            if (x.id !== undefined) {
+                const oldS = prevMap.get(String(x.id));
+                if (oldS === undefined || oldS !== stripTs(x)) x.updatedAt = now;
+            }
+        });
     });
     db._lastSyncAt = now;
 }
@@ -3574,8 +3618,21 @@ function getCloudCfg() {
     const st = (loadDB().settings || {});
     return {
         url: (st.customGasUrl && st.customGasUrl.trim()) ? st.customGasUrl.trim() : HARDCODED_SCRIPT_URL,
-        token: (st.customSecretToken && st.customSecretToken.trim()) ? st.customSecretToken.trim() : SECRET_TOKEN
+        token: (st.customSecretToken && st.customSecretToken.trim()) ? st.customSecretToken.trim() : ""
     };
+}
+function getSessionToken() {
+    try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        return (s && s.sessionToken && s.expiresAt > Date.now()) ? String(s.sessionToken) : "";
+    } catch (e) { return ""; }
+}
+async function sha256HexClient(str) {
+    if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return fallbackHash(str);
 }
 async function pushToCloud(db) {
     const cfg = getCloudCfg(), url = cfg.url;
@@ -3588,7 +3645,19 @@ async function pushToCloud(db) {
     }
     if (statusEl) statusEl.textContent = "☁️ Google Sheet-ல் சேமிக்கப்படுகிறது...";
     try {
-        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: cfg.token, data: db }) });
+        const stoken = getSessionToken();
+        if (!stoken) {
+            try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch (e) {}
+            if (statusEl) statusEl.textContent = "⚠️ Session தேவை (மீண்டும் Login செய்க)";
+            return;
+        }
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_db", sessionToken: stoken, data: db }) });
+        const out = await res.json();
+        if (!out || out.ok === false) {
+            try { localStorage.setItem(PENDING_SYNC_KEY, "1"); } catch (e) {}
+            if (statusEl) statusEl.textContent = "⚠️ Sync நிராகரிக்கப்பட்டது (Login செய்க)";
+            return;
+        }
         try { localStorage.removeItem(PENDING_SYNC_KEY); } catch (e) {}
         if (statusEl) statusEl.textContent = "✅ Google Sheet Live Synced";
         const tEl = $("last-sync-time");
@@ -3598,6 +3667,17 @@ async function pushToCloud(db) {
         if (statusEl) statusEl.textContent = "⚠️ ஆஃப்லைன் (Sync நிலுவை)";
     }
 }
+window.syncAllToCloud = async function () {
+    if (window._nsrSyncAllRunning) return;
+    window._nsrSyncAllRunning = true;
+    try {
+        await window.syncFromCloud(true, false);
+        await pushToCloud(loadDB());
+        if (typeof window.updateSyncBadges === "function") window.updateSyncBadges();
+    } finally {
+        window._nsrSyncAllRunning = false;
+    }
+};
 window.addEventListener("online", () => {
     if (localStorage.getItem(PENDING_SYNC_KEY) === "1") {
         pushToCloud(loadDB());
@@ -3605,6 +3685,21 @@ window.addEventListener("online", () => {
     }
 });
 
+window.syncCustomerCatalog = async function () {
+    const cfg = getCloudCfg(), url = cfg.url;
+    if (!url || url.includes("000000")) return;
+    try {
+        const res = await fetch(url + "?action=catalog");
+        const data = await res.json();
+        if (!data || data.ok === false) return;
+        const loc = loadDB();
+        if (data.catalog) loc.catalog = data.catalog;
+        if (Array.isArray(data.customCatalog)) loc.customCatalog = data.customCatalog;
+        if (data.settings) loc.settings = Object.assign({}, loc.settings || {}, data.settings);
+        safeStorageSet(DB_KEY, JSON.stringify(loc));
+        if (typeof window.renderCustomerCatalogView === "function") window.renderCustomerCatalogView();
+    } catch (e) {}
+};
 window.syncFromCloud = async function (manual = false, silentLoginSync = false) {
     const cfg = getCloudCfg(), url = cfg.url;
     const statusEl = $("cloud-status-text"), workerNoteEl = $("worker-sync-note");
@@ -3612,9 +3707,19 @@ window.syncFromCloud = async function (manual = false, silentLoginSync = false) 
     if (statusEl) statusEl.textContent = "🔄 டேட்டா பெறப்படுகிறது...";
     if (workerNoteEl) workerNoteEl.textContent = "🔄 Google Sheet-லிருந்து விவரங்கள் பெறப்படுகின்றன...";
     if (manual) showToast("Google Sheet-லிருந்து அப்டேட் செய்யப்படுகிறது...");
+    const stoken = getSessionToken();
+    if (!stoken) {
+        if (statusEl) statusEl.textContent = "🔒 Login செய்தபின் Sync ஆகும்";
+        return;
+    }
     try {
-        const res = await fetch(url + "?token=" + encodeURIComponent(cfg.token));
+        const res = await fetch(url + "?action=sync&sessionToken=" + encodeURIComponent(stoken));
         const data = await res.json();
+        if (data && data.ok === false && data.error) {
+            if (statusEl) statusEl.textContent = "⚠️ Session காலாவதியானது";
+            if (manual) showToast("⚠️ Session காலாவதியானது! மீண்டும் Login செய்யவும்.");
+            return;
+        }
         if (data && !data.bills && !data.error) {
             const loc = loadDB();
             if ((loc.bills && loc.bills.length) || (loc.akTrips && loc.akTrips.length) || (loc.customers && loc.customers.length)) {
@@ -3720,6 +3825,7 @@ const bestAlg = () => (window.crypto && crypto.subtle) ? "pbkdf2" : "fallback";
 async function setAdminPass(auth, pass) {
     auth.alg = bestAlg(); auth.salt = randomSalt();
     auth.hash = await hashSecret(pass, auth.salt, auth.alg);
+    auth.serverHash = await sha256HexClient(auth.salt + "|" + pass);
     delete auth.pass;
 }
 async function verifyAdminPass(auth, pass) {
@@ -3756,7 +3862,7 @@ window.showLoginMode = function (mode) {
     if ($("tab-admin-login")) $("tab-admin-login").classList.toggle("on", mode === "login");
     if ($("tab-worker-login")) $("tab-worker-login").classList.toggle("on", mode === "worker-login");
     loginMsg("");
-    if (mode === "login") checkLockoutState(); else if (mode === "worker-login") syncFromCloud(false, true);
+    if (mode === "login") checkLockoutState();
 };
 window.toggleNsrPwEye = function (id, btn) {
     const inp = $(id); if (!inp) return;
@@ -3783,7 +3889,7 @@ window.openNsrForgotModal = function () {
             2) அல்லது Recovery Code மூலம் புதிய Password செட் செய்யலாம்.
         </div>
         <div class="form-group"><label class="form-label">புதிய Admin Username</label><input type="text" id="fp-adm-user" class="form-input" value="arun"></div>
-        <div class="form-group"><label class="form-label">Master Recovery Code (கடைசி 4 இலக்க கடை போன் எண்)</label><input type="password" id="fp-adm-code" class="form-input" placeholder="****"></div>
+        <div class="form-group"><label class="form-label">Server Recovery Code (Code.gs-ல் உள்ள ரகசிய குறியீடு)</label><input type="password" id="fp-adm-code" class="form-input" placeholder="****"></div>
         <div class="form-group"><label class="form-label">புதிய Admin Password *</label><input type="text" id="fp-adm-pass" class="form-input" placeholder="புதிய பாஸ்வேர்ட்"></div>
         <button type="button" class="btn btn-primary btn-full" onclick="submitNsrAdminReset()">🔓 Admin Password மீட்டமை</button>
     `;
@@ -3812,22 +3918,40 @@ window.submitNsrWorkerPinReset = function () {
     showToast("📩 Admin Approval-க்கு அனுப்பப்பட்டது!");
 };
 window.submitNsrAdminReset = async function () {
-    const db = loadDB();
-    const shopPh = normPhone((db.settings && db.settings.shopPhone) || "9944085697");
-    const last4 = shopPh.slice(-4) || "5697";
     const code = String($("fp-adm-code")?.value || "").trim();
     const u = String($("fp-adm-user")?.value || "arun").trim();
     const p = String($("fp-adm-pass")?.value || "").trim();
-    if (code !== last4) return showToast("❌ Recovery Code தவறு!");
+    if (!code) return showToast("⚠️ Server Recovery Code உள்ளிடவும்!");
     if (!p || p.length < 4) return showToast("⚠️ குறைந்தது 4 எழுத்து Password தேவை!");
-    const h = await hashPass(p);
-    db.adminAuth = { user: u, hash: h };
-    if (Array.isArray(db.adminUsers) && db.adminUsers[0]) {
-        db.adminUsers[0].user = u; db.adminUsers[0].hash = h;
+    const url = getCloudCfg().url;
+    if (!url || url.includes("000000")) return showToast("⚠️ Cloud URL இணைக்கப்படவில்லை!");
+    try {
+        showToast("🔄 Server-ல் சரிபார்க்கப்படுகிறது...");
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "reset_admin", recoveryCode: code, newUser: u, newPass: p })
+        });
+        const out = await res.json();
+        if (!out || !out.ok) return showToast("❌ Recovery Code தவறு!");
+        const db = loadDB();
+        db.adminAuth = db.adminAuth || {};
+        db.adminAuth.user = u;
+        await setAdminPass(db.adminAuth, p);
+        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) {
+            db.adminUsers[0].user = u;
+            db.adminUsers[0].alg = db.adminAuth.alg;
+            db.adminUsers[0].salt = db.adminAuth.salt;
+            db.adminUsers[0].hash = db.adminAuth.hash;
+            db.adminUsers[0].serverHash = db.adminAuth.serverHash;
+            delete db.adminUsers[0].pass;
+        }
+        safeStorageSet(DB_KEY, JSON.stringify(db));
+        $("day-details-modal").classList.remove("open");
+        showToast("✅ Admin Password மாற்றப்பட்டது! இப்போது Login செய்யவும்.");
+    } catch (e) {
+        showToast("❌ இணையம் இல்லை — Server Recovery-க்கு இணையம் தேவை!");
     }
-    saveDB(db);
-    $("day-details-modal").classList.remove("open");
-    showToast("✅ Admin Password மாற்றப்பட்டது! இப்போது Login செய்யவும்.");
 };
 
 /* Language & Theme */
@@ -3922,6 +4046,34 @@ if (typeof TA_DICT !== "undefined" && Array.isArray(TA_DICT)) {
         ["Sync பாக்கி", "Sync பாக்கி"]
     ].forEach(p => TA_DICT.push(p));
 }
+
+if (typeof EN_DICT !== "undefined" && Array.isArray(EN_DICT)) {
+    [
+        ["டெவலப்பர்", "Developer"], ["தீம் & SVG", "Theme & SVG"], ["தீம் & அளவு", "Theme & Size"],
+        ["ஐகான் / SVG", "Icons / SVG"], ["குட்டி ரூம்", "Kutty Room"], ["குட்டி", "Kutty"],
+        ["முக்கிய நினைவூட்டல்கள்", "Key Reminders"], ["வெளியே போனவை", "Items Out"],
+        ["வர வேண்டிய பாக்கி", "Pending Balance"], ["கொடுக்க வேண்டிய பேட்டா", "Pending Batta"],
+        ["பழைய பில் பொருள் சேர்", "Add Items to Old Bill"], ["பொருள் தேர்வு", "3D Item Picker"],
+        ["கஸ்டமர் லிங்க்", "Customer Link"], ["நிகழ்ச்சி வகை", "Event Type"],
+        ["இரவு சிறப்பு நிகழ்ச்சி", "Night Special Event"], ["இறக்கி வைத்த தேதி", "Delivery Date"],
+        ["நிகழ்ச்சி / வாடகை தேதி", "Function / Rent Date"], ["வாடகை நாட்கள்", "Rental Days"],
+        ["பில் நிலை Timeline", "Bill Status Timeline"], ["பில் போட்டது", "Bill Created"],
+        ["மெட்டீரியல் ஏத்தியது", "Materials Loaded"], ["நிகழ்ச்சி நாள்", "Event Day"],
+        ["அவுத்து விட்டது / ரிட்டர்ன்", "Dismantled / Returned"], ["பேமெண்ட் & பினிஷ்", "Payment & Finish"],
+        ["சேர்த்த CSS Patches", "Saved CSS Patches"], ["சேர்த்த JS Patches", "Saved JS Patches"],
+        ["புது CSS Patch சேர்", "Add CSS Patch"], ["புது JS Patch சேர்", "Add JS Patch"],
+        ["புது குட்டி ஆக்சன் சேர்", "Add Kutty Action"], ["என்எஸ்ஆர் குட்டி போஸ்கள்", "NSR Kutty Poses"],
+        ["ஆக்சன் பெயர்", "Action Label"], ["ஆக்சன் சேமி", "Save Action"],
+        ["எங்கே வரணும்", "Trigger Place"], ["பேசும் வாசகம்", "Speech Text"],
+        ["சோதனை செய்", "Run Check"], ["பழைய Auto Backup", "Clean Auto Backup"],
+        ["போட்டோ சுருக்கு", "Compress Photos"], ["Backup நினைவூட்டல்", "Backup Reminder"],
+        ["புதிய மெம்பர் சேர்", "Add New Member"], ["பழைய பில்", "Old Bill"],
+        ["நிகழ்ச்சி & புக்கிங்", "Events & Bookings"], ["முழு காலண்டர்", "Full Calendar"],
+        ["மொத்த வசூல்", "Total Income"], ["மொத்த செலவு", "Total Expense"],
+        ["நிகர லாபம்", "Net Profit"], ["வரவு", "Income"], ["செலவு", "Expense"]
+    ].forEach(p => EN_DICT.push(p));
+}
+
 function pairs() { if (!PAIRS) PAIRS = EN_DICT.slice().sort((a, b) => b[0].length - a[0].length); return PAIRS; }
 function trText(s) {
     if (!TAMIL_RE.test(s)) return s;
@@ -4029,7 +4181,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const up = new URLSearchParams(window.location.search);
         if (up.get("mode") === "customer" || window.location.hash === "#customer") {
             enterCustomerCatalogMode(false);
-            syncFromCloud(false, true);
+            syncCustomerCatalog();
             return;
         }
     } catch (e) {}
@@ -4037,7 +4189,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let restored = false;
     try {
         const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (sess && sess.role && sess.name && sess.id) {
+        if (sess && sess.role && sess.name && sess.id && sess.sessionToken && sess.expiresAt && sess.expiresAt > Date.now()) {
             const db = loadDB();
             const validWorker = sess.id.startsWith("w_") ? db.workers.some(w => w.id === sess.id) : true;
             const validAdmin = (sess.id === "adm2" || sess.id === "adm3")
@@ -4048,15 +4200,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 currentUserName = sess.name;
                 currentUserId = sess.id;
                 restored = true;
-                startApp();
+                startApp(sess);
+                const url = getCloudCfg().url;
+                if (url && !url.includes("000000") && navigator.onLine !== false) {
+                    fetch(url + "?action=verify_session&sessionToken=" + encodeURIComponent(sess.sessionToken))
+                        .then(r => r.json())
+                        .then(v => {
+                            if (v && v.ok && v.valid === false) {
+                                logoutApp();
+                                loginMsg("⚠️ Session காலாவதியானது! மீண்டும் Login செய்யவும்.");
+                            }
+                        }).catch(() => {});
+                }
             } else {
                 localStorage.removeItem(SESSION_KEY);
             }
+        } else if (sess) {
+            localStorage.removeItem(SESSION_KEY);
         }
     } catch (e) {}
     if (!restored) {
         showLoginMode("login");
-        syncFromCloud(false, true);
     }
 
     $("login-form").addEventListener("submit", async e => {
@@ -4064,17 +4228,41 @@ document.addEventListener("DOMContentLoaded", () => {
         if (checkLockoutState()) return;
         const u = $("li-user").value.trim(), p = $("li-pass").value;
         $("li-pass").value = "";
-        const db = loadDB();
-        const adminList = (db.adminUsers || []).filter(a => a && a.user && a.user.trim());
-        const candidates = adminList.length ? adminList : [db.adminAuth];
+        const url = getCloudCfg().url;
+        let serverResp = null, serverFailed = false;
+        if (url && !url.includes("000000") && navigator.onLine !== false) {
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "login_admin", user: u, pass: p })
+                });
+                serverResp = await res.json();
+            } catch (err) { serverFailed = true; }
+        } else { serverFailed = true; }
+
+        if (serverResp && serverResp.ok && serverResp.sessionToken) {
+            localStorage.removeItem(LOCK_KEY);
+            if (serverResp.data && serverResp.data.bills) {
+                try { safeStorageSet(DB_KEY, JSON.stringify(normalizeDB(serverResp.data))); } catch (err) {}
+            }
+            currentUserRole = "admin";
+            currentUserName = serverResp.name || u;
+            currentUserId = serverResp.id || "adm1";
+            if (window.boyReact) window.boyReact("happy");
+            setTimeout(() => startApp({ sessionToken: serverResp.sessionToken, expiresAt: serverResp.expiresAt }), 420);
+            return;
+        }
 
         let matchedAdmin = null;
-        for (let i = 0; i < candidates.length; i++) {
-            const a = candidates[i];
-            if (u.toLowerCase() === String(a.user).trim().toLowerCase()) {
-                if (await verifyAdminPass(a, p)) {
-                    matchedAdmin = a;
-                    break;
+        if (serverFailed || !serverResp) {
+            const db = loadDB();
+            const adminList = (db.adminUsers || []).filter(a => a && a.user && a.user.trim());
+            const candidates = adminList.length ? adminList : [db.adminAuth];
+            for (let i = 0; i < candidates.length; i++) {
+                const a = candidates[i];
+                if (a && a.hash && u.toLowerCase() === String(a.user).trim().toLowerCase() && await verifyAdminPass(a, p)) {
+                    matchedAdmin = a; break;
                 }
             }
         }
@@ -4084,17 +4272,8 @@ document.addEventListener("DOMContentLoaded", () => {
             currentUserRole = "admin";
             currentUserName = matchedAdmin.user.trim();
             currentUserId = matchedAdmin.id || "admin";
-            if (!matchedAdmin.hash) {
-                try {
-                    await setAdminPass(matchedAdmin, p);
-                    if (matchedAdmin.id === "adm1" || db.adminUsers[0].user.toLowerCase() === matchedAdmin.user.toLowerCase()) {
-                        db.adminAuth = { user: matchedAdmin.user, salt: matchedAdmin.salt, alg: matchedAdmin.alg, hash: matchedAdmin.hash };
-                    }
-                    saveDB(db);
-                } catch (err) {}
-            }
             if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp(), 420);
+            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
         } else {
             if (window.boyReact) window.boyReact("no");
             const fails = (lockInfo().fails || 0) + 1;
@@ -4108,6 +4287,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $("worker-login-form").addEventListener("submit", async e => {
         e.preventDefault();
+        const WLOCK_KEY = "NSR_WLOCK_V1";
+        let wl = {};
+        try { wl = JSON.parse(localStorage.getItem(WLOCK_KEY) || "{}"); } catch (err) {}
+        if (wl.until && wl.until > Date.now()) {
+            const m = Math.ceil((wl.until - Date.now()) / 60000);
+            return loginMsg("⚠️ 5 முறை தவறான PIN! " + m + " நிமிடம் கழித்து முயற்சிக்கவும்.");
+        }
         const phone = normPhone($("wl-phone").value), pin = $("wl-pin").value;
         $("wl-pin").value = "";
         const db = loadDB();
@@ -4116,13 +4302,17 @@ document.addEventListener("DOMContentLoaded", () => {
         let ok = false;
         try { ok = (await hashSecret(pin, worker.salt, worker.alg) === worker.pinHash); } catch (err) { ok = false; }
         if (ok) {
+            try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
             currentUserRole = (worker.role === "admin") ? "admin" : "worker";
             currentUserName = worker.name; currentUserId = worker.id;
             if (window.boyReact) window.boyReact("happy");
             setTimeout(() => startApp(), 420);
         } else {
+            const tries = (wl.tries || 0) + 1;
+            const nextWl = tries >= 5 ? { tries: 0, until: Date.now() + 120000 } : { tries, until: 0 };
+            try { localStorage.setItem(WLOCK_KEY, JSON.stringify(nextWl)); } catch (err) {}
             if (window.boyReact) window.boyReact("no");
-            loginMsg("❌ தவறான PIN நம்பர்!");
+            loginMsg(tries >= 5 ? "⚠️ 5 முறை தவறான PIN! 2 நிமிடம் பூட்டப்பட்டது." : "❌ தவறான PIN நம்பர்!");
         }
     });
 
@@ -4146,8 +4336,13 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".close-modal-btn").forEach(btn => { btn.onclick = () => closeModal(btn.getAttribute("data-target")); });
 });
 
-function startApp() {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ role: currentUserRole, name: currentUserName, id: currentUserId })); } catch (e) {}
+function startApp(sessMeta) {
+    try {
+        const cur = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") || {};
+        const tok = (sessMeta && sessMeta.sessionToken) || cur.sessionToken || ("offline_" + uid("s"));
+        const exp = (sessMeta && sessMeta.expiresAt) || cur.expiresAt || (Date.now() + 6 * 3600000);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: currentUserRole, name: currentUserName, id: currentUserId, sessionToken: tok, expiresAt: exp }));
+    } catch (e) {}
     $("login-screen").classList.add("hidden");
     $("app-shell").classList.remove("hidden");
     $("role-badge").textContent = isAdmin() ? ("👑 " + currentUserName + " (Admin)") : ("👤 Member: " + currentUserName);
@@ -5603,33 +5798,7 @@ window.renderAdm1ClayDashboard = function (db, S) {
           ${db.approvals.slice(0, 2).map(ap => `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:10px;"><span>${esc(ap.label)}</span><button class="btn btn-green btn-sm" style="padding:2px 6px;" onclick="approveWorkerItem('${sid(ap.id)}')">✅</button></div>`).join("")}
         </div>` : ""}
 
-        ${(() => {
-            const heroEvs = (db.events || []).filter(e => e && (!e.date || e.date >= tdStr))
-                .map(e => ({ date: e.date || tdStr, title: e.title || e.customerName || "நிகழ்ச்சி", place: e.place || "", kind: "ev" }))
-                .concat((db.bills || []).filter(b => b && b.status !== "Cancelled" && (b.givenDate || b.date) >= tdStr)
-                    .map(b => ({ date: b.givenDate || b.date, title: b.customerName || b.billNo || "புக்கிங்", place: b.place || "", kind: "bill", id: b.id })))
-                .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-            return `<div class="adm1-hero-clay" onclick="navigateTo('events')" style="cursor:pointer;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <div>
-                  <div style="font-size:9.5px;opacity:0.85;font-weight:700;">📅 வரவிருக்கும் நிகழ்ச்சி விவரம்</div>
-                  <div style="font-size:16px;font-weight:900;color:#fde047;">${heroEvs.length ? `${heroEvs.length} நிகழ்ச்சி / புக்கிங்` : "வரவிருக்கும் நிகழ்ச்சிகள் இல்லை"}</div>
-                </div>
-                <div style="padding:4px 9px;border-radius:999px;font-size:9.5px;font-weight:800;background:linear-gradient(145deg,#4b8ea0,#2c6d80);color:#fff;">📅 Events ▸</div>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:4px;">
-                ${heroEvs.slice(0, 2).map(ev => `<div style="background:rgba(255,255,255,0.12);border-radius:8px;padding:4px 8px;font-size:10.5px;font-weight:800;display:flex;justify-content:space-between;gap:6px;">
-                  <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ev.kind === "ev" ? "🎉" : "🔊"} ${esc(ev.title)}${ev.place ? " • " + esc(ev.place) : ""}</span>
-                  <span style="flex-shrink:0;color:#fde047;">${fmtD(ev.date)}</span>
-                </div>`).join("")}
-              </div>
-              <div class="adm1-hero-sub" style="margin-top:6px;">
-                <div class="adm1-hero-pill" onclick="event.stopPropagation();navigateTo('events')">📅 முழு நிகழ்ச்சிகள்</div>
-                <div class="adm1-hero-pill" onclick="event.stopPropagation();navigateTo('calendar')">🗓️ காலண்டர்</div>
-                <div class="adm1-hero-pill" style="color:#86efac;" onclick="event.stopPropagation();navigateTo('reports')">📊 வசூல் சம்மரி</div>
-              </div>
-            </div>`;
-        })()}
+        ${nsrUnifiedRemindersHeroHTML(db, S, tdStr)}
 
         <div style="display:flex;justify-content:flex-end;margin:-2px 0 4px;">
           <button type="button" class="btn btn-soft btn-sm" style="padding:2px 8px;font-size:10px;border-radius:99px;margin-right:4px;" onclick="cycleNsrViewMode()">${nsrViewBtnLabel()}</button><button type="button" class="btn btn-soft btn-sm" style="padding:2px 8px;font-size:10px;border-radius:99px;" onclick="openAdm1LayoutModal()">🔀 மெனு இடம் மாற்று</button>
@@ -5668,6 +5837,34 @@ window.renderAdm1ClayDashboard = function (db, S) {
           </div>
         </div>
       </main>
+    </div>`;
+};
+
+
+window.nsrUnifiedRemindersHeroHTML = function (db, S, tdStr) {
+    const outCnt = (db.bills || []).filter(b => b && b.status === "out").length;
+    const odCnt = (S && S.overdue ? S.overdue.length : 0);
+    const evCnt = (db.events || []).filter(e => e && (!e.date || e.date >= tdStr)).length + (db.bills || []).filter(b => b && b.status === "pre").length;
+    const custDue = (db.bills || []).filter(b => b && b.status !== "Cancelled").reduce((s, b) => s + Math.max(0, balanceOf(b)), 0);
+    const pendBatta = (db.assignments || []).filter(a => a && !a.paid).reduce((s, a) => s + Number(a.batta || 0), 0);
+    const akAlerts = (typeof isAdmin1 === "function" && isAdmin1() && typeof getAkMileageAndAlerts === "function") ? getAkMileageAndAlerts().docAlerts : [];
+    const pill = (ico, lbl, val, click, warn) => `<div class="adm1-hero-pill" onclick="event.stopPropagation();${click}" style="cursor:pointer;${warn ? "background:rgba(220,38,38,0.28);color:#fecaca;border:1px solid rgba(254,202,202,0.4);" : ""}">${ico} ${lbl}: <b>${val}</b></div>`;
+    return `<div class="adm1-hero-clay">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div>
+                <div style="font-size:10px;opacity:0.9;font-weight:800;">🔔 முக்கிய நினைவூட்டல்கள் (Reminders)</div>
+                <div style="font-size:14.5px;font-weight:900;color:#fde047;">${odCnt > 0 ? `⚠️ ${odCnt} தாமதம் • ` : ""}${outCnt} வெளியே • ${evCnt} புக்கிங்</div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" style="padding:3px 9px;font-size:9.5px;border-radius:99px;" onclick="navigateTo('calendar')">📅 காலண்டர்</button>
+        </div>
+        <div class="adm1-hero-sub" style="flex-wrap:wrap;">
+            ${pill("📤", "வெளியே", outCnt, "openNsrReminderPopup('overdue')", false)}
+            ${pill("⚠️", "தாமதம்", odCnt, "openNsrReminderPopup('overdue')", odCnt > 0)}
+            ${pill("📅", "நிகழ்ச்சி", evCnt, "openNsrReminderPopup('events')", false)}
+            ${pill("💰", "பாக்கி", "₹" + custDue, "openSummaryBreakupPDF('balance')", custDue > 0)}
+            ${pill("👷", "பேட்டா", "₹" + pendBatta, "navigateTo('operators')", pendBatta > 0)}
+            ${akAlerts.length ? pill("🚚", "AK ஆவணம்", akAlerts.length, "navigateTo('transport')", true) : ""}
+        </div>
     </div>`;
 };
 
@@ -6651,7 +6848,7 @@ window.saveCustomIconChoice = function (targetKey, type, val) {
 window.saveCustomSvgText = function (targetKey) {
     const raw = ($("ci-svg-txt") ? $("ci-svg-txt").value : "").trim();
     if (!raw.toLowerCase().includes("<svg")) return showToast("⚠️ சரியான <svg>...</svg> கோடு தேவை!");
-    const clean = raw.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
+    const clean = (window.nsrCleanSvg ? window.nsrCleanSvg(raw) : raw);
     const sized = clean.replace(/<svg\b([^>]*)>/i, (m, attrs) => `<svg ${attrs.replace(/\b(width|height)="[^"]*"/gi, '')} width="100%" height="100%">`);
     saveCustomIconChoice(targetKey, "svg", sized);
 };
@@ -6661,7 +6858,7 @@ window.handleCustomIconUpload = function (targetKey, inp) {
         const fr = new FileReader();
         fr.onload = () => {
             const raw = String(fr.result || "");
-            const clean = raw.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son\w+="[^"]*"/gi, "");
+            const clean = (window.nsrCleanSvg ? window.nsrCleanSvg(raw) : raw);
             const sized = clean.replace(/<svg\b([^>]*)>/i, (m, attrs) => `<svg ${attrs.replace(/\b(width|height)="[^"]*"/gi, '')} width="100%" height="100%">`);
             saveCustomIconChoice(targetKey, "svg", sized);
         };
@@ -8487,10 +8684,15 @@ window.viewBill = function (id, mode = "full") {
                 ${isNsr && (b.discount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#dc2626;"><span>🏷️ தள்ளுபடி (Discount)</span><b>- ₹${b.discount}</b></div><div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed #cbd5e1;padding-top:3px;"><span>நிகர மொத்தம் (Net Total)</span><b>₹${grandOf(b)}</b></div>` : ""}
                 <div style="display:flex;justify-content:space-between;"><span>செலுத்தியது</span><b>₹${paidOf(b)}</b></div>
                 <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#0c4a6e;margin-top:4px;padding:6px 8px;background:#e0f2fe;border-radius:7px;"><span>பாக்கி தொகை</span><span>₹${bal}</span></div>
-                ${isNsr ? `<div style="margin-top:6px;padding:8px;background:#ecfdf5;border:1.5px solid #34d399;border-radius:8px;">
-                    <div style="display:flex;justify-content:space-between;color:#c2410c;"><span>வெளிப் பொருள் கொடுக்க வேண்டியது</span><b>- ₹${outTotal}</b></div>
-                    <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#065f46;margin-top:3px;"><span>💎 NSR நிகர லாபம்</span><span>₹${nsrNetProfit}</span></div>
-                </div>` : ""}
+                ${isNsr ? (() => {
+                    const opSal = sumArr((loadDB().assignments || []).filter(a => a.refId === b.id), a => Number(a.batta || 0));
+                    const finalNet = nsrNetProfit - opSal;
+                    return `<div style="margin-top:6px;padding:8px;background:#ecfdf5;border:1.5px solid #34d399;border-radius:8px;">
+                        <div style="display:flex;justify-content:space-between;color:#c2410c;"><span>வெளிப் பொருள் கொடுக்க வேண்டியது</span><b>- ₹${outTotal}</b></div>
+                        <div style="display:flex;justify-content:space-between;color:#b45309;"><span>👷 ஆபரேட்டர் சம்பளம் / பேட்டா</span><b>- ₹${opSal}</b></div>
+                        <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#065f46;margin-top:3px;"><span>💎 NSR நிகர லாபம்</span><span>₹${finalNet}</span></div>
+                    </div>`;
+                })() : ""}
             </div>
             ${qrImg}` : `${(b.operators && b.operators.length) ? `<div style="margin-top:8px;padding:7px 10px;background:#f0f9ff;border-radius:8px;font-size:11.5px;">👷 <b>வேலை பார்த்தவர்கள்:</b> ${esc(b.operators.join(", "))}</div>` : ""}`}
             <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:10.5px;color:#334155;line-height:1.5;">
@@ -9259,6 +9461,7 @@ function renderInventory(el) {
     clearGlobalFab();
     if (!el) el = $("app-view");
     const db = loadDB();
+    if (typeof recalcStockOut === "function") recalcStockOut(db);
     if (invSubTab === "menu") {
         const outCount = sumArr(db.inventory || [], i => i.out || 0);
         const omCount = (db.outsideMaterials || []).length;
@@ -10394,7 +10597,9 @@ function nsrThemeClass() {
 }
 function nsrCustomThemes() {
     try {
-        const list = JSON.parse(localStorage.getItem("nsr_custom_themes") || "[]");
+        const db = loadDB();
+        const cloudList = (db && db.settings && Array.isArray(db.settings.customThemes) && db.settings.customThemes.length) ? db.settings.customThemes : null;
+        const list = cloudList || JSON.parse(localStorage.getItem("nsr_custom_themes") || "[]");
         return list.filter(c => /^custom\d+$/.test(c.id) && ((Array.isArray(c.colors) && c.colors.length >= 1) || (c.rawCss && String(c.rawCss).trim())));
     } catch (e) { return []; }
 }
@@ -10438,8 +10643,10 @@ window.nsrAddTheme = function (cssText, name, editId) {
     } else {
         list.push(entry);
     }
-    try { localStorage.setItem("nsr_custom_themes", JSON.stringify(list)); }
-    catch (e) { return showToast("⚠️ இந்த போனில் சேமிக்க இடம் இல்லை!"); }
+    try {
+        localStorage.setItem("nsr_custom_themes", JSON.stringify(list));
+        const dbT = loadDB(); dbT.settings = dbT.settings || {}; dbT.settings.customThemes = list; saveDB(dbT);
+    } catch (e) { return showToast("⚠️ இந்த போனில் சேமிக்க இடம் இல்லை!"); }
     window._thEditId = "";
     nsrSetTheme("color", id);
     showToast(editId ? "✅ Theme அப்டேட் ஆனது!" : "✅ புதிய theme சேர்க்கப்பட்டது!");
@@ -10463,7 +10670,9 @@ window.nsrEditCurrentTheme = function () {
 window.nsrDeleteTheme = function () {
     const t = nsrGetTheme();
     if (!t.color.startsWith("custom") || !ask("இந்த theme-ஐ நீக்கவா?")) return;
-    safeStorageSet("nsr_custom_themes", JSON.stringify(nsrCustomThemes().filter(c => c.id !== t.color)));
+    const remT = nsrCustomThemes().filter(c => c.id !== t.color);
+    safeStorageSet("nsr_custom_themes", JSON.stringify(remT));
+    const dbT = loadDB(); dbT.settings = dbT.settings || {}; dbT.settings.customThemes = remT; saveDB(dbT);
     window._thEditId = "";
     nsrSetTheme("color", "original");
     showToast("🗑️ Theme நீக்கப்பட்டது! Original மீட்டெடுக்கப்பட்டது.");
@@ -10518,8 +10727,26 @@ window.kuttyImgIcon = function (size = 20) {
     const src = (window.NSRMascot && window.NSRMascot.getPoseSrc) ? window.NSRMascot.getPoseSrc("emo_hello") : "";
     return src ? `<img src="${src}" alt="என்எஸ்ஆர் குட்டி" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;border-radius:4px;">` : "✨";
 };
+window.isAdminKuttyOff = function () {
+    try { return localStorage.getItem("nsr_admin_kutty_off") === "1"; } catch (e) { return false; }
+};
+window.toggleAdminKutty = function () {
+    const nxt = !isAdminKuttyOff();
+    safeStorageSet("nsr_admin_kutty_off", nxt ? "1" : "0");
+    const mw = document.getElementById("nsr-mascot-wrap");
+    if (nxt) {
+        if (window.NSRMascot && window.NSRMascot.hide) window.NSRMascot.hide();
+        if (mw) mw.style.display = "none";
+        showToast("🔇 Admin குட்டி OFF செய்யப்பட்டது!");
+    } else {
+        if (mw) mw.style.display = "";
+        if (window.NSRMascot && window.NSRMascot.react) window.NSRMascot.react("emo_hello", "வணக்கம்! 👋", 2200);
+        showToast("✨ Admin குட்டி ON செய்யப்பட்டது!");
+    }
+    refresh();
+};
 window.canSeeKutty = function () {
-    if (typeof isAdmin1 === "function" && isAdmin1()) return true;
+    if (typeof isAdmin1 === "function" && isAdmin1()) return !isAdminKuttyOff();
     try {
         const db = loadDB();
         const nm = String(currentUserName || "").trim().toLowerCase();
@@ -10833,8 +11060,17 @@ window.saveCustomSvgLibrary = function (list) {
         const db = loadDB(); db.settings = db.settings || {}; db.settings.customSvgLib = clean; saveDB(db);
     } catch (e) {}
 };
+window.nsrCleanSvg = function (raw) {
+    let s = String(raw || "").trim();
+    s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
+    s = s.replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "");
+    s = s.replace(/<(?:iframe|embed|object|link|meta|base)\b[^>]*>(?:[\s\S]*?<\/(?:iframe|embed|object)>)?/gi, "");
+    s = s.replace(/\son[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+    s = s.replace(/(href|xlink:href|src)\s*=\s*(?:"\s*(?:javascript|vbscript|data:text\/html)[^"]*"|'\s*(?:javascript|vbscript|data:text\/html)[^']*')/gi, "");
+    return s;
+};
 window.tmCleanSvgCode = function (raw) {
-    const clean = String(raw || "").trim().replace(/<script[\s\S]*?<\/script>/gi, "");
+    const clean = window.nsrCleanSvg(raw);
     if (!clean.toLowerCase().includes("<svg")) return "";
     return clean.replace(/<svg\b([^>]*)>/i, (m, attrs) => `<svg ${attrs.replace(/\b(width|height)="[^"]*"/gi, "")} width="100%" height="100%">`);
 };
@@ -11744,16 +11980,60 @@ window.nsrShrinkPhotos = async function () {
     showToast(count ? `🧹 ${count} போட்டோ சுருக்கப்பட்டது (${nsrKB(saved)} மிச்சம்)` : "சுருக்க வேண்டிய பெரிய போட்டோ இல்லை");
     refresh();
 };
-const nsrIdCfg = () => Object.assign({ pos: "left", size: 100, bw: false }, (loadDB().settings || {}).idPhoto || {});
-window.nsrSetIdPhoto = function (key, val) {
+function nsrIdCfg(wObj) {
+    const def = { pos: "center", size: 90, bw: false, tx: 0, ty: 0, scale: 1 };
+    if (wObj && wObj.idPhotoCfg && typeof wObj.idPhotoCfg === "object") return Object.assign({}, def, wObj.idPhotoCfg);
+    try {
+        const s = loadDB().settings && loadDB().settings.idPhoto;
+        if (s && typeof s === "object") return Object.assign({}, def, s);
+    } catch (e) {}
+    return def;
+}
+window.nsrSetIdPhoto = function (key, val, workerId) {
     const db = loadDB();
+    if (workerId) {
+        const w = (db.workers || []).find(x => x.id === workerId);
+        if (w) {
+            w.idPhotoCfg = Object.assign(nsrIdCfg(w), { [key]: val });
+            saveDB(db);
+            return;
+        }
+    }
     db.settings.idPhoto = Object.assign(nsrIdCfg(), { [key]: val });
     saveDB(db); refresh();
 };
-function nsrIdPhotoStyle() {
-    const c = nsrIdCfg();
+window.nsrResetIdPhoto = function (workerId) {
+    const db = loadDB();
+    const w = (db.workers || []).find(x => x.id === workerId);
+    if (w) {
+        w.idPhotoCfg = { pos: "center", size: 90, bw: false, tx: 0, ty: 0, scale: 1 };
+        saveDB(db);
+        showToast("↺ ID Card போட்டோ நிலை மீட்டெடுக்கப்பட்டது!");
+        shareWorkerIdCard(workerId);
+    }
+};
+window.nsrReCropWorkerPhoto = function (workerId) {
+    const db = loadDB();
+    const w = (db.workers || []).find(x => x.id === workerId);
+    if (!w || !w.photo) return showToast("⚠️ முதலில் போட்டோ அப்லோட் செய்யவும்!");
+    const im = new Image();
+    im.onload = () => {
+        openPhotoCropperModal(im, (dataUrl) => {
+            const db2 = loadDB();
+            const w2 = (db2.workers || []).find(x => x.id === workerId);
+            if (w2) { w2.photo = dataUrl; saveDB(db2); }
+            showToast("✂️ போட்டோ கிராப் செய்து சேமிக்கப்பட்டது!");
+            shareWorkerIdCard(workerId);
+        }, true);
+    };
+    im.src = w.photo;
+};
+function nsrIdPhotoStyle(wObj) {
+    const c = nsrIdCfg(wObj);
     const pos = c.pos === "right" ? "right:0;" : c.pos === "center" ? "left:0;right:0;margin:0 auto;" : "left:0;";
-    return `position:absolute;${pos}bottom:0;height:${Number(c.size) || 100}%;width:auto;max-width:290px;object-fit:contain;object-position:${c.pos} bottom;`;
+    const tx = Number(c.tx || 0), ty = Number(c.ty || 0), sc = Number(c.scale || 1);
+    const bw = c.bw ? "grayscale(1)" : "";
+    return `position:absolute;${pos}bottom:0;height:${Number(c.size) || 90}%;width:auto;max-width:290px;object-fit:contain;object-position:${c.pos} bottom;transform:translate(${tx}px,${ty}px) scale(${sc});transform-origin:bottom center;filter:${bw} drop-shadow(0 6px 14px rgba(0,0,0,0.22));touch-action:none;cursor:grab;`;
 }
 function nsrDevToolsHTML() {
     const c = nsrIdCfg(), days = nsrRemindDays();
@@ -11975,6 +12255,27 @@ window.devDeleteKuttyAction = function (id) {
 window.renderDeveloperStudio = function (el) {
     if (!el) el = $("app-view");
     if (!el) return;
+    if (isAdmin() && !isAdmin1()) {
+        const tdStr2 = today();
+        el.innerHTML = welcomePill + nsrUnifiedRemindersHeroHTML(db, S, tdStr2) + `
+            <div style="display:flex;justify-content:flex-end;margin:6px 0;"><button type="button" class="btn btn-soft btn-sm" onclick="cycleNsrViewMode()">${nsrViewBtnLabel()}</button></div>
+            ${renderOrderedMenu([
+                { key: "new-bill", icon: "➕", bg: "#dbeafe", title: "புதிய பில்", desc: "மைக் / லைட் / பாத்திரம்", click: "navigateTo('new-bill')" },
+                { key: "bills", icon: "🧾", bg: "#e0f2fe", title: "பில்கள்", desc: "பில் பட்டியல் & ரிட்டர்ன்", click: "navigateTo('bills')" },
+                { key: "customers", icon: "👥", bg: "#ede9fe", title: "வாடிக்கையாளர்", desc: (db.customers||[]).length + " நபர்கள்", click: "navigateTo('customers')" },
+                { key: "inventory", icon: "🔊", bg: "#e0f2fe", title: "ஸ்டாக்", desc: (db.inventory||[]).length + " பொருட்கள்", click: "navigateTo('inventory')" },
+                { key: "events", icon: "📅", bg: "#fef3c7", title: "நிகழ்ச்சி & புக்கிங்", desc: "நிகழ்ச்சி விவரம்", click: "navigateTo('events')" },
+                { key: "exchange", icon: "🤝", bg: "#ffe4e6", title: "சக கடை", desc: "கொடுத்தல் வாங்கல்", click: "navigateTo('exchange')" },
+                { key: "operators", icon: "👑", bg: "#fef3c7", title: "குழு & பேட்டா", desc: (db.workers||[]).length + " மெம்பர்கள்", click: "navigateTo('operators')" },
+                { key: "repairing", icon: "🔧", bg: "#ffe4e6", title: "ரிப்பேர்", desc: "சர்வீஸ் கணக்கு", click: "navigateTo('repairing')" },
+                { key: "purchases", icon: "🛒", bg: "#ede9fe", title: "புதிய கொள்முதல்", desc: "பொருள் வாங்கியது", click: "navigateTo('purchases')" },
+                { key: "reports", icon: "📊", bg: "#e0f2fe", title: "ரிப்போர்ட்", desc: "NSR கணக்கு", click: "navigateTo('reports')" },
+                { key: "wa-hub", icon: "💬", bg: "#dcfce7", title: "WA மெசேஜ்", desc: "ஆட்டோ பில்", click: "navigateTo('wa-hub')" },
+                { key: "theme-manager", icon: "🎨", bg: "#fae8ff", title: "தீம் & அளவு", desc: "Colors & 3D", click: "navigateTo('theme-manager')" },
+                { key: "settings", icon: "⚙️", bg: "#dcfce7", title: "அமைப்புகள்", desc: "Backup & Sync", click: "navigateTo('settings')" }
+            ], "nsr", () => toggleNsrOrderEdit && toggleNsrOrderEdit())}`;
+        return;
+    }
     if (!isAdmin()) { showToast("🔒 Admin மட்டுமே Developer Studio பார்க்க முடியும்!"); return navigateTo("dashboard"); }
     const db = loadDB();
     let totalBytes = 0;
@@ -12189,15 +12490,15 @@ window.renderThemeManager = function (el) {
                 ${grp("Animation", "anim", [["on", "On"], ["off", "Off"]])}
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
                     <button type="button" class="btn btn-soft btn-sm" onclick="nsrSetTheme('color','original');closeModal('day-details-modal');renderThemeManager($('app-view'));showToast('♻️ Original நீலம்/வெள்ளை தீம் மீட்டெடுக்கப்பட்டது!')">♻️ Original மீட்டெடு</button>
-                    ${t.color.startsWith("custom") ? `<button type="button" class="btn btn-soft btn-sm" onclick="nsrEditCurrentTheme()">✏️ Edit</button><button type="button" class="btn btn-red-soft btn-sm" onclick="nsrDeleteTheme();renderThemeManager($('app-view'))">🗑️ நீக்கு</button>` : ""}
+                    ${isAdmin1() && t.color.startsWith("custom") ? `<button type="button" class="btn btn-soft btn-sm" onclick="nsrEditCurrentTheme()">✏️ Edit</button><button type="button" class="btn btn-red-soft btn-sm" onclick="nsrDeleteTheme();renderThemeManager($('app-view'))">🗑️ நீக்கு</button>` : ""}
                 </div>
-                <div class="form-group" style="border-top:1px solid var(--border-light);padding-top:10px;">
-                    <label class="form-label">➕ புதிய கலர் கோடு / CSS Upload</label>
+                ${isAdmin1() ? `<div class="form-group" style="border-top:1px solid var(--border-light);padding-top:10px;">
+                    <label class="form-label">➕ புதிய கலர் கோடு / CSS Upload (Developer Only)</label>
                     <input type="text" id="th-name" class="form-input" placeholder="Theme பெயர் (உதா: Royal Gold)" style="margin-bottom:6px;">
                     <input type="file" id="th-file" class="form-input" accept=".css,.txt,text/css" style="margin-bottom:6px;">
                     <textarea id="th-css" class="form-input" rows="3" placeholder="கலர் கோடு (#ff6600, #1e3a8a) அல்லது CSS-ஐ இங்கே paste செய்யவும்"></textarea>
                     <button type="button" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="nsrAddThemeFromForm();closeModal('day-details-modal');renderThemeManager($('app-view'))">✅ தீம் சேர்</button>
-                </div>
+                </div>` : `<div class="muted" style="font-size:11px;">நீங்கள் Admin சேர்த்த தீம்களைத் தேர்ந்தெடுத்துப் பயன்படுத்தலாம்.</div>`}
             </div>`;
     } else if (tab === "mascot") {
         const poses = (window.NSRMascot && window.NSRMascot.getPosesInfo) ? window.NSRMascot.getPosesInfo() : [];
@@ -12258,7 +12559,7 @@ window.renderThemeManager = function (el) {
                     </div>`).join("")}
             </div>` : ""}
             <div class="card">
-                <div class="card-title"><span>${kuttyImgIcon(18)} என்எஸ்ஆர் குட்டி போஸ்கள் (${poses.filter(p => !p.isDeleted).length}/${poses.length})</span><div style="display:flex;gap:4px;"><button type="button" class="btn btn-green btn-sm" onclick="nsrPlayHornStory()">🎬 Horn Show</button><button type="button" class="btn btn-soft btn-sm" onclick="tmResetAllMascots()">♻️ Reset All</button></div></div>
+                <div class="card-title"><span>${kuttyImgIcon(18)} என்எஸ்ஆர் குட்டி போஸ்கள் (${poses.filter(p => !p.isDeleted).length}/${poses.length})</span><div style="display:flex;gap:4px;flex-wrap:wrap;">${isAdmin1() ? `<button type="button" class="btn btn-sm ${isAdminKuttyOff() ? "btn-red-soft" : "btn-primary"}" onclick="toggleAdminKutty();renderThemeManager($('app-view'))">${isAdminKuttyOff() ? "🔇 குட்டி: OFF" : "✨ குட்டி: ON"}</button>` : ""}<button type="button" class="btn btn-green btn-sm" onclick="nsrPlayHornStory()">🎬 Horn Show</button><button type="button" class="btn btn-soft btn-sm" onclick="tmResetAllMascots()">♻️ Reset All</button></div></div>
                 <div class="muted" style="margin-bottom:10px;">ஒவ்வொரு போஸும் எங்கே வருகிறது எனப் பார்க்கலாம்; <b>💻 CSS</b> தட்டி அந்த போஸுக்கான CSS &amp; Trigger-ஐ மாற்றலாம்.</div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;">
                     ${poses.map(p => {
@@ -12369,10 +12670,10 @@ window.renderThemeManager = function (el) {
     el.innerHTML = `
         <div style="display:flex;gap:6px;margin-bottom:10px;">
             ${tabBtn("theme", "🎨 தீம் & அளவு")}
-            ${tabBtn("mascot", `${kuttyImgIcon(16)} என்எஸ்ஆர் குட்டி`)}
-            ${tabBtn("icons", "✨ ஐகான் / SVG")}
+            ${isAdmin1() ? tabBtn("mascot", `${kuttyImgIcon(16)} என்எஸ்ஆர் குட்டி`) : ""}
+            ${isAdmin1() ? tabBtn("icons", "✨ ஐகான் / SVG") : ""}
         </div>
-        ${bodyHTML}`;
+        ${isAdmin1() || tab === "theme" ? bodyHTML : ""}`;
 };
 /* one theme = one colour family: every colour keeps its brightness (so text stays readable) but takes the theme hue */
 let nsrHue = null, nsrObserver = null;
@@ -12490,15 +12791,15 @@ window.nsrOpenTheme = function () {
         group("Style", "style", [["glow", "Glow 3D"], ["simple", "Simple"]]) +
         group("Color", "color", [["original", "Original"], ["lavender", "Lavender"], ["mango", "Mango Cream"], ["forest", "Forest Green"], ...nsrCustomThemes().map(c => [c.id, esc(c.name)])]) +
         group("Animation", "anim", [["on", "On"], ["off", "Off"]]) +
-        (t.color.startsWith("custom") ? `<button type="button" class="btn btn-soft btn-sm" style="margin-bottom:10px;" onclick="nsrDeleteTheme()">🗑️ இந்த theme-ஐ நீக்கு</button>` : "") +
-        `<div class="form-group" style="border-top:1px solid var(--border-light);padding-top:10px;">
+        (isAdmin1() && t.color.startsWith("custom") ? `<button type="button" class="btn btn-soft btn-sm" style="margin-bottom:10px;" onclick="nsrDeleteTheme()">🗑️ இந்த theme-ஐ நீக்கு</button>` : "") +
+        (isAdmin1() ? `<div class="form-group" style="border-top:1px solid var(--border-light);padding-top:10px;">
             <label class="form-label">➕ புதிய theme (CSS)</label>
             <input type="text" id="th-name" class="form-input" placeholder="Theme பெயர்" aria-label="Theme பெயர்">
             <input type="file" id="th-file" class="form-input" accept=".css,.txt,text/css" aria-label="CSS ஃபைல்">
             <textarea id="th-css" class="form-input" rows="3" aria-label="CSS கோடு" placeholder="அல்லது CSS-ஐ இங்கே paste செய்யவும்"></textarea>
             <button type="button" class="btn btn-primary btn-full" onclick="nsrAddThemeFromForm()">Theme சேர்</button>
-        </div>
-        <button type="button" class="btn btn-soft btn-full" onclick="toggleTheme()">🌙 Light / Dark</button>
+        </div>` : "") +
+        `<button type="button" class="btn btn-soft btn-full" onclick="toggleTheme()">🌙 Light / Dark</button>
         <div class="muted" style="margin-top:8px;font-size:11px;">இந்த போனில் மட்டும், முழு app-க்கும்.</div>`;
     $("day-details-modal").classList.add("open");
 };
@@ -12562,7 +12863,7 @@ function nsrMemberDashHTML(w, db, mAssigns, canSeeSalary, pendBatta, paidBatta) 
             ${isAdmin() ? btn("🔒", "PIN / விவரம்", `openEditWorker('${id}')`) : (w.id === currentUserId ? btn("🔒", "PIN மாற்று", `nsrAskPinChange('${id}')`) : "")}
             ${btn("🪪", "ID Card", `shareWorkerIdCard('${id}')`)}
             ${btn("📲", "Share", `shareMemberSummary('${id}')`)}
-            ${btn("🔗", "Ref Link", `openCustomerShareModal('${esc(w.name).replace(/'/g, "\\'")}')`)}
+            ${(isAdmin() || w.id === currentUserId) ? btn("🔗", "Ref Link", `openCustomerShareModal('${esc(w.name).replace(/'/g, "\\'")}')`) : ""}
             ${btn("🎂", w.birthday ? fmtD(w.birthday).slice(0, 5) : "பிறந்தநாள்", `openMemberBirthday('${id}')`)}
             ${btn("🎨", "Theme", "nsrOpenTheme()")}
             ${isAdmin() ? btn("🪄", "BG: " + (isAutoBgRemoveOn() ? "ON" : "OFF"), "toggleAutoBgRemove()") : ""}
@@ -12654,19 +12955,42 @@ let selectedMemberId = "", memberSearchQ = "";
 window.openMemberChat = function(wId) { selectedMemberId = wId || ""; renderOperators($("app-view")); window.scrollTo({ top: 0, behavior: "smooth" }); };
 window.shareMemberSummary = function(wId) {
     const db = loadDB(), w = (db.workers || []).find(x => x.id === wId); if (!w) return;
-    const canSeeSalary = isAdmin() || w.id === currentUserId;
-    const wNameLow = w.name.trim().toLowerCase();
-    const mAssigns = (db.assignments || []).filter(a => a.workerId === w.id || (a.workerName || "").trim().toLowerCase() === wNameLow);
-    const pendBatta = sumArr(mAssigns.filter(a => !a.paid), a => a.batta || 0);
-    const paidBatta = sumArr(mAssigns.filter(a => a.paid), a => a.batta || 0);
-    const rows = mAssigns.map((a, i) => `<tr><td>${i + 1}</td><td>${fmtD(a.date)}</td><td>${esc(a.title)}</td>${canSeeSalary ? `<td>₹${a.batta}</td><td>${a.paid ? "✅ Paid" : "⏳ நிலுவை"}</td>` : ""}</tr>`).join("");
-    const htmlContent = `<div style="font-size:13px;margin-bottom:8px;"><b>பெயர்:</b> ${esc(w.name)} (${esc(w.phone)})${canSeeSalary ? `<br><b>கொடுத்த பேட்டா:</b> ₹${paidBatta} | <b style="color:#dc2626;">வர வேண்டிய நிலுவை: ₹${pendBatta}</b>` : ""}</div>
-        <table class="invoice-table"><thead><tr><th>#</th><th>தேதி</th><th>வேலை / இடம்</th>${canSeeSalary ? "<th>பேட்டா</th><th>நிலை</th>" : ""}</tr></thead><tbody>${rows || `<tr><td colspan='${canSeeSalary ? 5 : 3}'>வேலை பதிவுகள் இல்லை</td></tr>`}</tbody></table>`;
-    const lines = mAssigns.slice(-20).map((a, i) => canSeeSalary ? `${i + 1}. ${fmtD(a.date)} - ${a.title}: ₹${a.batta} (${a.paid ? "Paid" : "Pending"})` : `${i + 1}. ${fmtD(a.date)} - ${a.title}`).join("\n");
-    const waTxt = canSeeSalary
-        ? `*👷 TEAM NSR - வேலை & பேட்டா கணக்கு*\n👤 *${w.name}*\n✅ கொடுத்தது: ₹${paidBatta}\n⏳ *நிலுவை பேட்டா: ₹${pendBatta}*\n------------------\n${lines || "பதிவுகள் இல்லை"}\n------------------\nநன்றி! 🙏`
-        : `*👷 TEAM NSR - வேலை விவரம்*\n👤 *${w.name}*\n------------------\n${lines || "பதிவுகள் இல்லை"}\n------------------\nநன்றி! 🙏`;
-    CommonShare.openPDFModal({ docTitle: `Member_${w.name}_Batta`, subTitle: `MEMBER STATEMENT - ${w.name}`, htmlContent, whatsappText: waTxt, whatsappPhone: w.phone });
+    const empId = w.empId || ("NSR-TM-" + String((db.workers || []).indexOf(w) + 1).padStart(2, "0"));
+    const bio = w.bio || "🚚 AK Transport | 👑 TEAM NSR";
+    const ph = normPhone(w.phone || "");
+    const insta = (w.instagram || "new_selvam_radios").replace(/^@/, "");
+    const photoHtml = w.photo
+        ? `<img src="${w.photo}" alt="${esc(w.name)}" style="width:175px;height:215px;object-fit:contain;object-position:bottom center;display:block;margin:0 auto;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.22));">`
+        : `<div style="width:120px;height:120px;border-radius:50%;background:#0f294a;color:#fff;font-size:46px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:40px auto;">${esc((w.name || "?").charAt(0).toUpperCase())}</div>`;
+
+    const htmlContent = `
+    <div style="width:320px;margin:0 auto;padding:14px 12px 16px;background:#e5e7eb;border-radius:18px;font-family:'Plus Jakarta Sans','Noto Sans Tamil',sans-serif;color:#0f172a;position:relative;">
+        <div style="text-align:center;margin-bottom:10px;">
+            <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;margin:0 auto 4px;border:2px solid #0f294a;background:#050505;">${getLogoHTML()}</div>
+            <div style="font-size:11px;font-weight:900;color:#0f294a;letter-spacing:0.6px;">NEW SELVAM RADIOS &amp; AK TRANSPORT</div>
+        </div>
+        <div style="position:relative;width:240px;height:245px;margin:0 auto;border-radius:26px;background:linear-gradient(145deg,#f59e0b,#d97706);overflow:visible;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 12px 28px rgba(217,119,6,0.32);">
+            ${photoHtml}
+            <div style="position:absolute;left:-32px;top:36px;width:118px;background:#ffffff;border-radius:16px 16px 4px 16px;padding:9px 10px;box-shadow:0 8px 20px rgba(15,23,42,0.16);text-align:left;">
+                <div style="font-size:10px;font-weight:900;color:#d97706;">${w.role === "admin" ? "👑 ADMIN" : "TEAM NSR"}</div>
+                <div class="notranslate" style="font-size:13px;font-weight:900;color:#0f172a;line-height:1.2;margin-top:2px;word-break:break-word;">${esc(w.name)}</div>
+                <div style="font-size:9.5px;font-weight:700;color:#475569;margin-top:3px;">🪪 ${esc(empId)}${w.bloodGroup ? " • 🩸 " + esc(w.bloodGroup) : ""}</div>
+            </div>
+            <div style="position:absolute;right:-32px;bottom:24px;width:128px;background:#062c56;color:#ffffff;border-radius:22px 12px 16px 16px;padding:10px 10px;box-shadow:0 10px 22px rgba(6,44,86,0.34);text-align:left;">
+                <div style="font-size:10.5px;font-weight:900;color:#fbbf24;line-height:1.25;">${esc(bio)}</div>
+                <div style="font-size:9px;color:#e2e8f0;margin-top:4px;line-height:1.3;">📍 ${esc(w.address || "முத்தனேந்தல், சிவகங்கை")}</div>
+            </div>
+        </div>
+        <div style="position:relative;margin-top:16px;background:#ffffff;border-radius:99px;padding:14px 12px 10px;box-shadow:0 8px 20px rgba(15,23,42,0.12);display:flex;align-items:center;justify-content:space-around;font-size:10.5px;font-weight:800;color:#0f172a;">
+            <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#062c56;color:#fff;padding:3px 16px;border-radius:99px;font-size:10px;font-weight:900;">Contact Us</div>
+            <span>📞 ${esc(ph || "9944085697")}</span>
+            <span style="opacity:0.25;">|</span>
+            <span>📸 @${esc(insta)}</span>
+        </div>
+    </div>`;
+
+    const waTxt = `*👑 NEW SELVAM RADIOS & AK TRANSPORT*\n👤 *${w.name}* (${w.role === "admin" ? "Admin" : "Team NSR"})\n🪪 ID: ${empId}${w.bloodGroup ? ` | 🩸 ${w.bloodGroup}` : ""}\n📝 ${bio}\n📞 ${ph || "-"}\n📸 @${insta}\n📍 ${w.address || "முத்தனேந்தல்"}`;
+    CommonShare.openPDFModal({ docTitle: `Profile_${w.name}`, subTitle: `TEAM NSR PROFILE - ${w.name}`, htmlContent, whatsappText: waTxt, whatsappPhone: w.phone, rawCardOnly: true });
 };
 window.openAssignDetailModal = function (id) {
     const a = (loadDB().assignments || []).find(x => sid(x.id) === String(id)); if (!a) return;
@@ -12765,6 +13089,20 @@ function renderOperators(el) {
             </div>
             <button class="btn btn-primary btn-full" onclick="addAssignment()">+ ஒதுக்கீடு சேமி</button>
         </div>` : ""}
+        ${isAdmin() ? `<div class="card">
+            <div class="card-title" style="cursor:pointer;" onclick="window._opAddOpen=!window._opAddOpen;renderOperators($('app-view'))"><span>➕ புதிய மெம்பர் சேர் (Add Member)</span><span>${window._opAddOpen ? "▾" : "▸"}</span></div>
+            ${window._opAddOpen ? `<div style="margin-top:8px;">
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">பெயர் *</label><input id="op-wk-name" class="form-input" placeholder="மெம்பர் பெயர்"></div>
+                    <div class="form-group"><label class="form-label">போன் (10 இலக்கம்) *</label><input type="tel" id="op-wk-phone" class="form-input" maxlength="15" oninput="cleanPhoneInput(this)" placeholder="9876543210"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">4-இலக்க PIN *</label><input type="tel" id="op-wk-pin" class="form-input" maxlength="6" placeholder="1234"></div>
+                    <div class="form-group"><label class="form-label">பதவி (Role)</label><select id="op-wk-role" class="form-select"><option value="worker">Team Member</option><option value="admin">Admin</option></select></div>
+                </div>
+                <button type="button" class="btn btn-primary btn-full" onclick="addWorkerFromOperators()">💾 மெம்பர் சேமி</button>
+            </div>` : ""}
+        </div>` : ""}
         <div class="card">
             <div class="card-title"><span>💬 Team Members (${(db.workers || []).length})</span><button type="button" class="btn btn-soft btn-sm" onclick="cycleNsrViewMode()">${nsrViewBtnLabel()}</button></div>
             <input type="text" class="form-input" style="margin-bottom:10px;" placeholder="🔍 மெம்பர் பெயர் / போன் தேடு..." value="${esc(memberSearchQ)}" oninput="memberSearchQ=this.value;renderOperators($('app-view'));">
@@ -12781,6 +13119,25 @@ function renderOperators(el) {
         </div>` : ""}`;
     if (isAdmin()) wrapListPageWithFab(el, "➕ வேலை ஒதுக்கீடு & பேட்டா");
 }
+
+window.addWorkerFromOperators = async function () {
+    if (!isAdmin()) return;
+    const name = ($("op-wk-name")?.value || "").trim();
+    const phone = normPhone($("op-wk-phone")?.value || "");
+    const pin = ($("op-wk-pin")?.value || "").trim();
+    const role = ($("op-wk-role")?.value || "worker");
+    if (!name || !validPhone(phone) || pin.length < 4) return showToast("⚠️ பெயர், 10 இலக்க போன், 4 இலக்க PIN தேவை!");
+    const db = loadDB();
+    if (db.workers.some(w => w.phone === phone)) return showToast("⚠️ இந்த போன் எண் ஏற்கனவே உள்ளது!");
+    const salt = randomSalt(), alg = bestAlg(), pinHash = await hashSecret(pin, salt, alg);
+    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
+    logAct(db, "புதிய Member", name + " (" + role + ")");
+    saveDB(db);
+    window._opAddOpen = false;
+    showToast("✅ புதிய மெம்பர் சேர்க்கப்பட்டார்!");
+    renderOperators($("app-view"));
+};
+
 window.addWorker = async function () {
     if (!isAdmin()) return;
     const name = $("wk-name").value.trim(), phone = normPhone($("wk-phone").value), pin = $("wk-pin").value.trim(), role = $("wk-role").value;
@@ -13135,14 +13492,14 @@ window.shareSingleRepair = function (id) {
 };
 window.openSummaryBreakupPDF = function (kind) {
     const db = loadDB();
-    const activeTab = (typeof repTab !== "undefined" ? repTab : "all");
+    const activeTab = isAdmin1() ? (typeof repTab !== "undefined" ? repTab : "all") : "nsr";
     const mStr = String(repState.month).padStart(2, "0");
     const prefix = repState.period === "all" ? "" : (repState.period === "yearly" ? `${repState.year}-` : `${repState.year}-${mStr}`);
     const matchP = d => !prefix || normalizeDate(d).startsWith(prefix);
     const periodLabel = repState.period === "all" ? "எல்லா காலமும்" : (repState.period === "yearly" ? `${repState.year}` : `${mStr}/${repState.year}`);
-    const incNsr = activeTab === "all" || activeTab === "nsr";
-    const incAk = activeTab === "all" || activeTab === "ak";
-    const mBills = db.bills.filter(b => !b.isPreBooking && matchP(b.givenDate));
+    const incNsr = !isAdmin1() || activeTab === "all" || activeTab === "combined" || activeTab === "nsr";
+    const incAk = isAdmin1() && (activeTab === "all" || activeTab === "combined" || activeTab === "ak");
+    const mBills = db.bills.filter(b => b.status !== "Cancelled" && b.status !== "pre" && matchP(b.givenDate || b.date));
     const mTrips = getAkTrips().filter(t => matchP(t.date));
     const mGen = (db.events || []).filter(e => !e.linkedBillId && (e.genAmount || 0) > 0 && matchP(e.date));
     const rows = [];
@@ -13151,8 +13508,8 @@ window.openSummaryBreakupPDF = function (kind) {
     if (kind === "income") {
         if (incNsr) {
             mBills.forEach(b => {
-                const amt = Number(b.paid || 0);
-                if (amt > 0) { tot += amt; rows.push({ d: b.givenDate, ref: b.billNo, name: b.customerName, amt }); }
+                const amt = paidOf(b);
+                if (amt > 0) { tot += amt; rows.push({ d: b.givenDate || b.date, ref: b.billNo, name: b.customerName, amt }); }
             });
             mGen.forEach(e => {
                 const amt = Number(e.genAmount || 0);
@@ -16555,7 +16912,7 @@ window.renderReports = function(el) {
     const purExp = sumArr((db.purchases || []).filter(p => (p.date || "").startsWith(prefix)), p => p.amount);
     const dbTrExp = sumArr(db.transport.filter(t => (t.date || "").startsWith(prefix)), t => t.cost);
     const trExp = dbTrExp + akDiesel + akMaint;
-    const battaExp = sumArr(db.assignments.filter(a => (a.date || "").startsWith(prefix) && a.paid), a => a.batta);
+    const battaExp = sumArr(db.assignments.filter(a => (a.paidDate || a.date || "").startsWith(prefix) && a.paid), a => a.batta);
     const outsideRows = [];
     mBills.forEach(b => (b.items || []).forEach(it => { if (it.isOutside) outsideRows.push({ billId: b.id, billNo: b.billNo, date: b.givenDate, item: it.name, qty: it.qty, vendor: it.outsideVendor || "வெளி கடை", cost: it.outsideCost || 0, pay: it.outsidePay || "Pending" }); }));
     const outsideExp = sumArr(outsideRows, r => r.cost);
@@ -16591,7 +16948,7 @@ window.renderReports = function(el) {
                     const ym = dt.getFullYear() + "-" + pad(dt.getMonth() + 1);
                     const incB = activeTab === "ak" ? 0 : sumArr(db.bills.filter(b => normalizeDate(b.givenDate).startsWith(ym) && b.status !== "Cancelled" && b.status !== "pre"), b => paidOf(b));
                     const incA = activeTab === "nsr" ? 0 : sumArr(akTrips.filter(t => normalizeDate(t.date).startsWith(ym) && t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
-                    const expB = activeTab === "ak" ? 0 : (sumArr(db.repairs.filter(r => normalizeDate(r.date).startsWith(ym)), r => repairTotalCost(r)) + sumArr((db.purchases || []).filter(p => normalizeDate(p.date).startsWith(ym)), p => p.amount || 0));
+                    const expB = activeTab === "ak" ? 0 : (sumArr(db.repairs.filter(r => normalizeDate(r.date).startsWith(ym)), r => repairTotalCost(r)) + sumArr((db.purchases || []).filter(p => normalizeDate(p.date).startsWith(ym)), p => p.amount || 0)) + sumArr((db.assignments || []).filter(a => a.paid && normalizeDate(a.paidDate || a.date).startsWith(ym)), a => a.batta);
                     const expA = activeTab === "nsr" ? 0 : (sumArr((db.akDieselLogs || []).filter(d => normalizeDate(d.date).startsWith(ym)), d => d.cost || 0) + sumArr((db.akMaintLogs || []).filter(m => normalizeDate(m.date).startsWith(ym)), m => m.cost || 0));
                     mData.push({ lbl: tm[dt.getMonth()], inc: incB + incA, exp: expB + expA });
                 }
@@ -17298,22 +17655,83 @@ window.nsrTrimIdPhoto = function(el) {
 
 window.nsrIdCardAdminSettingsHTML = function (workerId) {
     if (typeof isAdmin !== "function" || !isAdmin()) return "";
-    const c = typeof nsrIdCfg === "function" ? nsrIdCfg() : { pos: "center", size: 90, bw: false };
+    const w = (loadDB().workers || []).find(x => x.id === workerId);
+    const c = nsrIdCfg(w);
     const opt = (on, label, js) => `<button type="button" class="btn btn-sm ${on ? "btn-primary" : "btn-soft"}" style="padding:4px 8px;font-size:11px;" onclick="${js}">${label}</button>`;
-    const reOpen = `;shareWorkerIdCard('${sid(workerId)}')`;
+    const wid = sid(workerId);
+    const reOpen = `;shareWorkerIdCard('${wid}')`;
     return `<div class="card" style="margin-top:10px;text-align:left;padding:10px;">
-        <div style="font-weight:900;font-size:12.5px;margin-bottom:6px;">🪪 ID Card Photo Settings (Admin Only)</div>
+        <div style="font-weight:900;font-size:12.5px;margin-bottom:4px;">🪪 ID Card Photo Settings (Admin Only)</div>
+        <div class="muted" style="font-size:10.5px;margin-bottom:6px;">👆 போட்டோவை <b>1 விரலால் நகர்த்தலாம்</b>, <b>2 விரலால் Zoom</b> பண்ணலாம் (இந்த மெம்பருக்கு மட்டும் Save ஆகும்).</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
-            ${[["left", "இடது"], ["center", "நடு"], ["right", "வலது"]].map(([v, l]) => opt(c.pos === v, l, `nsrSetIdPhoto('pos','${v}')${reOpen}`)).join("")}
+            ${[["left", "இடது"], ["center", "நடு"], ["right", "வலது"]].map(([v, l]) => opt(c.pos === v, l, `nsrSetIdPhoto('pos','${v}','${wid}')${reOpen}`)).join("")}
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
-            ${[[80, "சிறியது"], [90, "நடுத்தரம்"], [100, "பெரியது"]].map(([v, l]) => opt(Number(c.size) === v, l, `nsrSetIdPhoto('size',${v})${reOpen}`)).join("")}
+            ${[[80, "சிறியது"], [90, "நடுத்தரம்"], [100, "பெரியது"]].map(([v, l]) => opt(Number(c.size) === v, l, `nsrSetIdPhoto('size',${v},'${wid}')${reOpen}`)).join("")}
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${opt(c.bw, "B&W: " + (c.bw ? "ON" : "OFF"), `nsrSetIdPhoto('bw',${!c.bw})${reOpen}`)}
+            ${opt(c.bw, "B&W: " + (c.bw ? "ON" : "OFF"), `nsrSetIdPhoto('bw',${!c.bw},'${wid}')${reOpen}`)}
             ${opt(isAutoBgRemoveOn(), "Auto BG: " + (isAutoBgRemoveOn() ? "ON" : "OFF"), `toggleAutoBgRemove()${reOpen}`)}
+            <button type="button" class="btn btn-soft btn-sm" style="padding:4px 8px;font-size:11px;" onclick="nsrReCropWorkerPhoto('${wid}')">✂️ Re-Crop</button>
+            <button type="button" class="btn btn-red-soft btn-sm" style="padding:4px 8px;font-size:11px;" onclick="nsrResetIdPhoto('${wid}')">↺ Reset</button>
         </div>
     </div>`;
+};
+window.nsrBindIdPhotoTouch = function (workerId) {
+    setTimeout(() => {
+        const img = document.getElementById("nsr-id-photo-img");
+        if (!img || img.dataset.touchBound || !isAdmin()) return;
+        img.dataset.touchBound = "1";
+        let sx = 0, sy = 0, baseTx = 0, baseTy = 0, baseScale = 1, startDist = 0, mode = "";
+        const getCfg = () => {
+            const w = (loadDB().workers || []).find(x => x.id === workerId);
+            return nsrIdCfg(w);
+        };
+        const applyVisual = (tx, ty, sc, bw) => {
+            img.style.transform = `translate(${Math.round(tx)}px,${Math.round(ty)}px) scale(${sc.toFixed(2)})`;
+            img.style.filter = (bw ? "grayscale(1) " : "") + "drop-shadow(0 6px 14px rgba(0,0,0,0.22))";
+        };
+        const savePos = (tx, ty, sc) => {
+            const db = loadDB(), w = (db.workers || []).find(x => x.id === workerId);
+            if (!w) return;
+            w.idPhotoCfg = Object.assign(nsrIdCfg(w), { tx: Math.round(tx), ty: Math.round(ty), scale: Number(sc.toFixed(2)) });
+            saveDB(db);
+        };
+        img.addEventListener("touchstart", (e) => {
+            const c = getCfg();
+            baseTx = Number(c.tx || 0); baseTy = Number(c.ty || 0); baseScale = Number(c.scale || 1);
+            if (e.touches.length === 1) {
+                mode = "drag"; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+                e.preventDefault();
+            } else if (e.touches.length === 2) {
+                mode = "pinch";
+                startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) || 1;
+                e.preventDefault();
+            }
+        }, { passive: false });
+        img.addEventListener("touchmove", (e) => {
+            const c = getCfg();
+            if (mode === "drag" && e.touches.length === 1) {
+                const tx = baseTx + (e.touches[0].clientX - sx);
+                const ty = baseTy + (e.touches[0].clientY - sy);
+                img._curTx = tx; img._curTy = ty; img._curSc = baseScale;
+                applyVisual(tx, ty, baseScale, c.bw);
+                e.preventDefault();
+            } else if (mode === "pinch" && e.touches.length === 2) {
+                const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) || startDist;
+                const sc = Math.max(0.5, Math.min(2.5, baseScale * (dist / startDist)));
+                img._curTx = baseTx; img._curTy = baseTy; img._curSc = sc;
+                applyVisual(baseTx, baseTy, sc, c.bw);
+                e.preventDefault();
+            }
+        }, { passive: false });
+        img.addEventListener("touchend", () => {
+            if (mode && img._curSc !== undefined) {
+                savePos(img._curTx ?? baseTx, img._curTy ?? baseTy, img._curSc ?? baseScale);
+            }
+            mode = "";
+        });
+    }, 80);
 };
 
 window.shareWorkerIdCard = function(id) {
@@ -17326,7 +17744,7 @@ window.shareWorkerIdCard = function(id) {
     const empId = w.empId || ("NSR-TM-" + String((db.workers || []).indexOf(w) + 1).padStart(2, "0"));
     const bloodDropSvg = `<svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:middle;flex-shrink:0;"><path d="M12 2.5C12 2.5 5.5 10.2 5.5 15a6.5 6.5 0 0 0 13 0c0-4.8-6.5-12.5-6.5-12.5z" fill="#dc2626"/><path d="M9.5 15.5a3 3 0 0 0 2.5 2.8" fill="none" stroke="#fecaca" stroke-width="1.8" stroke-linecap="round"/></svg>`;
     const photoBlock = w.photo
-        ? `<img src="${w.photo}" alt="${esc(w.name)}" onload="nsrTrimIdPhoto(this)" style="${nsrIdPhotoStyle()}display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.22));">`
+        ? `<img id="nsr-id-photo-img" src="${w.photo}" alt="${esc(w.name)}" onload="nsrTrimIdPhoto(this)" style="${nsrIdPhotoStyle(w)}display:block;">`
         : `<div style="width:124px;height:124px;border-radius:50%;background:linear-gradient(135deg,#141414,#2b2b2b);color:#FFC90A;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900;border:4px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,0.22);margin:0 auto 24px;">${esc((w.name || "N").charAt(0).toUpperCase())}</div>`;
 
     const addrParts = String(w.address || "Muthanenthal, Sivaganga Dist.").split(",").map(x => x.trim()).filter(Boolean);
@@ -17419,6 +17837,7 @@ window.shareWorkerIdCard = function(id) {
     const htmlContent = `<div style="padding:4px 0;text-align:center;">${navBar}${frontCard}${backCard}</div>`;
     const waTxt = `*🪪 TEAM NSR ID CARD*\n👤 பெயர்: *${w.name}* (${empId})\n📞 போன்: ${w.phone || "-"}${w.bloodGroup ? `\n🩸 Blood: *${w.bloodGroup}*` : ""}${w.emergencyContact ? `\n🚨 Emergency: ${w.emergencyContact}` : ""}\n🛒 Catalog: ${catalogUrl}`;
     CommonShare.openPDFModal({ docTitle: `ID_Card_${w.name}`, subTitle: "OFFICIAL TEAM NSR ID CARD", htmlContent: htmlContent + nsrIdCardAdminSettingsHTML(w.id), whatsappText: waTxt, whatsappPhone: w.phone || "", rawCardOnly: true, idCardMode: true });
+    if (isAdmin()) nsrBindIdPhotoTouch(w.id);
 };
 window.handleAkLogoUpload = function(input) {
     const f = input && input.files && input.files[0]; if (!f) return;
