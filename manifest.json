@@ -1,25 +1,23 @@
 {
-  "name": "NEW SELVAM RADIOS & AK TRANSPORT",
-  "short_name": "NSR & AK",
-  "description": "Sound, Lighting & Transport Rental Management",
+  "name": "NEW SELVAM RADIOS - MUTHANENTHAL",
+  "short_name": "NSR Radios",
+  "description": "NEW SELVAM RADIOS Billing, Stock, Repairs, Purchases & Events Manager",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1e3a8a",
   "orientation": "portrait",
-  "background_color": "#0a1938",
-  "theme_color": "#1e40af",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
