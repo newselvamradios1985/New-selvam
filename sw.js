@@ -1,4 +1,4 @@
-const NSR_CACHE = "nsr-radios-pwa-v1";
+const NSR_CACHE = "nsr-radios-pwa-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
