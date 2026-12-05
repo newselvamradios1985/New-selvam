@@ -2755,7 +2755,7 @@ function normalizeDate(dStr) {
 }
 
 const chargesOf = b => sumArr(b.charges || [], c => c.amount);
-const paidOf = b => b.advance + sumArr(b.payments || [], p => p.amount);
+const paidOf = b => (b.advance || 0) + (b.transportAdvance || 0) + sumArr(b.payments || [], p => p.amount);
 const grandOf = b => Math.max(0, b.total + chargesOf(b) + (b.transportCharge || 0) + (b.dieselTotal || 0) + (b.operatorCustCharge || 0) - (b.discount || 0));
 const balanceOf = b => (b.payMethod === "Own Use" || b.status === "Cancelled") ? 0 : Math.max(0, grandOf(b) - paidOf(b));
 const creatorLabel = () => `${currentUserName} (${isAdmin() ? "👑 Admin" : "👤 Member"})`;
@@ -8906,7 +8906,7 @@ function formatBillWAText(b) {
         `📍 இடம்: ${b.place || "-"}\n` +
         `📅 தேதி: ${fmtD(b.givenDate)} (${b.days} நாள்)\n` +
         `------------------\n${itemsTxt}\n------------------\n` +
-        (b.transportCharge > 0 ? `🚚 வண்டி வாடகை: ₹${b.transportCharge}\n` : "") +
+        (b.transportCharge > 0 ? `🚚 வண்டி வாடகை: ₹${b.transportCharge}\n` : "") + ((b.transportAdvance || 0) > 0 ? `⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு: -₹${b.transportAdvance}\n` : "") +
         ((b.discount || 0) > 0 ? `🏷️ தள்ளுபடி (Discount): -₹${b.discount}\n` : "") +
         `💰 மொத்தம்: *₹${grandOf(b)}*\n` +
         `✅ வரவு: ₹${paidOf(b)}\n` +
@@ -8931,8 +8931,10 @@ window.nsrSyncAllAkBills = function (db) {
         });
         if (!matched.length) return;
         const sumTot = matched.reduce((s, t) => s + Math.max(0, (Number(t.rentAmount) || 0) + (Number(t.tollCharge) || 0) + (Number(t.dieselCharge) || 0) + (Number(t.otherCharge) || 0) - (Number(t.discount) || 0)), 0);
-        if (sumTot !== (Number(b.transportCharge) || 0)) {
+        const sumAdv = matched.reduce((s, t) => s + Math.max(0, Number(t.advance) || 0), 0);
+        if (sumTot !== (Number(b.transportCharge) || 0) || sumAdv !== (Number(b.transportAdvance) || 0)) {
             b.transportCharge = sumTot;
+            b.transportAdvance = sumAdv;
             if (sumTot > 0) b.transportType = "ak";
             if (typeof recalc === "function") recalc(b);
             changed = true;
@@ -9087,6 +9089,7 @@ window.viewBill = function (id, mode = "full") {
             ${isAdmin() ? `<div style="font-size:12.5px;line-height:1.8;margin-top:8px;border-top:1.5px solid #0284c7;padding-top:8px;">
                 <div style="display:flex;justify-content:space-between;"><span>மொத்த வாடகை தொகை</span><b>₹${grandOf(b)}</b></div>
                 ${b.transportCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>வண்டி வாடகை (AK Transport)</span><b>₹${b.transportCharge}</b></div>` : ""}
+                ${(b.transportAdvance || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#059669;"><span>⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு (AK)</span><b>- ₹${b.transportAdvance}</b></div>` : ""}
                 ${chargesOf(b) > 0 ? `<div style="display:flex;justify-content:space-between;"><span>கூடுதல் கட்டணம்</span><b>₹${chargesOf(b)}</b></div>` : ""}
                 ${isNsr && (b.discount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#dc2626;"><span>🏷️ தள்ளுபடி (Discount)</span><b>- ₹${b.discount}</b></div><div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed #cbd5e1;padding-top:3px;"><span>நிகர மொத்தம் (Net Total)</span><b>₹${grandOf(b)}</b></div>` : ""}
                 <div style="display:flex;justify-content:space-between;"><span>செலுத்தியது</span><b>₹${paidOf(b)}</b></div>
