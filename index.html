@@ -1811,6 +1811,7 @@ body.dark .nsr-confirm-box { background: #1e293b; color: #f8fafc; border: 1px so
         </div>
       </div>
     </section>
+    <script>try{var _s=JSON.parse(localStorage.getItem("NSR_SESSION_V1")||"null");if(_s&&_s.sessionToken&&_s.expiresAt>Date.now()){document.getElementById("login-screen").classList.add("hidden");}}catch(e){}</script>
     <!-- ==================== MAIN APP SHELL ==================== -->
     <div id="app-shell" class="app-shell hidden">
       <header class="app-header">
@@ -1835,7 +1836,6 @@ body.dark .nsr-confirm-box { background: #1e293b; color: #f8fafc; border: 1px so
               <a id="hdr-insta-link" href="https://www.instagram.com/new_selvam_radios?fqnt=MWNydDZodXh2ZDRoZw==" target="_blank" rel="noopener noreferrer" class="pill-btn">INSTA</a>
               <button class="pill-btn" id="btn-theme">🌙</button>
               <button class="pill-btn" id="btn-lang">EN</button>
-              <button type="button" class="pill-btn" title="Theme" aria-label="Theme settings" onclick="nsrOpenTheme()">🎨</button>
               <button class="pill-btn hidden" id="btn-settings" title="Settings">⚙️</button>
               <button type="button" class="pill-btn" id="btn-nsr-menu" onclick="toggleNsrRightSidebar()" title="மெனு" style="background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;border-color:#60a5fa;font-weight:900;">☰</button>
             </div>
@@ -2053,7 +2053,6 @@ body.dark .nsr-confirm-box { background: #1e293b; color: #f8fafc; border: 1px so
           <label class="form-label">🏷️ தள்ளுபடி / Discount (₹)</label>
           <input type="number" id="eb-discount" class="form-input" min="0" value="0" oninput="if($('eb-final-amt'))$('eb-final-amt').value='';">
         </div>
-      </div>
         <div class="form-group">
           <label class="form-label">💵 பேசிய தொகை (Auto Disc)</label>
           <input type="number" id="eb-final-amt" class="form-input" min="0" placeholder="ரவுண்ட் தொகை" oninput="onEbFinalAmt(this.value)">
@@ -3221,7 +3220,7 @@ function normalizeDB(o) {
         billCounter: Math.max(1, Math.floor(num(o.billCounter, 1))),
         adminAuth,
         adminUsers,
-        settings: { idPhoto: s.idPhoto || null, kutty: s.kutty || null,
+        settings: { ...s, idPhoto: s.idPhoto || null, kutty: s.kutty || null,
             upiId: String(s.upiId || ""),
             upiName: String(s.upiName || "NEW SELVAM RADIOS"), gpayPhone: String(s.gpayPhone || ""), akUpiId: String(s.akUpiId || ""), akGpayPhone: String(s.akGpayPhone || ""), nsrOrder: Array.isArray(s.nsrOrder) ? s.nsrOrder : [], akOrder: Array.isArray(s.akOrder) ? s.akOrder : [], invOrder: Array.isArray(s.invOrder) ? s.invOrder : [], customVendors: Array.isArray(s.customVendors) ? s.customVendors : [], akRegulars: Array.isArray(s.akRegulars) ? s.akRegulars : [], lastDieselRate: Math.max(0, num(s.lastDieselRate, 0)), deletedIds: (s.deletedIds && typeof s.deletedIds === "object") ? s.deletedIds : {}, customMenus: (s.customMenus && typeof s.customMenus === "object") ? s.customMenus : {},
             lowStock: Math.max(0, Math.floor(num(s.lowStock, 2))),
@@ -3262,12 +3261,12 @@ function normalizeDB(o) {
         customers: arr(o.customers).map((c, i) => ({
             id: sid(c.id) || ("cust_" + Date.now() + "_" + i),
             name: String(c.name || ""), phone: String(c.phone || ""), place: String(c.place || ""),
-            idType: String(c.idType || ""), idNo: String(c.idNo || ""), photo: String(c.photo || "")
+            idType: String(c.idType || ""), idNo: String(c.idNo || ""), photo: String(c.photo || ""), updatedAt: num(c.updatedAt, 0)
         })),
         events: arr(o.events).map((ev, i) => ({
             id: sid(ev.id) || ("ev_" + Date.now() + "_" + i),
             title: String(ev.title || ""), customerName: String(ev.customerName || ""), phone: String(ev.phone || ""),
-            place: String(ev.place || ""), date: normalizeDate(ev.date || today()), desc: String(ev.desc || "")
+            place: String(ev.place || ""), date: normalizeDate(ev.date || today()), desc: String(ev.desc || ""), updatedAt: num(ev.updatedAt, 0)
         })),
         repairs: arr(o.repairs).map((r, i) => ({
             id: sid(r.id) || ("rep_" + Date.now() + "_" + i),
@@ -3276,7 +3275,7 @@ function normalizeDB(o) {
             cost: num(r.cost), date: normalizeDate(r.date || today()),
             invId: r.invId ? sid(r.invId) : "",
             returned: r.returned === true || r.returned === "true",
-            returnDate: normalizeDate(r.returnDate || "")
+            returnDate: normalizeDate(r.returnDate || ""), updatedAt: num(r.updatedAt, 0)
         })),
         outsideMaterials: arr(o.outsideMaterials).map((m, i) => ({
             id: sid(m.id) || ("om_" + Date.now() + "_" + i),
@@ -3591,7 +3590,29 @@ async function sha256HexClient(str) {
     }
     return pureSha256Hex(str);
 }
-async function pushToCloud(db) {
+let _pushToCloudTimer = null;
+function pushToCloud(db) {
+    if (_pushToCloudTimer) clearTimeout(_pushToCloudTimer);
+    _pushToCloudTimer = setTimeout(() => { _pushToCloudTimer = null; _doPushToCloud(loadDB()); }, 650);
+}
+if (typeof document !== "undefined" && !window._nsrFlushBound) {
+    window._nsrFlushBound = true;
+    const _flush = () => {
+        if (_pushToCloudTimer) {
+            clearTimeout(_pushToCloudTimer);
+            _pushToCloudTimer = null;
+            try {
+                const cfg = getCloudCfg(), url = cfg.url, stoken = getSessionToken();
+                if (url && !url.includes("000000") && stoken && navigator.onLine !== false) {
+                    fetch(url, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_db", sessionToken: stoken, data: loadDB() }) }).catch(() => {});
+                }
+            } catch (e) {}
+        }
+    };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") _flush(); });
+    window.addEventListener("pagehide", _flush);
+}
+async function _doPushToCloud(db) {
     const cfg = getCloudCfg(), url = cfg.url;
     if (!url || url.includes("000000")) return;
     const statusEl = $("cloud-status-text");
@@ -3658,6 +3679,8 @@ window.syncCustomerCatalog = async function () {
     } catch (e) {}
 };
 window.syncFromCloud = async function (manual = false, silentLoginSync = false) {
+    const _editingGuard = (typeof anyOverlayOpen === "function" && anyOverlayOpen()) || currentRoute === "new-bill";
+    if (!manual && _editingGuard) return;
     const cfg = getCloudCfg(), url = cfg.url;
     const statusEl = $("cloud-status-text"), workerNoteEl = $("worker-sync-note");
     if (!url || url.includes("000000")) return;
@@ -3705,16 +3728,17 @@ window.syncFromCloud = async function (manual = false, silentLoginSync = false) 
             };
             const delMap = { ...((data.settings && data.settings.deletedIds) || {}), ...((localDB.settings && localDB.settings.deletedIds) || {}) };
             incoming.settings.deletedIds = delMap;
-            if ((localDB._lastSyncAt || 0) > (data._lastSyncAt || 0)) {
-                ["bills","customers","inventory","workers","events","repairs","purchases","assignments","akTrips","akHiredVehicles","akDailyKm","akDieselLogs","akMaintLogs","akPurchases","outsideMaterials","exchanges"].forEach(k => {
-                    if (Array.isArray(localDB[k]) && localDB[k].length) incoming[k] = mergeById(localDB[k], incoming[k]).filter(x => !x || !x.id || !delMap[String(x.id)]);
-                });
-                if (Array.isArray(localDB.settings && localDB.settings.akRegulars) && localDB.settings.akRegulars.length) {
-                    const regMap = new Map();
-                    (incoming.settings.akRegulars || []).forEach(r => { if (r && r.key) regMap.set(r.key, r); });
-                    localDB.settings.akRegulars.forEach(r => { if (r && r.key) regMap.set(r.key, r); });
-                    incoming.settings.akRegulars = Array.from(regMap.values());
-                }
+            const _syncKeys = ["bills","customers","inventory","workers","events","repairs","purchases","assignments","akTrips","akHiredVehicles","akDailyKm","akDieselLogs","akMaintLogs","akPurchases","outsideMaterials","exchanges"];
+            const _hasLocalNewer = (localDB._lastSyncAt || 0) >= (data._lastSyncAt || 0) || _syncKeys.some(k => Array.isArray(localDB[k]) && localDB[k].some(x => x && (x.updatedAt || 0) > (data._lastSyncAt || 0)));
+            _syncKeys.forEach(k => {
+                if (Array.isArray(localDB[k]) && localDB[k].length) incoming[k] = mergeById(localDB[k], incoming[k]);
+                if (Array.isArray(incoming[k])) incoming[k] = incoming[k].filter(x => !x || x.id === undefined || !delMap[String(x.id)]);
+            });
+            if (_hasLocalNewer && Array.isArray(localDB.settings && localDB.settings.akRegulars) && localDB.settings.akRegulars.length) {
+                const regMap = new Map();
+                (incoming.settings.akRegulars || []).forEach(r => { if (r && r.key) regMap.set(r.key, r); });
+                localDB.settings.akRegulars.forEach(r => { if (r && r.key) regMap.set(r.key, r); });
+                incoming.settings.akRegulars = Array.from(regMap.values());
             }
             const locStTs = (localDB.settings && localDB.settings.settingsUpdatedAt) || 0;
             const incStTs = (incoming.settings && incoming.settings.settingsUpdatedAt) || 0;
@@ -4051,7 +4075,7 @@ window.submitNsrAdminReset = async function () {
 
 /* Language & Theme */
 const EN_DICT = [
-["உரிமையாளர் மட்டும்","Owner only"],["உள்நுழை","Login"],["வெளியேறு","Logout"],["போன் எண்","Phone"],["போன் நம்பர்","Phone Number"],["உங்களது PIN நம்பர்","Your PIN"],["திரும்பு","Back"],
+["உரிமையாளர் மட்டும்","Owner only"],["உள்நுழைவு","Login"],["உள்நுழை","Login"],["வெளியேறு","Logout"],["போன் எண்","Phone"],["போன் நம்பர்","Phone Number"],["உங்களது PIN நம்பர்","Your PIN"],["திரும்பு","Back"],
 ["புதிய பில்","New Bill"],["வாடிக்கையாளர்கள்","Customers"],["பொருள் கணக்கு","Inventory"],["நிகழ்ச்சி விவரம்","Events"],["ஆப்பரேட்டர்கள்","Operators"],["ரிப்பேரிங்","Repairs"],
 ["புதிய கொள்முதல்","New Purchase"],["பில்கள்","Bills"],["பில் எண்","Bill No"],["திரும்ப வந்தது","Return"],["பணம் செலுத்தல்","Payment"],["சேமி","Save"],["நீக்கப்பட்டது","Deleted"],
 ["மொத்தம்","Total"],["முன்பணம்","Advance"],["பாக்கி","Balance"],["வருமானம்","Income"],["செலவு","Expense"],["லாபம்","Profit"],["நிகர லாபம்","Net Profit"],["ரிப்போர்ட்","Report"],
@@ -4259,16 +4283,24 @@ function updateToggleButtons() {
     ["btn-lang", "lg-lang"].forEach(id => { const e = $(id); if (e) e.textContent = prefs.lang === "en" ? "தமிழ்" : "EN"; });
 }
 function applyTheme() { document.body.classList.toggle("dark", !!prefs.dark); updateToggleButtons(); }
-function setLang(l) {
-    prefs.lang = l; savePrefs();
-    document.documentElement.lang = l === "en" ? "en" : "ta";
+window.setLang = function setLang(l) {
+    prefs.lang = l === "en" ? "en" : "ta"; savePrefs();
+    try {
+        const db = loadDB(); db.settings = db.settings || {}; db.settings.lang = prefs.lang;
+        safeStorageSet(DB_KEY, JSON.stringify(db));
+    } catch (e) {}
+    document.documentElement.lang = prefs.lang;
     startObserver();
-    if (l === "en") { langNode(document.body); } else { revertLang(); }
+    if (prefs.lang === "en") { langNode(document.body); } else { revertLang(); }
     updateToggleButtons();
     if (typeof refresh === "function" && currentUserRole) {
-        setTimeout(() => { refresh(); langNode(document.body); }, 30);
+        setTimeout(() => {
+            refresh();
+            if (typeof renderSettingsPage === "function" && currentRoute === "settings") renderSettingsPage($("app-view"));
+            if (prefs.lang === "en") langNode(document.body);
+        }, 30);
     }
-}
+};
 window.toggleTheme = function () { prefs.dark = !prefs.dark; savePrefs(); applyTheme(); };
 window.toggleLang = function () { setLang(prefs.lang === "en" ? "ta" : "en"); };
 
@@ -4303,7 +4335,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 restored = true;
                 startApp(sess);
                 const url = getCloudCfg().url;
-                if (url && !url.includes("000000") && navigator.onLine !== false) {
+                if (url && !url.includes("000000") && navigator.onLine !== false && !String(sess.sessionToken || "").startsWith("offline_")) {
                     fetch(url + "?action=verify_session&sessionToken=" + encodeURIComponent(sess.sessionToken))
                         .then(r => r.json())
                         .then(v => {
@@ -4449,7 +4481,8 @@ function startApp(sessMeta) {
     $("role-badge").textContent = isAdmin() ? ("👑 " + currentUserName + " (Admin)") : ("👤 Member: " + currentUserName);
     $("btn-settings").style.display = isAdmin() ? "inline-flex" : "none";
     homeMode = isAdmin1() ? "hub" : "nsr"; draftItems = []; billFilter = { q: "", status: "all", from: "", to: "" }; billLimit = 30; custQuery = "";
-    navigateTo("dashboard", false);
+    const _stTab = (loadDB().settings && loadDB().settings.nsrStartTab) || "dashboard";
+    navigateTo(_stTab, false);
     syncFromCloud(false, false);
     if (isAdmin()) { autoBackup(); setTimeout(nsrBackupReminder, 1500); }
     try {
@@ -4496,7 +4529,7 @@ function routeMap() {
         "inventory": renderInventory, "events": renderEvents, "operators": renderOperators,
         "repairing": renderRepairing, "purchases": renderPurchases, "transport": renderTrips, "calendar": renderCalendar,
         "exchange": renderExchange, "reports": renderReports, "activity": renderActivity, "trash": renderTrash,
-        "wa-hub": renderWaFormatHub, "settings": renderSettingsPage, "theme-manager": renderThemeManager, "kutty-room": renderKuttyRoom, "developer-studio": renderDeveloperStudio
+        "wa-hub": renderWaFormatHub, "settings": renderSettingsPage, "theme-manager": (el) => { window._nsrSetSection = "display"; renderSettingsPage(el); }, "kutty-room": renderKuttyRoom, "developer-studio": renderDeveloperStudio
     };
 }
 let histIdx = 0, modalPushed = false, ignorePop = false;
@@ -5162,68 +5195,634 @@ window.initNsrScrollspy = function (navId) {
     }, 60);
 };
 
-function renderSettingsPage(el) {
-    if (!el) el = $("app-view");
-    const db = loadDB();
-    const isDark = document.body.classList.contains("dark");
-    const trashCnt = (db.trash || []).length;
-    const syncTime = $("last-sync-time") ? $("last-sync-time").textContent : "";
-    el.innerHTML = `
-        <nav id="set-spy" class="nsr-scrollspy" aria-label="Settings Sections">
-            <a class="nsr-spy-link" href="#set-sec-theme">🎨 தீம்</a>
-            <a class="nsr-spy-link" href="#set-sec-privacy">🔐 கடை</a>
-            <a class="nsr-spy-link" href="#set-sec-trash">♻️ Trash</a>
-            <a class="nsr-spy-link" href="#set-sec-backup">💾 Backup</a>
-            <a class="nsr-spy-link" href="#set-sec-sync">☁️ Sync</a>
-        </nav>
-        <div class="card" id="set-sec-theme">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <div><b>Theme (${isDark ? "Dark" : "Light"})</b><div class="muted">ஆப் நிறம் மாற்ற</div></div>
-                <button type="button" class="btn btn-soft btn-sm" onclick="$('btn-theme').click();renderSettingsPage();">${isDark ? "☀️ Light" : "🌙 Dark"}</button>
-            </div>
-        </div>
-        <div class="acc-card" id="set-sec-privacy">
-            <div class="acc-head" onclick="toggleSetAcc('privacy')">
-                <span>🔐 Privacy, Admins & கடை விவரம்</span>
-                <span class="acc-pill">Owner Only ${window._openSetAcc.privacy ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.privacy ? `<div style="margin-top:10px;"><div style="display:flex;gap:6px;"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openSettingsModal('sec')">🔐 Member PIN &amp; Permissions</button><button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="openSettingsModal()">⚙️ Admin &amp; Logo</button></div></div>` : ""}
-        </div>
-        <div class="acc-card" id="set-sec-trash">
-            <div class="acc-head" onclick="toggleSetAcc('trash')">
-                <span>♻️ ரீசைக்கிளிங் விவரம் (Trash)</span>
-                <span class="acc-pill">${trashCnt} ${window._openSetAcc.trash ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.trash ? `<div style="margin-top:10px;display:flex;gap:6px;">
-                <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="navigateTo('trash')">🔊 NSR குப்பைத் தொட்டி</button>
-                ${canAccessAK() ? `<button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="akSubTab='aktrash';navigateTo('transport');">🚚 AK குப்பைத் தொட்டி</button>` : ""}
-            </div>` : ""}
-        </div>
-        <div class="acc-card" id="set-sec-backup">
-            <div class="acc-head" onclick="toggleSetAcc('backup')">
-                <span>💾 பேக்கப் (Backup / Restore)</span>
-                <span class="acc-pill">${fmtD(today())} ${window._openSetAcc.backup ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.backup ? `<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="exportBackupJSON()">📥 JSON Backup</button>
-                <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="openSettingsModal()">📤 Restore / Import</button>
-            </div>` : ""}
-        </div>
-        <div class="acc-card" id="set-sec-sync">
-            <div class="acc-head" onclick="toggleSetAcc('sync')">
-                <span>☁️ Google Sheet Sync</span>
-                <span class="acc-pill" style="background:var(--green-bg);color:var(--green);">✅ இணைக்கப்பட்டது ${window._openSetAcc.sync ? "▾" : "▸"}</span>
-            </div>
-            ${window._openSetAcc.sync ? `<div style="margin-top:10px;">
-                <div class="muted" style="margin-bottom:6px;">கடைசி Sync: ${esc(syncTime || "Live")}</div>
-                <button type="button" class="btn btn-green btn-full btn-sm" onclick="syncAllToCloud()">🔄 இப்போது Sync செய்</button>
-            </div>` : ""}
-        </div>`;
-    initNsrScrollspy("set-spy");
-}
-window.renderWaFormatHub = renderWaFormatHub;
-window.renderSettingsPage = renderSettingsPage;
+window._nsrSetSection = null;
+window._nsrSetOpenAcc = window._nsrSetOpenAcc || {};
+window.nsrToggleSetAcc = function (id) {
+    window._nsrSetOpenAcc[id] = !window._nsrSetOpenAcc[id];
+    renderSettingsPage($("app-view"));
+};
 
+window.nsrApplyDisplayAndLockPrefs = function () {
+    try {
+        const db = loadDB(), st = db.settings || {};
+        const dsMap = { small: 0.90, standard: 1.0, large: 1.07, largest: 1.15 };
+        const dsZoom = dsMap[st.nsrDisplaySize || "standard"] || 1.0;
+        const t = typeof window.nsrGetTheme === "function" ? window.nsrGetTheme() : {};
+        const fontPct = t.fontScale || 100;
+        const fontMul = fontPct / 100;
+        const fw = Number(st.nsrFontWidth || 0);
+        const lsPx = fw ? (fw * 0.45).toFixed(2) + "px" : "normal";
+        const fx = st.nsrDynamicFx || "smooth";
+        document.body.dataset.nsrFx = fx;
+        document.body.classList.toggle("no-3d", fx === "none");
+
+        let dyn = document.getElementById("nsr-display-dyn-css");
+        if (!dyn) { dyn = document.createElement("style"); dyn.id = "nsr-display-dyn-css"; document.head.appendChild(dyn); }
+        let css = `
+            #app-view { zoom: ${dsZoom}; }
+            ${fontPct !== 100 ? `#app-view .card, #app-view .list-card, #app-view .menu-title, #app-view .muted, #app-view .form-label, #app-view .form-input, #app-view .btn { font-size: calc(1em * ${fontMul.toFixed(2)}) !important; }` : ""}
+            ${fw !== 0 ? `#app-view, #app-view * { letter-spacing: ${lsPx} !important; }` : ""}
+        `;
+        if (fx === "glow") {
+            css += `body[data-nsr-fx="glow"] .card, body[data-nsr-fx="glow"] .list-card, body[data-nsr-fx="glow"] .menu-card { box-shadow: 0 0 16px rgba(59,130,246,0.28), 0 4px 12px rgba(0,0,0,0.08) !important; border-color: rgba(59,130,246,0.45) !important; transition: all .28s ease !important; }`;
+        } else if (fx === "tilt3d") {
+            css += `body[data-nsr-fx="tilt3d"] .card, body[data-nsr-fx="tilt3d"] .menu-card { transform: perspective(700px) rotateX(1.5deg) !important; box-shadow: 0 10px 22px rgba(15,23,42,0.14) !important; transition: transform .25s ease !important; }`;
+        } else if (fx === "smooth") {
+            css += `body[data-nsr-fx="smooth"] .card, body[data-nsr-fx="smooth"] .list-card, body[data-nsr-fx="smooth"] .menu-card { transition: all .28s cubic-bezier(.22,1,.36,1) !important; }`;
+        }
+        const fontMap = {
+            noto: "'Noto Sans Tamil', system-ui, sans-serif",
+            mukta: "'Mukta Malar', 'Noto Sans Tamil', sans-serif",
+            poppins: "'Poppins', 'Noto Sans Tamil', sans-serif",
+            space: "'Space Grotesk', 'Noto Sans Tamil', sans-serif",
+            rounded: "'Nunito', 'Noto Sans Tamil', sans-serif",
+            serif: "'Noto Serif Tamil', Georgia, serif"
+        };
+        if (t.font && fontMap[t.font]) css += `body, #app-view, #app-view * { font-family: ${fontMap[t.font]} !important; }`;
+        const colMap = {
+            lavender: ["#7c3aed", "#5b21b6", "#f5f3ff"],
+            mango: ["#d97706", "#b45309", "#fffbeb"],
+            forest: ["#059669", "#065f46", "#ecfdf5"]
+        };
+        if (t.color && colMap[t.color]) {
+            const [c1, c2, cbg] = colMap[t.color];
+            css += `:root { --primary: ${c1}; --primary-deep: ${c2}; --bg-soft: ${cbg}; }`;
+        }
+        if ((t.iconPack || "") === "neon") {
+            css += `.menu-icon-wrap, .adm1-c-ico { box-shadow: 0 0 12px rgba(56,189,248,0.65), 0 0 22px rgba(168,85,247,0.45) !important; border: 1.5px solid rgba(56,189,248,0.8) !important; background: linear-gradient(135deg, #0f172a, #1e1b4b) !important; color: #38bdf8 !important; }`;
+        }
+        dyn.textContent = css;
+
+        const lockSub = document.querySelector("#login-screen .login-sub, #login-screen .brand-sub");
+        if (lockSub && st.nsrLockText) lockSub.innerHTML = esc(st.nsrLockText).replace(/\n/g, "<br>");
+        const loginWrap = document.getElementById("login-screen");
+        if (loginWrap && st.nsrLockPhoto) {
+            loginWrap.style.backgroundImage = `linear-gradient(rgba(15,23,42,0.55),rgba(15,23,42,0.7)),url(${st.nsrLockPhoto})`;
+            loginWrap.style.backgroundSize = "cover";
+            loginWrap.style.backgroundPosition = "center";
+        }
+    } catch (e) {}
+};
+if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(window.nsrApplyDisplayAndLockPrefs, 80));
+    else setTimeout(window.nsrApplyDisplayAndLockPrefs, 80);
+}
+
+window.nsrSaveSettingsField = function (updates, toastMsg) {
+    const db = loadDB(); db.settings = db.settings || {};
+    Object.assign(db.settings, updates);
+    db.settings.settingsUpdatedAt = Date.now();
+    saveDB(db);
+    window.nsrApplyDisplayAndLockPrefs();
+    if (typeof window.nsrSyncSidebarProfile === "function") window.nsrSyncSidebarProfile();
+    if (toastMsg) showToast(toastMsg);
+};
+
+window.nsrUploadProfilePhoto = function (input) {
+    const file = input && input.files && input.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement("canvas");
+            const sz = 256, sc = Math.min(1, sz / Math.max(img.width, img.height));
+            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const webp = c.toDataURL("image/webp", 0.8);
+            try { localStorage.setItem("NSR_ADMIN_PHOTO_V1", webp); } catch (e) {}
+            window.nsrSaveSettingsField({ nsrAdminPhoto: webp }, "✅ Profile Photo சேமிக்கப்பட்டது!");
+            if (currentRoute === "settings") renderSettingsPage($("app-view"));
+        };
+        img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+};
+
+window.nsrUploadLockPhoto = function (input) {
+    const file = input && input.files && input.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement("canvas");
+            const maxW = 720, sc = Math.min(1, maxW / img.width);
+            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            window.nsrSaveSettingsField({ nsrLockPhoto: c.toDataURL("image/webp", 0.78) }, "✅ Lock Screen Photo saved!");
+            renderSettingsPage($("app-view"));
+        };
+        img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+};
+
+window.nsrUploadAppLogo = function (input) {
+    const file = input && input.files && input.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement("canvas");
+            const maxW = 360, sc = Math.min(1, maxW / img.width);
+            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const webp = c.toDataURL("image/webp", 0.82);
+            try { localStorage.setItem("NSR_LOGO_V1", webp); } catch (e) {}
+            window.nsrSaveSettingsField({ customLogo: webp }, "✅ NSR Logo சேமிக்கப்பட்டது!");
+            if (typeof refreshLogoUI === "function") refreshLogoUI();
+            renderSettingsPage($("app-view"));
+        };
+        img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+};
+
+window.nsrCalcStorageBreakdown = function (db) {
+    const kb = (v) => Math.round((new Blob([JSON.stringify(v || {})]).size) / 1024 * 10) / 10;
+    const st = db.settings || {};
+    const photoBytes = new Blob([JSON.stringify({ a: st.nsrAdminPhoto || "", b: st.nsrLockPhoto || "", c: st.customLogo || "", e: localStorage.getItem("nsr_icon_overrides") || "" })]).size;
+    const linksSettings = { upiId: st.upiId, gpayPhone: st.gpayPhone, mapsUrl: st.mapsUrl, custUrl: st.custUrl, instaUrl: st.instaUrl, customMenus: st.customMenus, customVendors: st.customVendors };
+    const rows = [
+        { icon: "🧾", ta: "பில்கள் (Bills)", en: "Bills", kb: kb(db.bills || []) },
+        { icon: "👥", ta: "வாடிக்கையாளர் (Customers)", en: "Customers", kb: kb(db.customers || []) },
+        { icon: "📦", ta: "ஸ்டாக் & சப்ளையர்", en: "Inventory & Suppliers", kb: kb({ i: db.inventory || [], o: db.outsideMaterials || [] }) },
+        { icon: "📅", ta: "ஈவென்ட், ரிப்பேர் & கொள்முதல்", en: "Events, Repairs & Purchases", kb: kb({ e: db.events || [], r: db.repairs || [], p: db.purchases || [] }) },
+        { icon: "🖼️", ta: "போட்டோ, ப்ரொஃபைல் & ஐகான்", en: "Photos, Profile & Icons", kb: Math.round(photoBytes / 1024 * 10) / 10 },
+        { icon: "🔗", ta: "Settings & Links (ID, Maps, Catalog)", en: "Settings & Links (ID, Maps, Catalog)", kb: kb(linksSettings) },
+        { icon: "♻️", ta: "Trash & Backups", en: "Trash & Backups", kb: kb({ t: db.trash || [], bk: localStorage.getItem("NSR_BACKUPS_V1") || "" }) }
+    ];
+    let totalUsedBytes = 0;
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); totalUsedBytes += (k.length + (localStorage.getItem(k) || "").length) * 2; } } catch (e) {}
+    const usedKb = Math.round(totalUsedBytes / 1024), maxKb = 5120, pct = Math.min(100, Math.round((usedKb / maxKb) * 100));
+    return { rows, usedKb, maxKb, pct };
+};
+
+window.nsrApplyJsonPatch = function () {
+    const raw = (document.getElementById("nsr-sys-json") || {}).value || "";
+    if (!raw.trim()) return showToast("⚠️ JSON கோடை உள்ளிடவும்!");
+    try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return showToast("⚠️ Invalid JSON Object!");
+        const db = loadDB();
+        if (parsed.settings && typeof parsed.settings === "object") Object.assign(db.settings, parsed.settings);
+        ["bills","customers","inventory","events","repairs","purchases"].forEach(k => { if (Array.isArray(parsed[k])) db[k] = parsed[k]; });
+        saveDB(db);
+        showToast("✅ JSON Update applied!");
+        renderSettingsPage($("app-view"));
+    } catch (e) { showToast("❌ JSON Error: " + e.message); }
+};
+
+window.nsrApplyCssPatch = function () {
+    const css = (document.getElementById("nsr-sys-css") || {}).value || "";
+    safeStorageSet("nsr_dev_css", css);
+    if (typeof applyDevCustomCss === "function") applyDevCustomCss();
+    else {
+        let el = document.getElementById("nsr-sys-custom-css");
+        if (!el) { el = document.createElement("style"); el.id = "nsr-sys-custom-css"; document.head.appendChild(el); }
+        el.textContent = css;
+    }
+    showToast("✅ CSS Update applied!");
+};
+
+window.nsrSaveSecPasswordInline = async function () {
+    const curP = ($("nsr-sec-curp") || {}).value || "";
+    const newU = ($("nsr-sec-user") || {}).value.trim();
+    const newP = ($("nsr-sec-newp") || {}).value || "";
+    if (!newU && !newP) return showToast("⚠️ Username அல்லது புதிய Password உள்ளிடவும்!");
+    if (!curP) return showToast("⚠️ தற்போதைய Password கட்டாயம் தேவை!");
+    const db = loadDB();
+    const ok = await verifyAdminPass(db.adminAuth, curP);
+    if (!ok) return showToast("❌ தற்போதைய Password தவறு!");
+    db.adminAuth = db.adminAuth || {};
+    if (newU) {
+        db.adminAuth.user = newU;
+        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) db.adminUsers[0].user = newU;
+        currentUserName = newU;
+    }
+    if (newP) {
+        const salt = uid("s"), alg = "pbkdf2";
+        const newHash = await hashSecret(newP, salt, alg);
+        const srvHash = await sha256HexClient(salt + "|" + newP);
+        db.adminAuth.salt = salt; db.adminAuth.alg = alg; db.adminAuth.hash = newHash; db.adminAuth.serverHash = srvHash;
+        delete db.adminAuth.pass;
+        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) {
+            Object.assign(db.adminUsers[0], { salt, alg, hash: newHash, serverHash: srvHash });
+            delete db.adminUsers[0].pass;
+        }
+    }
+    saveDB(db);
+    if ($("nsr-sec-curp")) $("nsr-sec-curp").value = "";
+    if ($("nsr-sec-newp")) $("nsr-sec-newp").value = "";
+    showToast("✅ Admin Username / Password மாற்றப்பட்டது!");
+};
+
+window.nsrSaveWorkerPinInline = async function () {
+    const wid = ($("nsr-wpin-id") || {}).value;
+    const pin = (($("nsr-wpin-val") || {}).value || "").trim();
+    if (!wid) return showToast("⚠️ Member-ஐ தேர்வு செய்யவும்!");
+    if (pin.length < 4) return showToast("⚠️ குறைந்தது 4 இலக்க PIN தேவை!");
+    const db = loadDB();
+    const w = (db.workers || []).find(x => String(x.id) === String(wid));
+    if (!w) return;
+    const salt = uid("ws"), alg = "pbkdf2";
+    w.salt = salt; w.alg = alg; w.pinHash = await hashSecret(pin, salt, alg);
+    saveDB(db);
+    if ($("nsr-wpin-val")) $("nsr-wpin-val").value = "";
+    showToast(`✅ ${w.name} PIN மாற்றப்பட்டது!`);
+};
+
+window.nsrAddMemberInline = async function () {
+    const name = (($("nsr-addm-name") || {}).value || "").trim();
+    const phone = normPhone(($("nsr-addm-phone") || {}).value || "");
+    const pin = (($("nsr-addm-pin") || {}).value || "").trim();
+    if (!name || !phone || pin.length < 4) return showToast("⚠️ பெயர், போன், 4-இலக்க PIN தேவை!");
+    const db = loadDB(); db.workers = db.workers || [];
+    if (db.workers.some(w => normPhone(w.phone) === phone)) return showToast("⚠️ இந்த போன் எண் ஏற்கனவே உள்ளது!");
+    const salt = uid("ws"), alg = "pbkdf2";
+    const pinHash = await hashSecret(pin, salt, alg);
+    db.workers.push({ id: uid("w"), name, phone, role: "worker", salt, alg, pinHash, photo: "", perms: { akAccess: false, viewMoney: false, directSave: true, kuttyAccess: false } });
+    saveDB(db);
+    showToast(`✅ ${name} Team Member சேர்க்கப்பட்டார்!`);
+    renderSettingsPage($("app-view"));
+};
+
+window.nsrToggleMemberPermInline = function (wid, permKey, val) {
+    const db = loadDB(), w = (db.workers || []).find(x => String(x.id) === String(wid));
+    if (!w) return;
+    w.perms = w.perms || {}; w.perms[permKey] = !!val;
+    saveDB(db); showToast("✅ அனுமதி அப்டேட் ஆனது!");
+};
+
+window.nsrDelMemberInline = function (wid) {
+    const db = loadDB(), idx = (db.workers || []).findIndex(x => String(x.id) === String(wid));
+    if (idx === -1) return;
+    const nm = db.workers[idx].name;
+    db.workers.splice(idx, 1); saveDB(db);
+    showToast(`🗑️ ${nm} நீக்கப்பட்டார்`); renderSettingsPage($("app-view"));
+};
+
+window.renderSettingsPage = function renderSettingsPage(el) {
+    if (!el) el = $("app-view");
+    const db = loadDB(), st = db.settings || {};
+    const en = (typeof prefs !== "undefined" && prefs.lang === "en") || document.documentElement.lang === "en";
+    const T = (ta, enTxt) => en ? enTxt : ta;
+    const trashCnt = (db.trash || []).filter(t => t && t.label && !(typeof AK_TRASH_TYPES !== "undefined" && AK_TRASH_TYPES.includes(t.type))).length;
+    const syncTime = $("last-sync-time") ? $("last-sync-time").textContent : "Live";
+    const photo = st.nsrAdminPhoto || (function(){ try { return localStorage.getItem("NSR_ADMIN_PHOTO_V1") || ""; } catch(e){ return ""; } })();
+    const uname = (st.profileName && st.profileName.trim()) ? st.profileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "NEW SELVAM RADIOS");
+    const sec = window._nsrSetSection;
+
+    const acc = (id, title, body, defOpen = false) => {
+        const isOpen = (id in window._nsrSetOpenAcc) ? !!window._nsrSetOpenAcc[id] : defOpen;
+        return `<div class="acc-card" style="margin-bottom:8px;">
+          <div class="acc-head" onclick="nsrToggleSetAcc('${id}')">
+            <span>${title}</span>
+            <span class="acc-pill">${isOpen ? "▾" : "▸"}</span>
+          </div>
+          ${isOpen ? `<div style="margin-top:10px;">${body}</div>` : ""}
+        </div>`;
+    };
+
+    if (!sec) {
+        const cats = [
+            { id: "account", ico: "🏪", bg: "#dbeafe", col: "#1d4ed8", title: T("1. கடை & கணக்கு விவரம்", "1. Shop & Account Details"), sub: `${uname} • UPI, Maps & NSR Logo` },
+            { id: "notif", ico: "🔔", bg: "#fef3c7", col: "#b45309", title: T("2. நோட்டிபிகேஷன்", "2. Notifications & Alerts"), sub: T("தாமத பில், குறைந்த ஸ்டாக் & ஈவென்ட்", "Overdue Bills, Low Stock & Events") },
+            { id: "display", ico: "🎨", bg: "#ede9fe", col: "#6d28d9", title: T("3. டிஸ்ப்ளே (Display)", "3. Display & Font"), sub: T("Light/Dark, தமிழ்/EN, Display Size, Font", "Light/Dark, Language, Display Size, Font") },
+            { id: "lock", ico: "📱", bg: "#dcfce7", col: "#15803d", title: T("4. ஹோம், லாக் ஸ்கிரீன் & ஐகான்ஸ்", "4. Home, Lock Screen & Icons"), sub: T("Lock Photo, Text, Effects & 5 Icon Styles", "Lock Photo, Text, Effects & 5 Icon Styles") },
+            { id: "menus", ico: "🗂️", bg: "#cffafe", col: "#0e7490", title: T("5. மெனுக்கள் (Menus)", "5. Menus & Layout"), sub: T("பெயர், போட்டோ/ஐகான், வரிசை & புதிய மெனு", "Name, Photo/Icon, Order & Add Menu") },
+            { id: "security", ico: "🔐", bg: "#fee2e2", col: "#b91c1c", title: T("6. செக்யூரிட்டி & பிரைவசி", "6. Security & Privacy"), sub: T(`Password/PIN, Team Members, Sync & Trash (${trashCnt})`, `Password/PIN, Team Members, Sync & Trash (${trashCnt})`) },
+            { id: "storage", ico: "💾", bg: "#e0e7ff", col: "#3730a3", title: T("7. ஸ்டோரேஜ் (Storage)", "7. Storage & Backup"), sub: T("பில், ஸ்டாக், போட்டோ, Links அளவு & பேக்கப்", "Bills, Stock, Photos, Links Size & Backup") },
+            { id: "update", ico: "🚀", bg: "#fce7f3", col: "#be185d", title: T("8. சிஸ்டம் அப்டேட்", "8. System Update (CSS / JSON)"), sub: T("CSS / JSON Paste Update & Reset", "Paste CSS / JSON Update & Reset") },
+            { id: "about", ico: "ℹ️", bg: "#f1f5f9", col: "#334155", title: T("9. அபௌட் அப்ளிகேஷன்", "9. About Application"), sub: T("NSR Icon, Process, Cloud & Linked Services", "NSR Icon, Process, Cloud & Linked Services") }
+        ];
+        el.innerHTML = `<div class="notranslate" style="padding-top:8px;">
+          <div class="card" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="window._nsrSetSection='account';renderSettingsPage()">
+            <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
+              ${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">` : esc(uname.charAt(0).toUpperCase())}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15.5px;font-weight:900;">${esc(uname)}</div>
+              <div class="muted" style="font-size:12px;">🔊 NEW SELVAM RADIOS • ${esc(st.upiId || T("UPI Set செய்யவில்லை", "No UPI Set"))}</div>
+            </div>
+            <span class="badge badge-blue">${T("எடிட் ›", "Edit ›")}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${cats.map(c => `
+              <div class="list-card" style="padding:11px 12px;margin:0;cursor:pointer;display:flex;align-items:center;gap:11px;" onclick="window._nsrSetSection='${c.id}';renderSettingsPage()">
+                <div style="width:38px;height:38px;border-radius:11px;background:${c.bg};color:${c.col};display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${c.ico}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:900;font-size:13.5px;">${c.title}</div>
+                  <div class="muted" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.sub}</div>
+                </div>
+                <span style="font-size:18px;color:var(--text-muted);">›</span>
+              </div>`).join("")}
+          </div>
+        </div>`;
+        return;
+    }
+
+    const backBar = `<div class="notranslate" style="padding-top:8px;"><button type="button" class="btn btn-soft btn-sm" style="margin-bottom:10px;" onclick="window._nsrSetSection=null;renderSettingsPage()">${T("← செட்டிங்ஸ் மெனு", "← Settings Menu")}</button>`;
+    const endWrap = `</div>`;
+
+    if (sec === "account") {
+        el.innerHTML = `${backBar}
+        ${acc("acc_prof", T("👤 ப்ரொஃபைல், போன் & UPI ID", "👤 Profile, Phone & UPI ID"), `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <div style="width:56px;height:56px;border-radius:50%;overflow:hidden;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
+              ${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">` : esc(uname.charAt(0).toUpperCase())}
+            </div>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">📷 ${T("Profile Photo மாற்று", "Change Profile Photo")}<input type="file" accept="image/*" style="display:none;" onchange="nsrUploadProfilePhoto(this)"></label>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">${T("பெயர்", "Display Name")}</label><input id="nsr-acc-name" class="form-input" value="${esc(uname)}"></div>
+            <div class="form-group"><label class="form-label">${T("கடை போன் எண்", "Shop Phone")}</label><input id="nsr-acc-phone" class="form-input" value="${esc(st.shopPhone || st.gpayPhone || "")}"></div>
+            <div class="form-group"><label class="form-label">UPI ID</label><input id="nsr-acc-upi" class="form-input" value="${esc(st.upiId || "")}" placeholder="name@okaxis"></div>
+            <div class="form-group"><label class="form-label">GPay / PhonePe</label><input id="nsr-acc-gpay" class="form-input" value="${esc(st.gpayPhone || "")}"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="nsrSaveSettingsField({profileName:$('nsr-acc-name').value.trim(),shopPhone:$('nsr-acc-phone').value.trim(),upiId:$('nsr-acc-upi').value.trim(),gpayPhone:$('nsr-acc-gpay').value.trim()}, '✅ Profile & UPI ID saved!')">💾 ${T("சேமி", "Save")}</button>
+        `, true)}
+        ${acc("acc_links", T("🔗 Google Maps, Catalog, Insta & NSR Logo", "🔗 Google Maps, Catalog, Insta & NSR Logo"), `
+          <div class="form-group"><label class="form-label">📍 Google Maps Link</label><input id="nsr-acc-maps" class="form-input" value="${esc(st.mapsUrl || "")}" placeholder="https://maps.google.com/..."></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Customer Catalog Link</label><input id="nsr-acc-cust" class="form-input" value="${esc(st.custUrl || "")}"></div>
+            <div class="form-group"><label class="form-label">Instagram Link</label><input id="nsr-acc-insta" class="form-input" value="${esc(st.instaUrl || "")}"></div>
+          </div>
+          <div class="form-group"><label class="form-label">${T("பில் நன்றி வாசகம்", "Bill Thank You Note")}</label><input id="nsr-acc-note" class="form-input" value="${esc(st.thanksNote || "")}"></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <label class="btn btn-soft btn-sm" style="flex:1;cursor:pointer;text-align:center;">🖼️ ${T("NSR Logo மாற்று", "Upload NSR Logo")}<input type="file" accept="image/*" style="display:none;" onchange="nsrUploadAppLogo(this)"></label>
+            <button type="button" class="btn btn-red-soft btn-sm" onclick="try{localStorage.removeItem('NSR_LOGO_V1');}catch(e){}nsrSaveSettingsField({customLogo:''},'♻️ Default NSR Logo மீட்டெடுக்கப்பட்டது!');if(typeof refreshLogoUI==='function')refreshLogoUI();renderSettingsPage()">♻️ Reset Logo</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="nsrSaveSettingsField({mapsUrl:$('nsr-acc-maps').value.trim(),custUrl:$('nsr-acc-cust').value.trim(),instaUrl:$('nsr-acc-insta').value.trim(),thanksNote:$('nsr-acc-note').value.trim()}, '✅ Links saved!')">💾 ${T("லிங்க் சேமி", "Save Links")}</button>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "notif") {
+        const t = today();
+        const ods = (db.bills || []).filter(b => b.status === "out" && b.expectedReturn && b.expectedReturn < t);
+        const low = (db.inventory || []).filter(i => (i.total - i.out) <= (st.lowStock || 2));
+        const np = st.nsrNotifPrefs || { overdue: true, stock: true, events: true };
+        el.innerHTML = `${backBar}
+        ${acc("nt_toggles", T("🔔 அலர்ட் செட்டிங்ஸ்", "🔔 Alert Toggles"), `
+          <label class="nsr-ctrl-row" style="cursor:pointer;"><span>⚠️ ${T("தாமதமான பில் அலர்ட்", "Overdue Bill Alerts")}</span><input type="checkbox" class="nsr-switch" ${np.overdue!==false?"checked":""} onchange="const p=Object.assign({overdue:true,stock:true,events:true},loadDB().settings.nsrNotifPrefs||{});p.overdue=this.checked;nsrSaveSettingsField({nsrNotifPrefs:p},'✅ Saved');"></label>
+          <label class="nsr-ctrl-row" style="cursor:pointer;"><span>📦 ${T("குறைந்த ஸ்டாக் அலர்ட்", "Low Stock Alerts")}</span><input type="checkbox" class="nsr-switch" ${np.stock!==false?"checked":""} onchange="const p=Object.assign({overdue:true,stock:true,events:true},loadDB().settings.nsrNotifPrefs||{});p.stock=this.checked;nsrSaveSettingsField({nsrNotifPrefs:p},'✅ Saved');"></label>
+          <label class="nsr-ctrl-row" style="cursor:pointer;"><span>📅 ${T("ஈவென்ட் / புக்கிங் அலர்ட்", "Event & Booking Reminders")}</span><input type="checkbox" class="nsr-switch" ${np.events!==false?"checked":""} onchange="const p=Object.assign({overdue:true,stock:true,events:true},loadDB().settings.nsrNotifPrefs||{});p.events=this.checked;nsrSaveSettingsField({nsrNotifPrefs:p},'✅ Saved');"></label>
+          <button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:6px;" onclick="if(typeof enableNotifications==='function')enableNotifications()">📲 ${T("Push Notification ஆன் செய்", "Enable Push Notifications")}</button>
+        `, true)}
+        ${acc("nt_list", T(`📋 தற்போதைய ஸ்டேட்டஸ் (${ods.length + low.length})`, `📋 Live Status (${ods.length + low.length})`), `
+          ${ods.map(b => `<div class="list-card" style="padding:8px;margin-bottom:5px;cursor:pointer;" onclick="navigateTo('bills')"><b>⚠️ ${esc(b.billNo)} — ${esc(b.customerName)}</b><div class="muted">${fmtD(b.expectedReturn)}</div></div>`).join("")}
+          ${low.map(i => `<div class="list-card" style="padding:8px;margin-bottom:5px;cursor:pointer;" onclick="navigateTo('inventory')"><b>📦 ${esc(i.name)}</b><div class="muted">${T("கையிருப்பு","Stock")}: ${Math.max(0, i.total - i.out)}</div></div>`).join("")}
+          ${!ods.length && !low.length ? `<div class="empty-state">${T("எல்லா ஸ்டேட்டஸும் சரி ✅", "All clear! ✅")}</div>` : ""}
+        `, true)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "display") {
+        const isDark = document.body.classList.contains("dark");
+        const t = typeof window.nsrGetTheme === "function" ? window.nsrGetTheme() : { fontScale: 100, color: "original", font: "noto" };
+        const ds = st.nsrDisplaySize || "standard";
+        const fw = Number(st.nsrFontWidth || 0);
+        const fonts = [["noto","Noto Tamil"],["mukta","Mukta Malar"],["poppins","Poppins"],["space","Space Grotesk"],["rounded","Rounded"],["serif","Classic Serif"]];
+        const colors = [["original","Original Blue"],["lavender","Lavender"],["mango","Mango"],["forest","Forest"]];
+        el.innerHTML = `${backBar}
+        ${acc("dp_mode", T("🌗 Mode & மொழி (Theme / Language)", "🌗 Light/Dark & Language"), `
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button type="button" class="btn ${!isDark?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="if(document.body.classList.contains('dark'))toggleTheme();renderSettingsPage()">☀️ Light</button>
+            <button type="button" class="btn ${isDark?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="if(!document.body.classList.contains('dark'))toggleTheme();renderSettingsPage()">🌙 Dark</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn ${!en?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="setLang('ta')">🇮🇳 தமிழ்</button>
+            <button type="button" class="btn ${en?"btn-primary":"btn-soft"} btn-sm" style="flex:1;" onclick="setLang('en')">🌐 English</button>
+          </div>
+        `, true)}
+        ${acc("dp_size", T("📐 Display Size, Font Size & Font Width", "📐 Display Size, Font Size & Spacing"), `
+          <div class="form-group">
+            <label class="form-label">${T("டிஸ்ப்ளே அளவு (Display Size)", "Display Size")}</label>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+              ${[["small","Small"],["standard","Standard"],["large","Large"],["largest","Largest"]].map(([k,lbl]) => `<button type="button" class="btn ${ds===k?"btn-primary":"btn-soft"} btn-sm" onclick="nsrSaveSettingsField({nsrDisplaySize:'${k}'},'📐 Display: ${lbl}');renderSettingsPage()">${lbl}</button>`).join("")}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${T("எழுத்து அளவு (Font Size)", "Font Size")} (${t.fontScale || 100}%)</label>
+            <input type="range" min="85" max="125" step="5" value="${t.fontScale || 100}" style="width:100%;" oninput="if(typeof nsrSetTheme==='function')nsrSetTheme('fontScale',Number(this.value));nsrApplyDisplayAndLockPrefs();this.previousElementSibling.textContent='${T("எழுத்து அளவு (Font Size)", "Font Size")} ('+this.value+'%)';">
+          </div>
+          <div class="form-group">
+            <label class="form-label">${T("எழுத்து இடைவெளி (Font Width/Space)", "Font Width / Spacing")} (${fw})</label>
+            <input type="range" min="-1" max="4" step="1" value="${fw}" style="width:100%;" oninput="nsrSaveSettingsField({nsrFontWidth:Number(this.value)});this.previousElementSibling.textContent='${T("எழுத்து இடைவெளி (Font Width/Space)", "Font Width / Spacing")} ('+this.value+')';">
+          </div>
+        `)}
+        ${acc("dp_font", T("🔤 Font Style (தனித்தேர்வு)", "🔤 Font Style Picker"), `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+            ${fonts.map(([fk,fl]) => `<button type="button" class="btn ${t.font===fk?"btn-primary":"btn-soft"} btn-sm" onclick="if(typeof nsrSetTheme==='function')nsrSetTheme('font','${fk}');renderSettingsPage()">${fl}</button>`).join("")}
+          </div>
+        `)}
+        ${acc("dp_color", T("🎨 Color Theme (நிறம்)", "🎨 Color Theme Picker"), `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+            ${colors.map(([ck,cl]) => `<button type="button" class="btn ${t.color===ck?"btn-primary":"btn-soft"} btn-sm" onclick="if(typeof nsrSetTheme==='function')nsrSetTheme('color','${ck}');renderSettingsPage()">${cl}</button>`).join("")}
+          </div>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "lock") {
+        const fx = st.nsrDynamicFx || "smooth";
+        const t = typeof window.nsrGetTheme === "function" ? window.nsrGetTheme() : { iconPack: "svg-clean" };
+        const lockTxt = st.nsrLockText || "NEW SELVAM RADIOS • MUTHANENTHAL";
+        el.innerHTML = `${backBar}
+        ${acc("lk_photo", T("🔒 Lock Screen போட்டோ & டெக்ஸ்ட்", "🔒 Lock Screen Photo & Text"), `
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <label class="btn btn-primary btn-sm" style="flex:1;cursor:pointer;text-align:center;">📷 ${T("போட்டோ Upload", "Upload Photo")}<input type="file" accept="image/*" style="display:none;" onchange="nsrUploadLockPhoto(this)"></label>
+            ${st.nsrLockPhoto ? `<button type="button" class="btn btn-red-soft btn-sm" onclick="nsrSaveSettingsField({nsrLockPhoto:''},'🗑️ Removed');renderSettingsPage()">${T("நீக்கு", "Remove")}</button>` : ""}
+          </div>
+          <div class="form-group"><label class="form-label">${T("Lock Screen டெக்ஸ்ட்", "Lock Screen Text")}</label><textarea id="nsr-lock-txt" class="form-input" rows="2">${esc(lockTxt)}</textarea></div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="nsrSaveSettingsField({nsrLockText:$('nsr-lock-txt').value},'✅ Lock Text saved!')">💾 ${T("சேமி", "Save")}</button>
+        `, true)}
+        ${acc("lk_fx", T("✨ Animation & Dynamic Effects", "✨ Animation & Dynamic Effects"), `
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+            ${[["none","None"],["smooth","Smooth"],["glow","Glow"],["tilt3d","3D Tilt"]].map(([k,lbl]) => `<button type="button" class="btn ${fx===k?"btn-primary":"btn-soft"} btn-sm" onclick="nsrSaveSettingsField({nsrDynamicFx:'${k}'},'✨ Effect: ${lbl}');renderSettingsPage()">${lbl}</button>`).join("")}
+          </div>
+        `)}
+        ${acc("lk_icons", T("🎯 App Icons Editor (தனித்தேர்வு)", "🎯 App Icons Editor"), `
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">
+            ${[["svg-clean","Clean Vector"],["svg-duotone","Duotone"],["emoji","Classic Emoji"],["3d-badge","3D Glossy"],["neon","Neon Glow"]].map(([ik,il]) => `<button type="button" class="btn ${t.iconPack===ik?"btn-primary":"btn-soft"} btn-sm" onclick="if(typeof nsrSetTheme==='function')nsrSetTheme('iconPack','${ik}');showToast('✅ Icons: ${il}');renderSettingsPage()">${il}</button>`).join("")}
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-full" onclick="window._nsrSetSection='menus';renderSettingsPage()">🗂️ ${T("மெனு ஐகான் & போட்டோ மாற்று", "Edit Menu Icons & Photos")}</button>
+        `)}
+        ${acc("lk_home", T("🏠 ஹோம் ஸ்டார்ட் பக்கம்", "🏠 Default Start Page"), `
+          <select class="form-select" onchange="nsrSaveSettingsField({nsrStartTab:this.value},'✅ Saved')">
+            <option value="dashboard" ${(st.nsrStartTab||"dashboard")==="dashboard"?"selected":""}>🏠 ${T("டேஷ்போர்டு (Home)", "Dashboard")}</option>
+            <option value="new-bill" ${st.nsrStartTab==="new-bill"?"selected":""}>➕ ${T("புதிய பில்", "New Bill")}</option>
+            <option value="bills" ${st.nsrStartTab==="bills"?"selected":""}>🧾 ${T("பில்கள்", "Bills")}</option>
+            <option value="inventory" ${st.nsrStartTab==="inventory"?"selected":""}>📦 ${T("ஸ்டாக் / சாமான்", "Inventory")}</option>
+            <option value="customers" ${st.nsrStartTab==="customers"?"selected":""}>👥 ${T("வாடிக்கையாளர்", "Customers")}</option>
+          </select>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "menus") {
+        const menus = [
+            ["new-bill",T("➕ புதிய பில்","➕ New Bill")],["bills",T("🧾 பில்கள்","🧾 Bills")],["customers",T("👥 வாடிக்கையாளர்","👥 Customers")],
+            ["inventory",T("📦 ஸ்டாக் / சாமான்","📦 Inventory")],["events",T("📅 புக்கிங் (Events)","📅 Events")],["repairing",T("🔧 ரிப்பேர்","🔧 Repairs")],
+            ["purchases",T("🛒 கொள்முதல்","🛒 Purchases")],["exchange",T("🤝 சக கடை","🤝 Exchanges")],["reports",T("📊 ரிப்போர்ட்","📊 Reports")]
+        ];
+        const cm = st.customMenus || {};
+        el.innerHTML = `${backBar}
+        ${acc("mn_layout", T("📐 மெனு அளவு & வரிசை", "📐 Menu Size & Order"), `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="cycleNsrViewMode();renderSettingsPage()">${typeof nsrViewBtnLabel==="function"?nsrViewBtnLabel():"Auto"}</button>
+            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="if(typeof openAdm1LayoutModal==='function')openAdm1LayoutModal()">🔀 ${T("வரிசை மாற்று", "Reorder")}</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="if(typeof openMenuCardEdit==='function')openMenuCardEdit('custom_'+Date.now())">➕ ${T("புதிய மெனு", "Add Menu")}</button>
+          </div>
+        `, true)}
+        ${acc("mn_items", T("✏️ மெனு பெயர் & போட்டோ/ஐகான் மாற்று", "✏️ Edit Menu Name & Photo/Icon"), `
+          ${menus.map(([k,lbl]) => {
+            const cur = cm[k] || {};
+            return `<div class="list-card" style="padding:9px 11px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="if(typeof openMenuCardEdit==='function')openMenuCardEdit('${k}')">
+              <b>${esc(cur.icon || "")} ${esc(cur.title || lbl)}</b>
+              <span class="badge badge-blue">✏️ Edit</span>
+            </div>`;
+          }).join("")}
+        `, true)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "security") {
+        const cfgUrl = typeof getCloudCfg === "function" ? getCloudCfg().url : "";
+        const workers = db.workers || [];
+        const loginUser = (db.adminAuth && db.adminAuth.user) || "Arunkumar";
+        el.innerHTML = `${backBar}
+        ${acc("sec_pwd", T("🔑 பாஸ்வேர்ட் & பின் (Admin Password & Member PIN)", "🔑 Set Password & Member PIN"), `
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">👑 ${T("Admin Username & Password", "Admin Username & Password")}</div>
+          <div class="form-group"><label class="form-label">${T("தற்போதைய Password *", "Current Password *")}</label><input type="password" id="nsr-sec-curp" class="form-input"></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Login Username</label><input id="nsr-sec-user" class="form-input" value="${esc(loginUser)}"></div>
+            <div class="form-group"><label class="form-label">${T("புதிய Password", "New Password")}</label><input type="password" id="nsr-sec-newp" class="form-input"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-bottom:12px;" onclick="nsrSaveSecPasswordInline()">💾 ${T("Admin Password சேமி", "Save Admin Password")}</button>
+
+          <div style="border-top:1px dashed var(--border-light);padding-top:10px;">
+            <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">👷 ${T("Team Member PIN செட் / மாற்று", "Set / Change Team Member PIN")}</div>
+            ${workers.length ? `<div class="form-grid-2">
+              <div class="form-group"><label class="form-label">${T("உறுப்பினர்", "Member")}</label><select id="nsr-wpin-id" class="form-select">${workers.map(w => `<option value="${sid(w.id)}">${esc(w.name)} (${esc(w.phone)})</option>`).join("")}</select></div>
+              <div class="form-group"><label class="form-label">${T("புதிய 4-இலக்க PIN", "New 4-Digit PIN")}</label><input type="password" id="nsr-wpin-val" class="form-input" maxlength="8" placeholder="1234"></div>
+            </div>
+            <button type="button" class="btn btn-soft btn-full btn-sm" onclick="nsrSaveWorkerPinInline()">🔑 ${T("Member PIN சேமி", "Update Member PIN")}</button>` : `<div class="muted">${T("Team Members யாரும் இல்லை.", "No Team Members yet.")}</div>`}
+          </div>
+
+          <div style="border-top:1px dashed var(--border-light);padding-top:10px;margin-top:10px;">
+            <div class="form-group"><label class="form-label">🛡️ Recovery Gmail</label><input id="nsr-sec-recmail" class="form-input" value="${esc(st.recoveryEmail || "")}" placeholder="yourname@gmail.com"></div>
+            <button type="button" class="btn btn-soft btn-full btn-sm" onclick="nsrSaveSettingsField({recoveryEmail:$('nsr-sec-recmail').value.trim()},'✅ Recovery Email saved!')">💾 Save Recovery Gmail</button>
+          </div>
+        `, true)}
+        ${acc("sec_team", T(`🛡️ பிரைவசி & டீம் மெம்பர்கள் (${workers.length})`, `🛡️ Privacy & Team Members (${workers.length})`), `
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">➕ ${T("புதிய Team Member சேர்", "Add New Team Member")}</div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">${T("பெயர் *", "Name *")}</label><input id="nsr-addm-name" class="form-input" placeholder="${T("உதா: முருகன்", "Name")}"></div>
+            <div class="form-group"><label class="form-label">${T("போன் *", "Phone *")}</label><input id="nsr-addm-phone" class="form-input" placeholder="9876543210"></div>
+          </div>
+          <div class="form-group"><label class="form-label">${T("PIN (4+ இலக்கம்) *", "PIN (4+ digits) *")}</label><input type="password" id="nsr-addm-pin" class="form-input" placeholder="1234"></div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-bottom:10px;" onclick="nsrAddMemberInline()">➕ ${T("Member சேர்", "Add Member")}</button>
+
+          ${workers.map(w => `<div class="list-card" style="padding:9px;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div><b>👤 ${esc(w.name)}</b><div class="muted">${esc(w.phone)}</div></div>
+              <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrDelMemberInline('${sid(w.id)}')">🗑️</button>
+            </div>
+            <div style="display:flex;gap:10px;font-size:11.5px;">
+              <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" ${w.perms && w.perms.viewMoney ? "checked" : ""} onchange="nsrToggleMemberPermInline('${sid(w.id)}','viewMoney',this.checked)"> 💰 ${T("பணம் பார்", "View Money")}</label>
+              <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" ${w.perms && w.perms.directSave ? "checked" : ""} onchange="nsrToggleMemberPermInline('${sid(w.id)}','directSave',this.checked)"> 💾 ${T("Direct Save", "Direct Save")}</label>
+            </div>
+          </div>`).join("")}
+          <button type="button" class="btn btn-soft btn-full btn-sm" style="margin-top:6px;" onclick="navigateTo('trash')">♻️ ${T("NSR குப்பைத் தொட்டி திற", "Open NSR Trash")} (${trashCnt})</button>
+        `)}
+        ${acc("sec_sync", T("☁️ Google Sheet Cloud Sync", "☁️ Google Sheet Cloud Sync"), `
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px;">${T("கடைசி Sync", "Last Sync")}: ${esc(syncTime)}</div>
+          <div class="form-group"><label class="form-label">Apps Script URL</label><input id="nsr-sec-url" class="form-input" value="${esc(cfgUrl || "")}"></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="syncAllToCloud()">🔄 ${T("இப்போது Sync", "Sync Now")}</button>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="nsrSaveSettingsField({customGasUrl:$('nsr-sec-url').value.trim()},'✅ Cloud URL saved!')">💾 Save URL</button>
+          </div>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "storage") {
+        const sb = window.nsrCalcStorageBreakdown(db);
+        el.innerHTML = `${backBar}
+        ${acc("st_usage", T("💾 ஸ்டோரேஜ் விவரம்", "💾 Storage Usage Breakdown"), `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-weight:800;"><span>${T("மொத்த பயன்பாடு", "Total Used")}</span><span class="badge ${sb.pct>80?"badge-red":"badge-green"}">${sb.usedKb} KB / ${sb.maxKb} KB (${sb.pct}%)</span></div>
+          <div class="akm-pbar" style="height:9px;margin-bottom:10px;"><div style="width:${sb.pct}%;background:${sb.pct>80?"#dc2626":"#059669"};"></div></div>
+          ${sb.rows.map(r => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border-light);font-size:12.5px;">
+            <span>${r.icon} <b>${en ? r.en : r.ta}</b></span><span class="muted">${r.kb} KB</span>
+          </div>`).join("")}
+        `, true)}
+        ${acc("st_bak", T("📥 பேக்கப் & Cache சுத்தம்", "📥 Backup & Cache Clean"), `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="exportBackupJSON()">📥 JSON Backup</button>
+            <button type="button" class="btn btn-red-soft btn-sm" style="flex:1;" onclick="try{localStorage.removeItem('NSR_BACKUPS_V1');}catch(e){}showToast('🧹 Cache cleaned!');renderSettingsPage()">🧹 Cache Clean</button>
+          </div>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "update") {
+        const curCss = (function(){ try { return localStorage.getItem("nsr_dev_css") || ""; } catch(e){ return ""; } })();
+        el.innerHTML = `${backBar}
+        ${acc("up_css", T("🎨 Custom CSS அப்டேட்", "🎨 Custom CSS Update"), `
+          <textarea id="nsr-sys-css" class="form-input" rows="4" placeholder="/* CSS code here */">${esc(curCss)}</textarea>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="nsrApplyCssPatch()">✅ Apply CSS</button>
+            <button type="button" class="btn btn-red-soft btn-sm" onclick="$('nsr-sys-css').value='';nsrApplyCssPatch()">Reset</button>
+          </div>
+        `, true)}
+        ${acc("up_json", T("📦 JSON அப்டேட் / பேட்ச்", "📦 JSON Update / Patch"), `
+          <textarea id="nsr-sys-json" class="form-input" rows="4" placeholder='{"settings": {...}}'></textarea>
+          <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-top:6px;" onclick="nsrApplyJsonPatch()">⚡ Apply JSON Update</button>
+        `)}
+        ${endWrap}`;
+        return;
+    }
+
+    if (sec === "about") {
+        const sb = window.nsrCalcStorageBreakdown(db);
+        const cfgUrl = typeof getCloudCfg === "function" ? getCloudCfg().url : "";
+        const cloudOk = cfgUrl && !cfgUrl.includes("000000");
+        el.innerHTML = `${backBar}
+        <div class="card">
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;">
+            <div style="width:58px;height:58px;border-radius:14px;overflow:hidden;border:2px solid var(--border-light);flex-shrink:0;">${typeof getLogoHTML==="function"?getLogoHTML():""}</div>
+            <div>
+              <div style="font-size:17px;font-weight:900;">NEW SELVAM RADIOS</div>
+              <div class="muted" style="font-size:12px;">MUTHANENTHAL • Version 9.2 (Dec 2026)</div>
+            </div>
+          </div>
+        </div>
+        ${acc("ab_proc", T("⚙️ Process & Cloud Storage", "⚙️ Process Engine & Cloud Storage"), `
+          <div style="font-size:12.5px;line-height:1.85;">
+            <div><b>⚙️ Process:</b> Offline-First PWA • HTML5 + LocalStorage + Google Apps Script</div>
+            <div><b>☁️ Storage:</b> ${sb.usedKb} KB / ${sb.maxKb} KB (${sb.pct}%) • ${(db.bills||[]).length} Bills • ${(db.customers||[]).length} Customers • ${(db.inventory||[]).length} Stock</div>
+          </div>
+        `, true)}
+        ${acc("ab_links", T("🔗 Linked Services", "🔗 Linked Services"), `
+          <div style="font-size:12.5px;line-height:1.9;">
+            <div>☁️ <b>Google Sheet Cloud:</b> ${cloudOk ? `<span class="badge badge-green">✅ Connected</span>` : `<span class="badge badge-amber">Offline</span>`}</div>
+            <div>📍 <b>Google Maps Link:</b> ${st.mapsUrl ? `<span class="badge badge-green">✅ Active</span>` : `<span class="badge badge-amber">Not Set</span>`}</div>
+            <div>💳 <b>UPI QR Payment:</b> ${st.upiId ? `<span class="badge badge-green">✅ ${esc(st.upiId)}</span>` : `<span class="badge badge-amber">Not Set</span>`}</div>
+            <div>📲 <b>WhatsApp Share:</b> <span class="badge badge-green">✅ Ready</span></div>
+          </div>
+        `, true)}
+        ${endWrap}`;
+        return;
+    }
+};
 window.openNsrReminderPopup = function (kind) {
     const db = loadDB(), t = today(), w7 = addDays(t, 7);
     let title = "", html = "";
@@ -5501,13 +6100,28 @@ window.wrapListPageWithFab = function (el, sheetTitle) {
 };
 (function initPullToRefresh() {
     let pStartY = 0, pTriggered = false;
+    function isAtTop(target) {
+        if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return false;
+        const av = document.getElementById("app-view"), sh = document.getElementById("app-shell");
+        if (av && av.scrollTop > 2) return false;
+        if (sh && sh.scrollTop > 2) return false;
+        let el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+        while (el && el !== document.body) {
+            if (el.scrollHeight > el.clientHeight + 4 && el.scrollTop > 2) return false;
+            el = el.parentElement;
+        }
+        return true;
+    }
     document.addEventListener("touchstart", e => {
-        if (window.scrollY <= 2 && e.touches && e.touches.length === 1) { pStartY = e.touches[0].clientY; pTriggered = false; }
-        else pStartY = 0;
+        const t = e.target;
+        if (t && t.closest && t.closest("input,textarea,select,.modal-backdrop.open")) { pStartY = 0; return; }
+        if (e.touches && e.touches.length === 1 && isAtTop(t) && e.touches[0].clientY < 260) {
+            pStartY = e.touches[0].clientY; pTriggered = false;
+        } else { pStartY = 0; }
     }, { passive: true });
     document.addEventListener("touchmove", e => {
         if (!pStartY || pTriggered || !e.touches || e.touches.length !== 1) return;
-        if (e.touches[0].clientY - pStartY > 95 && window.scrollY <= 2) {
+        if (e.touches[0].clientY - pStartY > 110 && isAtTop(e.target)) {
             pTriggered = true; hapticTap(18);
             if (typeof syncAllToCloud === "function") { showToast("🔄 Cloud Sync செய்யப்படுகிறது..."); syncAllToCloud(); }
         }
@@ -5739,8 +6353,8 @@ window.toggleAdm1Sidebar = function () {
     renderDashboard($("app-view"));
 };
 
-const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "exchange", "wa-hub", "theme-manager"];
-const ADM1_DEFAULT_SIDE = ["purchases", "reports", "repairing", "activity", "settings", "operators", "developer-studio"];
+const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "exchange", "wa-hub", "settings"];
+const ADM1_DEFAULT_SIDE = ["purchases", "reports", "repairing", "activity", "operators", "developer-studio"];
 
 function getAdm1Layout() {
     const allKeys = ADM1_DEFAULT_MAIN.concat(ADM1_DEFAULT_SIDE);
@@ -5748,7 +6362,7 @@ function getAdm1Layout() {
         const raw = JSON.parse(localStorage.getItem("nsr_adm1_layout") || "null");
         if (raw && Array.isArray(raw.main) && Array.isArray(raw.side)) {
             const seen = new Set();
-            const main = raw.main.filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
+            const main = raw.main.map(k => k === "theme-manager" ? "settings" : k).filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
             const side = raw.side.filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
             allKeys.forEach(k => { if (!seen.has(k)) { (ADM1_DEFAULT_MAIN.includes(k) ? main : side).push(k); } });
             return { main, side };
@@ -11614,7 +12228,7 @@ window.devSaveNoticeOnly = function () {
     saveDB(db);
     showToast("✅ Notice Banner சேமிக்கப்பட்டது!");
 };
-function applyDevCustomCss() {
+window.applyDevCustomCss = function applyDevCustomCss() {
     try {
         const cssList = typeof window.getDevCssList === "function" ? window.getDevCssList() : [];
         const css = cssList.filter(x => x && x.enabled && x.code).map(x => x.code).join("\n");
@@ -12420,7 +13034,7 @@ function nsrUseHue(hex) {
     }
     nsrPaintTree(document.documentElement);
 }
-function nsrApplyAppTheme() {
+window.nsrApplyAppTheme = function nsrApplyAppTheme() {
     const t = nsrGetTheme();
     const custom = nsrCustomThemes().find(c => c.id === t.color);
     let tag = document.getElementById("nsr-custom-theme");
@@ -12472,7 +13086,9 @@ window.nsrSetTheme = function (key, value) {
     const wrap = document.querySelector(".nd-wrap");
     if (wrap) wrap.className = "nd-wrap " + nsrThemeClass();
     nsrApplyAppTheme();
-    nsrOpenTheme();
+    if (typeof window.nsrApplyDisplayAndLockPrefs === "function") window.nsrApplyDisplayAndLockPrefs();
+    const ddm = document.getElementById("day-details-modal");
+    if (ddm && ddm.classList.contains("open") && typeof nsrOpenTheme === "function") nsrOpenTheme();
 };
 function nsrMemberPhoto(w) {
     return w.photo ? `<img src="${w.photo}" alt="">`
@@ -15315,7 +15931,7 @@ window.resetAkLogo = function() {
     const db = loadDB(); db.settings.akLogo = ""; saveDB(db);
     showToast("↺ பழைய AK லோகோ மீட்டமைக்கப்பட்டது!"); refresh();
 };
-function refreshLogoUI() {
+window.refreshLogoUI = function refreshLogoUI() {
     const h = getLogoHTML();
     if ($("header-logo-container")) $("header-logo-container").innerHTML = h;
     if ($("login-logo-container")) $("login-logo-container").innerHTML = h;
@@ -15759,7 +16375,7 @@ window.saveSecurityQuestionsSettings = async function () {
     } catch (e) { showToast("❌ இணையம் இல்லை!"); }
 };
 
-function enableNotifications() {
+window.enableNotifications = function enableNotifications() {
     if (!("Notification" in window)) return showToast("இந்த பிரவுசரில் Notification வசதி இல்லை.");
     Notification.requestPermission().then(p => {
         if (p === "granted") {
@@ -17245,10 +17861,13 @@ window.applyIconOverridesToDOM = applyIconOverridesToDOM;
   <div id="nsr-right-sidebar-bd" class="nsr-rsb-bd notranslate" onclick="closeNsrRightSidebar()"></div>
   <aside id="nsr-right-sidebar" class="nsr-rsb notranslate" aria-label="NSR Quick Menu">
     <div class="nsr-rsb-head">
-      <div id="nsr-rsb-avatar" class="nsr-rsb-avatar">NSR</div>
+      <label id="nsr-rsb-avatar" class="nsr-rsb-avatar" style="cursor:pointer;position:relative;overflow:hidden;" title="Profile Photo மாற்ற">
+        <span id="nsr-rsb-avatar-inner">NSR</span>
+        <input type="file" accept="image/*" style="display:none;" onchange="nsrUploadProfilePhoto(this)">
+      </label>
       <div style="flex:1;min-width:0;">
         <div id="nsr-rsb-name" style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">NEW SELVAM RADIOS</div>
-        <div style="font-size:11px;color:#93c5fd;">MUTHANENTHAL • NSR</div>
+        <div style="font-size:11px;color:#93c5fd;">MUTHANENTHAL • 📷 Tap photo to edit</div>
       </div>
       <button type="button" class="btn btn-soft btn-sm" style="padding:4px 9px;" onclick="closeNsrRightSidebar()">✕</button>
     </div>
@@ -17314,5 +17933,52 @@ window.applyIconOverridesToDOM = applyIconOverridesToDOM;
   </script>
 
 <script>window.boyReact = function(){};</script>
+
+<script id="nsr-rsb-swipe-js">
+(function () {
+  window.nsrSyncSidebarProfile = function () {
+    try {
+      const db = typeof loadDB === "function" ? loadDB() : { settings: {} };
+      const st = db.settings || {};
+      const photo = st.nsrAdminPhoto || localStorage.getItem("NSR_ADMIN_PHOTO_V1") || "";
+      const nm = (st.profileName && st.profileName.trim()) ? st.profileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "NEW SELVAM RADIOS");
+      const av = document.getElementById("nsr-rsb-avatar-inner");
+      if (av) av.innerHTML = photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : esc(nm.charAt(0).toUpperCase() || "N");
+      const nmEl = document.getElementById("nsr-rsb-name");
+      if (nmEl) nmEl.textContent = nm;
+    } catch (e) {}
+  };
+  const origOpen = window.toggleNsrRightSidebar;
+  if (typeof origOpen === "function") {
+    window.toggleNsrRightSidebar = function () {
+      window.nsrSyncSidebarProfile();
+      return origOpen.apply(this, arguments);
+    };
+  }
+  let sx = 0, cx = 0, edgeDrag = false, closeDrag = false;
+  document.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    const sb = document.getElementById("nsr-right-sidebar");
+    if (!sb) return;
+    const x = e.touches[0].clientX;
+    if (!sb.classList.contains("open") && x >= window.innerWidth - 36) {
+      edgeDrag = true; sx = x; cx = x;
+    } else if (sb.classList.contains("open") && sb.contains(e.target)) {
+      closeDrag = true; sx = x; cx = x;
+    }
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!edgeDrag && !closeDrag) return;
+    cx = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener("touchend", () => {
+    if (edgeDrag && (sx - cx) > 55 && typeof toggleNsrRightSidebar === "function") toggleNsrRightSidebar();
+    if (closeDrag && (cx - sx) > 55 && typeof closeNsrRightSidebar === "function") closeNsrRightSidebar();
+    edgeDrag = false; closeDrag = false;
+  }, { passive: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(window.nsrSyncSidebarProfile, 120));
+  else setTimeout(window.nsrSyncSidebarProfile, 120);
+})();
+</script>
 </body>
 </html>
