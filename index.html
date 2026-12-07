@@ -1741,6 +1741,16 @@ body.dark .nsr-confirm-box { background: #1e293b; color: #f8fafc; border: 1px so
 .nsr-undo-btn { background: #fbbf24; color: #0f172a; border: 0; border-radius: 9px; padding: 5px 10px; font-size: 11.5px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
 </style>
 
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@500;700;800&family=Noto+Sans+Tamil:wght@500;700;800&family=Noto+Serif+Tamil:wght@500;700&family=Nunito:wght@600;700;800&family=Poppins:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style id="nsr-laptop-resp-css">
+input[type="range"] { accent-color: var(--primary); }
+@media (min-width: 960px) {
+  .app-shell { max-width: 1280px !important; margin: 0 auto !important; padding: 0 24px 36px !important; }
+  .modal-box { max-width: 620px !important; width: 92% !important; }
+  .adm1-grid-3 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .form-grid-2 { gap: 14px !important; }
+}
+</style>
 </head>
   <body>
     <!-- ==================== LOGIN VIEW ==================== -->
@@ -4654,6 +4664,16 @@ window.goBack = function () {
         renderDashboard($("app-view"));
         return;
     }
+    if (currentRoute === "settings" && window._nsrSetSection) {
+        window._nsrSetSection = null;
+        renderSettingsPage($("app-view"));
+        return;
+    }
+    if (currentRoute === "inventory" && typeof invTab !== "undefined" && invTab !== "stock") {
+        invTab = "stock";
+        renderInventory($("app-view"));
+        return;
+    }
     window.history.back();
 };
 
@@ -4758,8 +4778,8 @@ function billRange(b) {
 }
 function getAllVendorNames(db) {
     if (!db) db = loadDB();
-    const seen = new Set(), out = [];
-    const addV = v => { const s = String(v || "").trim(); if (s && !s.startsWith("#") && !seen.has(s.toLowerCase())) { seen.add(s.toLowerCase()); out.push(s); } };
+    const seen = new Set(), out = [], hidden = new Set(((db.settings && db.settings.hiddenVendors) || []).map(x => String(x || "").toLowerCase()));
+    const addV = v => { const s = String(v || "").trim(); if (s && !s.startsWith("#") && !hidden.has(s.toLowerCase()) && !seen.has(s.toLowerCase())) { seen.add(s.toLowerCase()); out.push(s); } };
     (db.settings && db.settings.customVendors || []).forEach(addV);
     (db.outsideMaterials || []).forEach(m => addV(m.vendorName));
     (db.exchanges || []).forEach(x => addV(x.shopName));
@@ -5269,6 +5289,13 @@ if (typeof document !== "undefined") {
 }
 
 window.nsrSaveSettingsField = function (updates, toastMsg) {
+    if (typeof isAdmin === "function" && !isAdmin()) {
+        const safeKeys = ["nsrProfileName","nsrAdminPhoto","nsrDisplaySize","nsrFontWidth","nsrDynamicFx","nsrNotifPrefs","lang"];
+        const clean = {};
+        Object.keys(updates || {}).forEach(k => { if (safeKeys.includes(k)) clean[k] = updates[k]; });
+        if (!Object.keys(clean).length) return showToast("🔒 Admin அனுமதி மட்டும்!");
+        updates = clean;
+    }
     const db = loadDB(); db.settings = db.settings || {};
     Object.assign(db.settings, updates);
     db.settings.settingsUpdatedAt = Date.now();
@@ -5358,6 +5385,7 @@ window.nsrCalcStorageBreakdown = function (db) {
 };
 
 window.nsrApplyJsonPatch = function () {
+    if (typeof isAdmin === "function" && !isAdmin()) return showToast("🔒 Admin அனுமதி மட்டும்!");
     const raw = (document.getElementById("nsr-sys-json") || {}).value || "";
     if (!raw.trim()) return showToast("⚠️ JSON கோடை உள்ளிடவும்!");
     try {
@@ -5373,6 +5401,7 @@ window.nsrApplyJsonPatch = function () {
 };
 
 window.nsrApplyCssPatch = function () {
+    if (typeof isAdmin === "function" && !isAdmin()) return showToast("🔒 Admin அனுமதி மட்டும்!");
     const css = (document.getElementById("nsr-sys-css") || {}).value || "";
     safeStorageSet("nsr_dev_css", css);
     if (typeof applyDevCustomCss === "function") applyDevCustomCss();
@@ -5469,7 +5498,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     const trashCnt = (db.trash || []).filter(t => t && t.label && !(typeof AK_TRASH_TYPES !== "undefined" && AK_TRASH_TYPES.includes(t.type))).length;
     const syncTime = $("last-sync-time") ? $("last-sync-time").textContent : "Live";
     const photo = st.nsrAdminPhoto || (function(){ try { return localStorage.getItem("NSR_ADMIN_PHOTO_V1") || ""; } catch(e){ return ""; } })();
-    const uname = (st.profileName && st.profileName.trim()) ? st.profileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "NEW SELVAM RADIOS");
+    const uname = (st.nsrProfileName && st.nsrProfileName.trim()) ? st.nsrProfileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "NEW SELVAM RADIOS");
     const sec = window._nsrSetSection;
 
     const acc = (id, title, body, defOpen = false) => {
@@ -5483,8 +5512,10 @@ window.renderSettingsPage = function renderSettingsPage(el) {
         </div>`;
     };
 
+    const adm = typeof isAdmin === "function" ? isAdmin() : true;
+    if (!adm && sec && !["account","notif","display","about"].includes(sec)) window._nsrSetSection = null;
     if (!sec) {
-        const cats = [
+        const allCats = [
             { id: "account", ico: "🏪", bg: "#dbeafe", col: "#1d4ed8", title: T("1. கடை & கணக்கு விவரம்", "1. Shop & Account Details"), sub: `${uname} • UPI, Maps & NSR Logo` },
             { id: "notif", ico: "🔔", bg: "#fef3c7", col: "#b45309", title: T("2. நோட்டிபிகேஷன்", "2. Notifications & Alerts"), sub: T("தாமத பில், குறைந்த ஸ்டாக் & ஈவென்ட்", "Overdue Bills, Low Stock & Events") },
             { id: "display", ico: "🎨", bg: "#ede9fe", col: "#6d28d9", title: T("3. டிஸ்ப்ளே (Display)", "3. Display & Font"), sub: T("Light/Dark, தமிழ்/EN, Display Size, Font", "Light/Dark, Language, Display Size, Font") },
@@ -5495,6 +5526,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
             { id: "update", ico: "🚀", bg: "#fce7f3", col: "#be185d", title: T("8. சிஸ்டம் அப்டேட்", "8. System Update (CSS / JSON)"), sub: T("CSS / JSON Paste Update & Reset", "Paste CSS / JSON Update & Reset") },
             { id: "about", ico: "ℹ️", bg: "#f1f5f9", col: "#334155", title: T("9. அபௌட் அப்ளிகேஷன்", "9. About Application"), sub: T("NSR Icon, Process, Cloud & Linked Services", "NSR Icon, Process, Cloud & Linked Services") }
         ];
+        const cats = adm ? allCats : allCats.filter(c => ["account","notif","display","about"].includes(c.id));
         el.innerHTML = `<div class="notranslate" style="padding-top:8px;">
           <div class="card" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="window._nsrSetSection='account';renderSettingsPage()">
             <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
@@ -5525,6 +5557,21 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     const endWrap = `</div>`;
 
     if (sec === "account") {
+        if (!adm) {
+            el.innerHTML = `${backBar}
+            ${acc("acc_prof", T("👤 என் ப்ரொஃபைல்", "👤 My Profile"), `
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                <div style="width:56px;height:56px;border-radius:50%;overflow:hidden;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
+                  ${photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">` : esc(uname.charAt(0).toUpperCase())}
+                </div>
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">📷 ${T("Profile Photo மாற்று", "Change Profile Photo")}<input type="file" accept="image/*" style="display:none;" onchange="nsrUploadProfilePhoto(this)"></label>
+              </div>
+              <div class="form-group"><label class="form-label">${T("பெயர்", "Display Name")}</label><input id="nsr-acc-name" class="form-input" value="${esc(uname)}"></div>
+              <button type="button" class="btn btn-primary btn-full btn-sm" onclick="nsrSaveSettingsField({nsrProfileName:$('nsr-acc-name').value.trim()}, '✅ Profile saved!')">💾 ${T("சேமி", "Save")}</button>
+            `, true)}
+            ${endWrap}`;
+            return;
+        }
         el.innerHTML = `${backBar}
         ${acc("acc_prof", T("👤 ப்ரொஃபைல், போன் & UPI ID", "👤 Profile, Phone & UPI ID"), `
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
@@ -5539,7 +5586,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
             <div class="form-group"><label class="form-label">UPI ID</label><input id="nsr-acc-upi" class="form-input" value="${esc(st.upiId || "")}" placeholder="name@okaxis"></div>
             <div class="form-group"><label class="form-label">GPay / PhonePe</label><input id="nsr-acc-gpay" class="form-input" value="${esc(st.gpayPhone || "")}"></div>
           </div>
-          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="nsrSaveSettingsField({profileName:$('nsr-acc-name').value.trim(),shopPhone:$('nsr-acc-phone').value.trim(),upiId:$('nsr-acc-upi').value.trim(),gpayPhone:$('nsr-acc-gpay').value.trim()}, '✅ Profile & UPI ID saved!')">💾 ${T("சேமி", "Save")}</button>
+          <button type="button" class="btn btn-primary btn-full btn-sm" onclick="nsrSaveSettingsField({nsrProfileName:$('nsr-acc-name').value.trim(),shopPhone:$('nsr-acc-phone').value.trim(),upiId:$('nsr-acc-upi').value.trim(),gpayPhone:$('nsr-acc-gpay').value.trim()}, '✅ Profile & UPI ID saved!')">💾 ${T("சேமி", "Save")}</button>
         `, true)}
         ${acc("acc_links", T("🔗 Google Maps, Catalog, Insta & NSR Logo", "🔗 Google Maps, Catalog, Insta & NSR Logo"), `
           <div class="form-group"><label class="form-label">📍 Google Maps Link</label><input id="nsr-acc-maps" class="form-input" value="${esc(st.mapsUrl || "")}" placeholder="https://maps.google.com/..."></div>
@@ -5673,8 +5720,10 @@ window.renderSettingsPage = function renderSettingsPage(el) {
         const cm = st.customMenus || {};
         el.innerHTML = `${backBar}
         ${acc("mn_layout", T("📐 மெனு அளவு & வரிசை", "📐 Menu Size & Order"), `
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">
+            ${[["auto","📐 Auto"],["lg","⊞ பெரியது"],["sm","▦ சின்னது"],["list","☰ பட்டியல்"]].map(([mk,ml]) => `<button type="button" class="btn ${(window._nsrViewMode||"auto")===mk?"btn-primary":"btn-soft"} btn-sm" onclick="nsrSetViewMode('${mk}');renderSettingsPage()">${ml}</button>`).join("")}
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="cycleNsrViewMode();renderSettingsPage()">${typeof nsrViewBtnLabel==="function"?nsrViewBtnLabel():"Auto"}</button>
             <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="if(typeof openAdm1LayoutModal==='function')openAdm1LayoutModal()">🔀 ${T("வரிசை மாற்று", "Reorder")}</button>
             <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="if(typeof openMenuCardEdit==='function')openMenuCardEdit('custom_'+Date.now())">➕ ${T("புதிய மெனு", "Add Menu")}</button>
           </div>
@@ -6317,8 +6366,14 @@ try { if (localStorage.getItem("nsr_adm1_size") === "s") document.body.classList
 window._adm1SbOpen = (function () {
     try { return localStorage.getItem("nsr_adm1_sb_open") === "1"; } catch (e) { return false; }
 })();
-window._nsrViewMode = (function () { try { return localStorage.getItem("nsr_view_mode") || "auto"; } catch (e) { return "auto"; } })();
+function getSavedNsrViewMode() {
+    try { const db = typeof loadDB === "function" ? loadDB() : null; if (db && db.settings && db.settings.nsrViewMode) return db.settings.nsrViewMode; } catch (e) {}
+    try { return localStorage.getItem("nsr_view_mode") || "auto"; } catch (e) { return "auto"; }
+}
+window._nsrViewMode = getSavedNsrViewMode();
 function applyNsrViewMode() {
+    const saved = getSavedNsrViewMode();
+    if (saved && saved !== "auto") window._nsrViewMode = saved;
     let m = window._nsrViewMode || "auto";
     if (m === "auto") {
         const cnt = document.querySelectorAll("#app-view .adm1-clay-card, #app-view .menu-card, #app-view .mem-tile-4").length;
@@ -6326,16 +6381,20 @@ function applyNsrViewMode() {
     }
     document.body.dataset.nsrView = m;
 }
+window.nsrSetViewMode = function (mode) {
+    window._nsrViewMode = mode || "auto";
+    safeStorageSet("nsr_view_mode", window._nsrViewMode);
+    try { const db = loadDB(); db.settings = db.settings || {}; db.settings.nsrViewMode = window._nsrViewMode; saveDB(db); } catch (e) {}
+    applyNsrViewMode();
+};
 window.nsrViewBtnLabel = function () {
-    const m = window._nsrViewMode || "auto";
+    const m = window._nsrViewMode || getSavedNsrViewMode() || "auto";
     return m === "sm" ? "▦ சின்னது" : (m === "list" ? "☰ பட்டியல்" : (m === "lg" ? "⊞ பெரியது" : "📐 Auto"));
 };
 window.cycleNsrViewMode = function () {
     const order = ["auto", "lg", "sm", "list"];
-    const cur = window._nsrViewMode || "auto";
-    window._nsrViewMode = order[(order.indexOf(cur) + 1) % order.length];
-    safeStorageSet("nsr_view_mode", window._nsrViewMode);
-    applyNsrViewMode();
+    const cur = window._nsrViewMode || getSavedNsrViewMode() || "auto";
+    window.nsrSetViewMode(order[(order.indexOf(cur) + 1) % order.length]);
     refresh();
 };
 setInterval(() => { try { applyNsrViewMode(); } catch (e) {} }, 900);
@@ -6788,7 +6847,7 @@ function renderDashboard(el) {
                         <h2 class="notranslate">${esc(me.name || currentUserName)}</h2>
                         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
                             <button type="button" class="nd-btn" onclick="openMemberChat('${sid(me.id)}')">👤 Profile</button>
-                            <button type="button" class="nd-btn" onclick="nsrOpenTheme()">🎨 Theme</button>
+                            <button type="button" class="nd-btn" onclick="navigateTo('settings')">⚙️ Settings</button>
                         </div>
                     </div>
                 </div>
@@ -10604,6 +10663,14 @@ function renderInventory(el) {
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary btn-sm" onclick="addOmSupplier()">+ சப்ளையர் சேர்</button>
                     <button type="button" class="btn btn-soft btn-sm" onclick="syncArchanaToAarthi()">🔄 அர்ச்சனா ➔ ஆர்த்தி சமப்படுத்து</button>
+    <div class="card" style="margin-top:8px;padding:10px;">
+      <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">📥 WhatsApp லிஸ்ட் Paste Import / சப்ளையர் Copy</div>
+      <textarea id="nsr-om-wa-paste" class="form-input" rows="2" placeholder="1. வட்டை — ₹0&#10;2. வாளி — ₹20"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="const r=nsrBulkImportVendorItems(selectedOmVendor || (getAllVendorNames(loadDB())[0]||''), $('nsr-om-wa-paste').value, 'பாத்திரம்'); if(r&&r.added){$('nsr-om-wa-paste').value='';refresh();}">📥 தேர்ந்தெடுத்த சப்ளையரில் சேர்</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="const fromV=prompt('எந்த சப்ளையரிலிருந்து Copy? (உதா: நியூ ஆர்த்தி)', selectedOmVendor||''); if(!fromV)return; const toV=prompt('எந்த சப்ளையருக்கு? (உதா: நியூ அர்ச்சனா)'); if(toV) nsrCopyVendorItems(fromV, toV);">🔄 Copy ➔</button>
+      </div>
+    </div>
                 </div>
             </div>` : ""}
             <div class="card">
@@ -10887,7 +10954,9 @@ window.deleteOmVendor = function (vn) {
     removed.forEach(m => toTrash(db, "outside_mat", m, `வெளிப் பொருள்: ${m.name} (${m.vendorName})`));
     db.outsideMaterials = (db.outsideMaterials || []).filter(m => (m.vendorName || "").toLowerCase() !== low);
     db.settings.customVendors = (db.settings.customVendors || []).filter(v => v.toLowerCase() !== low);
-    saveDB(db); showToast("🗑️ சப்ளையர் நீக்கப்பட்டது!"); renderInventory($("app-view"));
+    db.settings.hiddenVendors = Array.from(new Set([...(db.settings.hiddenVendors || []), low]));
+    if (typeof selectedOmVendor !== "undefined" && String(selectedOmVendor || "").toLowerCase() === low) selectedOmVendor = "";
+    saveDB(db); showToast("🗑️ சப்ளையர் நிரந்தரமாக நீக்கப்பட்டது!"); renderInventory($("app-view"));
 };
 window.syncArchanaToAarthi = function () {
     const db = loadDB();
@@ -10926,10 +10995,54 @@ window.syncArchanaToAarthi = function () {
     showToast(`✅ ${archanaName} ➔ ${aarthiName}: ${added} புதிய பொருள், ${updated} அப்டேட்!`);
     refresh();
 };
+window.nsrBulkImportVendorItems = function (targetVendor, rawText, catName) {
+    const vn = String(targetVendor || "").trim();
+    if (!vn) return showToast("⚠️ சப்ளையர் பெயரைத் தேர்வு செய்யவும்!");
+    const txt = String(rawText || "").trim();
+    if (!txt) return showToast("⚠️ WhatsApp லிஸ்ட்டை Paste செய்யவும்!");
+    const db = loadDB(); db.outsideMaterials = db.outsideMaterials || []; db.settings = db.settings || {}; db.settings.customVendors = db.settings.customVendors || [];
+    db.settings.hiddenVendors = (db.settings.hiddenVendors || []).filter(x => x.toLowerCase() !== vn.toLowerCase());
+    if (!db.settings.customVendors.some(v => v.toLowerCase() === vn.toLowerCase())) db.settings.customVendors.push(vn);
+    let added = 0, skipped = 0;
+    txt.split(/\r?\n/).forEach(line => {
+        const clean = line.trim().replace(/^\d+\s*[.)]\s*/, "").trim();
+        if (!clean || clean.startsWith("*")) return;
+        const m = clean.match(/^(.+?)\s*[—–\-:]\s*₹?\s*(\d+(?:\.\d+)?)/);
+        const itemName = (m ? m[1] : clean).trim();
+        const rate = m ? (Number(m[2]) || 0) : 0;
+        if (!itemName) return;
+        const exists = db.outsideMaterials.some(x => String(x.vendorName || "").toLowerCase() === vn.toLowerCase() && String(x.name || "").trim().toLowerCase() === itemName.toLowerCase());
+        if (exists) { skipped++; return; }
+        db.outsideMaterials.push({ id: uid("om"), category: catName || "பாத்திரம்", name: itemName, vendorName: vn, vendorPhone: "", supplierRate: rate, customerRate: rate, companyRate: rate, updatedAt: Date.now() });
+        added++;
+    });
+    saveDB(db);
+    showToast(`✅ ${vn}: ${added} பொருட்கள் சேர்க்கப்பட்டன (${skipped} நகல் தவிர்க்கப்பட்டது)`);
+    return { added, skipped };
+};
+window.nsrCopyVendorItems = function (fromV, toV) {
+    const f = String(fromV || "").trim(), t = String(toV || "").trim();
+    if (!f || !t || f.toLowerCase() === t.toLowerCase()) return showToast("⚠️ வெவ்வேறு சப்ளையர்களைத் தேர்வு செய்யவும்!");
+    const db = loadDB(); db.outsideMaterials = db.outsideMaterials || []; db.settings = db.settings || {}; db.settings.customVendors = db.settings.customVendors || [];
+    db.settings.hiddenVendors = (db.settings.hiddenVendors || []).filter(x => x.toLowerCase() !== t.toLowerCase());
+    if (!db.settings.customVendors.some(v => v.toLowerCase() === t.toLowerCase())) db.settings.customVendors.push(t);
+    const src = db.outsideMaterials.filter(m => String(m.vendorName || "").toLowerCase() === f.toLowerCase());
+    if (!src.length) return showToast(`⚠️ ${f}-ல் பொருட்கள் இல்லை!`);
+    let added = 0, updated = 0;
+    src.forEach(s => {
+        const ex = db.outsideMaterials.find(m => String(m.vendorName || "").toLowerCase() === t.toLowerCase() && String(m.name || "").trim().toLowerCase() === String(s.name || "").trim().toLowerCase());
+        if (ex) { ex.supplierRate = Number(s.supplierRate)||0; ex.customerRate = Number(s.customerRate)||0; ex.updatedAt = Date.now(); updated++; }
+        else { db.outsideMaterials.push({ id: uid("om"), category: s.category||"பொது", name: s.name, vendorName: t, vendorPhone: "", supplierRate: Number(s.supplierRate)||0, customerRate: Number(s.customerRate)||0, updatedAt: Date.now() }); added++; }
+    });
+    saveDB(db);
+    showToast(`✅ ${f} ➔ ${t}: ${added} புதியவை, ${updated} அப்டேட்!`);
+    refresh();
+};
 window.addOmSupplier = function () {
     const nm = $("new-om-sup-name") ? $("new-om-sup-name").value.trim() : "";
     if (!nm) return showToast("⚠️ சப்ளையர் பெயர் தேவை!");
     const db = loadDB(); db.settings.customVendors = db.settings.customVendors || [];
+    db.settings.hiddenVendors = (db.settings.hiddenVendors || []).filter(x => String(x || "").toLowerCase() !== nm.toLowerCase());
     if (!db.settings.customVendors.some(x => x.toLowerCase() === nm.toLowerCase())) db.settings.customVendors.push(nm);
     saveDB(db);
     selectedOmVendor = nm;
@@ -11662,11 +11775,18 @@ window.delEvent = function (id) {
 
 /* Operators & Workers */
 /* ===== NSR Member Dashboard ===== */
-function nsrGetTheme() {
+window.nsrGetTheme = function nsrGetTheme() {
     let t = {};
     try { t = JSON.parse(localStorage.getItem("nsr_member_theme") || "{}") || {}; } catch (e) {}
-    return { style: t.style === "simple" ? "simple" : "glow", color: ["lavender", "mango", "forest"].includes(t.color) || nsrCustomThemes().some(c => c.id === t.color) ? t.color : "original", anim: t.anim === "off" ? "off" : "on" };
-}
+    return {
+        style: t.style === "simple" ? "simple" : "glow",
+        color: ["lavender", "mango", "forest"].includes(t.color) || nsrCustomThemes().some(c => c.id === t.color) ? t.color : "original",
+        anim: t.anim === "off" ? "off" : "on",
+        font: t.font || "noto",
+        iconPack: t.iconPack || "svg-clean",
+        fontScale: Math.max(85, Math.min(125, parseInt(t.fontScale, 10) || 100))
+    };
+};
 function nsrThemeClass() {
     const t = nsrGetTheme();
     return `nd-${t.style} nd-${t.color.startsWith("custom") ? "custom" : t.color} nd-anim-${t.anim}`;
@@ -17941,7 +18061,7 @@ window.applyIconOverridesToDOM = applyIconOverridesToDOM;
       const db = typeof loadDB === "function" ? loadDB() : { settings: {} };
       const st = db.settings || {};
       const photo = st.nsrAdminPhoto || localStorage.getItem("NSR_ADMIN_PHOTO_V1") || "";
-      const nm = (st.profileName && st.profileName.trim()) ? st.profileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "NEW SELVAM RADIOS");
+      const nm = (st.nsrProfileName && st.nsrProfileName.trim()) ? st.nsrProfileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "NEW SELVAM RADIOS");
       const av = document.getElementById("nsr-rsb-avatar-inner");
       if (av) av.innerHTML = photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : esc(nm.charAt(0).toUpperCase() || "N");
       const nmEl = document.getElementById("nsr-rsb-name");
