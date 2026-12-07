@@ -2389,6 +2389,44 @@ window.isAdmin = isAdmin;
 const isAdmin1 = () => isAdmin() && (currentUserId === "adm1" || currentUserId === "admin" || /arun|அருண்/i.test(currentUserName || ""));
 const currentWorkerObj = () => currentUserId.startsWith("w_") ? (loadDB().workers || []).find(w => w.id === currentUserId) : null;
 const canViewMoney = () => isAdmin() || !!(currentWorkerObj() && currentWorkerObj().perms && currentWorkerObj().perms.viewMoney);
+window.canMemberSeeBillMoney = function (b, db) {
+    if (isAdmin()) return true;
+    if (!b) return false;
+    const w = currentWorkerObj();
+    if (!w) return false;
+    const myId = String(w.id || currentUserId || "").trim();
+    const myName = String(w.name || currentUserName || "").trim().toLowerCase();
+    const d = db || loadDB();
+    const inLogs = Array.isArray(b.operatorLogs) && b.operatorLogs.some(o =>
+        (o && o.workerId && String(o.workerId) === myId) ||
+        (o && myName && String(o.name || "").trim().toLowerCase() === myName)
+    );
+    const inOps = Array.isArray(b.operators) && b.operators.some(n =>
+        myName && String(n || "").trim().toLowerCase() === myName
+    );
+    const inAssign = Array.isArray(d.assignments) && d.assignments.some(a =>
+        a && String(a.refId || "") === String(b.id) && (
+            (a.workerId && String(a.workerId) === myId) ||
+            (myName && String(a.workerName || "").trim().toLowerCase() === myName)
+        )
+    );
+    return inLogs || inOps || inAssign;
+};
+window.inferInvFolder = function (name, cat, curFolder) {
+    const txt = (String(name || "") + " " + String(cat || "")).trim();
+    if (/(பாத்திர|vessel|cook|utensil|kitchen|paathiram|வட்டை|மூடி|கரண்டி|வாளி|பேசன்|அண்டா|குண்டா|தட்டு|டம்ளர்|பானை|அடுப்பு|ட்ரம்|டேபிள்|ஸ்டூல்|சேர்|சட்டி|அருவாமனை|துருவி|சக்கு|கப்)/i.test(txt)) {
+        return "சமையல் பாத்திரம் & ஈவென்ட்";
+    }
+    if (/(ஜெனரேட்டர்|generator|dg\b|டீசல் செட்)/i.test(txt)) {
+        return "Generator";
+    }
+    if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|ஹார்ன்|speaker|mic\b|amp|mixer|sound|audio|மிக்ஸி|யூனிட்|பாக்ஸ்|டெக்)/i.test(txt)) {
+        return "Sound System";
+    }
+    const cf = String(curFolder || "").trim();
+    if (cf && cf !== "மற்றவை" && cf !== "Lighting & Decoration") return cf;
+    return "Lighting & Decoration";
+};
 const canAccessAK = () => false;
 window._nsrMemDevMode = false;
 window.isDevMode = () => {
@@ -3258,7 +3296,7 @@ function normalizeDB(o) {
         inventory: arr(o.inventory).map((x, i) => ({
             id: sid(x.id) || ("inv_" + Date.now() + "_" + i),
             code: String(x.code || "").trim() || String(i + 1).padStart(4, "0"),
-            folder: String(x.folder || "Lighting & Decoration").trim() || "Lighting & Decoration",
+            folder: (x.folder && String(x.folder).trim() && String(x.folder).trim() !== "Lighting & Decoration") ? String(x.folder).trim() : inferInvFolder(x.name, x.category, x.folder),
             category: String(x.category || "பொது").trim() || "பொது",
             name: String(x.name || ""),
             total: Math.max(0, Math.floor(num(x.total))),
@@ -3396,7 +3434,7 @@ function normalizeDB(o) {
             id: sid(w.id) || ("w_" + Date.now() + "_" + i),
             name: String(w.name || ""), phone: String(w.phone || ""), role: String(w.role || "worker"),
             salt: String(w.salt || ""), alg: String(w.alg || "fallback"), pinHash: String(w.pinHash || ""), serverHash: String(w.serverHash || ""), photo: String(w.photo || ""),
-            ...Object.fromEntries(["bloodGroup", "empId", "emergencyContact", "birthday", "anniversary", "address", "upiId", "instagram", "licenseExpiry", "bio"].filter(k => w[k]).map(k => [k, String(w[k])])),
+            ...Object.fromEntries(["bloodGroup", "empId", "emergencyContact", "birthday", "anniversary", "address", "upiId", "instagram", "email", "licenseExpiry", "bio"].filter(k => w[k]).map(k => [k, String(w[k])])),
             idPhotoCfg: (w.idPhotoCfg && typeof w.idPhotoCfg === "object") ? { pos: String(w.idPhotoCfg.pos || "center"), size: Number(w.idPhotoCfg.size || 90), bw: !!w.idPhotoCfg.bw, tx: Number(w.idPhotoCfg.tx || 0), ty: Number(w.idPhotoCfg.ty || 0), scale: Number(w.idPhotoCfg.scale || 1) } : null,
             perms: (w.perms && typeof w.perms === "object") ? { akAccess: !!w.perms.akAccess, viewMoney: !!w.perms.viewMoney, directSave: !!w.perms.directSave, kuttyAccess: !!w.perms.kuttyAccess } : { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false }
         })),
@@ -5701,6 +5739,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
             ${colors.map(([ck,cl]) => `<button type="button" class="btn ${t.color===ck?"btn-primary":"btn-soft"} btn-sm" onclick="if(typeof nsrSetTheme==='function')nsrSetTheme('color','${ck}');renderSettingsPage()">${cl}</button>`).join("")}
           </div>
+          ${adm ? `<button type="button" class="btn btn-primary btn-full btn-sm" style="margin-top:8px;" onclick="if(typeof nsrOpenTheme==='function')nsrOpenTheme();">🎨 ${T("புது CSS தீம் உருவாக்கு / டெலீட் செய்", "Create / Delete Custom CSS Theme")}</button>` : ""}
         `)}
         ${endWrap}`;
         return;
@@ -7104,7 +7143,7 @@ window.openBillDetailModal = function (id) {
                 <div>📞 ${phoneLink(b.phone)} | 📍 ${esc(b.place || "-")}</div>
                 <div>${b.deliveryDate ? `${isDelivDone ? "📦 ஏற்றியது" : "📦 ஏற்ற வேண்டிய நாள்"}: <b>${fmtD(b.deliveryDate)}</b> | ` : ""}📅 ${isEventDone ? "நிகழ்ச்சி" : "நிகழ்ச்சி நாள்"}: <b>${fmtD(b.givenDate)}</b> (${b.days} நாள்)</div>
                 <div>📥 திரும்ப வேண்டியது: ${fmtD(b.expectedReturn)} | வந்தது: <b>${b.returnDate === "Pending" ? "Pending" : fmtD(b.returnDate)}</b></div>
-                ${isAdmin() ? `<div>💳 ${esc(b.payMethod)} | வரவு: <b>${esc(money(paidOf(b)))}</b> | <span style="color:${bal > 0 ? "#dc2626" : "#059669"};font-weight:800;">பாக்கி: ${esc(money(bal))}</span></div>` : ""}
+                ${canMemberSeeBillMoney(b, db) ? `<div>💳 ${esc(b.payMethod)} | வரவு: <b>₹${paidOf(b)}</b> | <span style="color:${bal > 0 ? "#dc2626" : "#059669"};font-weight:800;">பாக்கி: ₹${bal}</span></div>` : ""}
                 ${(b.operators && b.operators.length) ? `<div>👷 வேலை பார்த்தவர்கள்: <b>${esc(b.operators.join(", "))}</b></div>` : ""}
                 ${b.referredBy ? `<div>🤝 Referred By: <b style="color:var(--primary-deep);">${esc(b.referredBy)}</b></div>` : ""}
                 ${b.driverName ? `<div>🚚 டிரைவர்: ${esc(b.driverName)}</div>` : ""}
@@ -7121,7 +7160,7 @@ window.openBillDetailModal = function (id) {
                 { tm: delivD ? fmtD(delivD) : "திட்டம்", st: isDelivDone ? "done" : "active", ttl: isDelivDone ? "📦 மெட்டீரியல் ஏற்றியாச்சு" : "📦 ஏற்ற வேண்டிய நாள்", sub: isDelivDone ? "ஏற்றி அனுப்பப்பட்டது" : (delivD ? `${fmtD(delivD)} அன்று ஏற்ற வேண்டும்` : "Pre-Booking காத்திருப்பு") },
                 { tm: fmtD(b.givenDate), st: (isRet || (isOut && normalizeDate(b.expectedReturn || b.givenDate) < t)) ? "done" : (isEventDone ? "active" : ""), ttl: (isRet || (isOut && normalizeDate(b.expectedReturn || b.givenDate) < t)) ? "🎉 நிகழ்ச்சி நடந்தது" : (isEventDone ? "🎉 நிகழ்ச்சி நடந்து கொண்டிருக்கிறது" : "🎉 நிகழ்ச்சி வர வேண்டிய நாள்"), sub: esc(b.place || "-") + ` (${b.days || 1} நாள்)` },
                 { tm: isRet ? fmtD(b.returnDate) : fmtD(b.expectedReturn), st: isRet ? "done" : (isEventDone ? "active" : ""), ttl: isRet ? "🚚 ரிட்டர்ன் வந்தாச்சு" : (od > 0 ? "⚠️ ரிட்டர்ன் வர வேண்டியது (தாமதம்)" : "🚚 ரிட்டர்ன் வர வேண்டிய நாள்"), sub: isRet ? "பொருட்கள் திரும்பி வந்தன" : "திரும்ப வர வேண்டிய தேதி" },
-                { tm: isFinish ? "முடிந்தது" : (isPaid ? "Paid" : "பாக்கி"), st: isFinish ? "done" : (isRet || bal > 0 ? "active" : ""), ttl: isFinish ? "✅ பினிஷ் (Finish)" : "💰 பேமெண்ட் & பினிஷ்", sub: isPaid ? "முழுப் பணமும் வரவு ஆனது" : `பாக்கி ₹${bal} (முடிந்தால் தான் Finish)` }
+                { tm: isFinish ? "முடிந்தது" : (isPaid ? "Paid" : "பாக்கி"), st: isFinish ? "done" : (isRet || bal > 0 ? "active" : ""), ttl: isFinish ? "✅ பினிஷ் (Finish)" : "💰 பேமெண்ட் & பினிஷ்", sub: isPaid ? "முழுப் பணமும் வரவு ஆனது" : (canMemberSeeBillMoney(b, db) ? `பாக்கி ₹${bal} (முடிந்தால் தான் Finish)` : "பேமெண்ட் நிலுவை (முடிந்தால் தான் Finish)") }
             ];
             return `<div class="list-card" style="padding:8px 10px;margin-bottom:8px;">
                 <div style="font-size:11.5px;font-weight:900;margin-bottom:4px;color:var(--primary-deep);">📍 பில் நிலை Timeline</div>
@@ -7133,6 +7172,7 @@ window.openBillDetailModal = function (id) {
             <button class="btn btn-whatsapp btn-sm" onclick="shareBill('${i}')">📲 WhatsApp</button>
             ${b.phone ? `<a class="btn btn-soft btn-sm" href="tel:${esc(normPhone(b.phone))}">📞 Call</a>` : ""}
             ${b.place ? `<a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.place)}">🗺️ Maps</a>` : ""}
+            <button type="button" class="btn btn-soft btn-sm" onclick="openBillGoogleCalendar('${i}')">📅 Calendar</button>
             ${isAdmin() ? `<button class="btn btn-soft btn-sm" onclick="closeModal('day-details-modal');openPay('${i}')">💰 பணம்</button>` : ""}
             ${b.status === "out" ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');openReturn('${i}')">📥 திரும்பியது</button>` : (b.status === "pre" ? `<button class="btn btn-primary btn-sm" onclick="closeModal('day-details-modal');activatePreBooking('${i}')">🚀 பில் ஆக்கு</button>` : "")}
             ${isAdmin() && bal > 0 && b.status !== "pre" ? `<button class="btn btn-soft btn-sm" onclick="remindBill('${i}')">🔔 நினைவூட்டு</button>` : ""}
@@ -9648,6 +9688,20 @@ window.nsrSyncAllAkBills = function (db) {
     return changed;
 };
 window._nsrBillOpt = window._nsrBillOpt || { showAk: false, showAkKm: false };
+window.openBillGoogleCalendar = function (id) {
+    const db = loadDB();
+    const b = (db.bills || []).find(x => String(x.id) === String(id));
+    if (!b) return;
+    const dtRaw = normalizeDate(b.givenDate || today()).replace(/-/g, "");
+    const nextDt = addDays(normalizeDate(b.givenDate || today()), Math.max(1, Number(b.days || 1))).replace(/-/g, "");
+    const title = `NSR: ${b.billNo || ""} - ${b.customerName || ""} (${b.place || ""})`.trim();
+    const ops = (b.operators && b.operators.length) ? `\nOperators: ${b.operators.join(", ")}` : "";
+    const ret = b.expectedReturn ? `\nReturn Date: ${fmtD(b.expectedReturn)}` : "";
+    const amt = canMemberSeeBillMoney(b, db) ? `\nTotal: ₹${grandOf(b)} | Balance: ₹${balanceOf(b)}` : "";
+    const details = `Bill: ${b.billNo || ""}\nCustomer: ${b.customerName || ""} (${b.phone || ""})\nPlace: ${b.place || "-"}${ret}${ops}${amt}`;
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dtRaw}/${nextDt}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(b.place || "")}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+};
 window.nsrToggleBillAk = function (id, mode) { window._nsrBillOpt.showAk = !window._nsrBillOpt.showAk; window.viewBill(id, mode); };
 window.nsrToggleBillAkKm = function (id, mode) { window._nsrBillOpt.showAkKm = !window._nsrBillOpt.showAkKm; window.viewBill(id, mode); };
 window.viewBill = function (id, mode = "full") {
@@ -9658,7 +9712,8 @@ window.viewBill = function (id, mode = "full") {
     }
     const b = db.bills.find(x => String(x.id) === String(id));
     if (!b) return;
-    if (!isAdmin()) mode = "pkg";
+    const canSeeBillAmt = canMemberSeeBillMoney(b, db);
+    if (!canSeeBillAmt) mode = "pkg";
     const st = db.settings || {}, bal = balanceOf(b);
     const isPkg = (mode === "pkg"), isNsr = (mode === "nsr");
     const qrImg = bal > 0 ? buildPayHTML(bal) : `<div style="text-align:center;margin-top:10px;padding:7px;background:#ecfdf5;border:1.5px solid #34d399;border-radius:8px;color:#065f46;font-weight:900;font-size:13px;">✅ PAID (முழு தொகையும் பெறப்பட்டது)</div>`;
@@ -9722,7 +9777,7 @@ window.viewBill = function (id, mode = "full") {
         </div>` : "";
 
     const toggleBar = `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;justify-content:center;" class="no-print">
-        <button type="button" class="btn btn-sm ${mode === "full" ? "btn-primary" : "btn-soft"}" onclick="viewBill('${sid(id)}','full')">🧾 தனித்தனி விலை</button>
+        ${canSeeBillAmt ? `<button type="button" class="btn btn-sm ${mode === "full" ? "btn-primary" : "btn-soft"}" onclick="viewBill('${sid(id)}','full')">🧾 தனித்தனி விலை</button>` : ""}
         <button type="button" class="btn btn-sm ${mode === "pkg" ? "btn-primary" : "btn-soft"}" onclick="viewBill('${sid(id)}','pkg')">📦 மொத்த பேக்கேஜ்</button>
         ${isAdmin() ? `<button type="button" class="btn btn-sm ${mode === "nsr" ? "btn-green" : "btn-soft"}" onclick="viewBill('${sid(id)}','nsr')">📊 NSR கணக்கு PDF</button>` : ""}
         ${isAdmin() && !isPkg && linkedAk.length ? `<button type="button" class="btn btn-sm ${showAk ? "btn-primary" : "btn-soft"}" onclick="nsrToggleBillAk('${sid(id)}','${mode}')">${showAk ? "✅ AK டிரிப் சேர்க்கப்பட்டது" : `🚚 AK டிரிப் விவரம் (${linkedAk.length})`}</button>` : ""}
@@ -9791,7 +9846,7 @@ window.viewBill = function (id, mode = "full") {
                 <thead>${isPkg ? "<tr><th style=\"width:42px;text-align:center;white-space:nowrap;\">எண்</th><th>விவரம்</th><th style=\"width:72px;text-align:center;white-space:nowrap;\">எண்ணிக்கை</th></tr>" : "<tr><th>விவரம்</th><th style=\"text-align:center;white-space:nowrap;font-size:11px;\">எண்ணிக்கை</th><th style=\"text-align:right;white-space:nowrap;font-size:11px;\">விலை</th><th style=\"text-align:right;white-space:nowrap;font-size:11px;\">மொத்தம்</th></tr>"}</thead>
                 <tbody>${rows}</tbody>
             </table>`}
-            ${isAdmin() ? `<div style="font-size:12.5px;line-height:1.8;margin-top:8px;border-top:1.5px solid #0284c7;padding-top:8px;">
+            ${canSeeBillAmt ? `<div style="font-size:12.5px;line-height:1.8;margin-top:8px;border-top:1.5px solid #0284c7;padding-top:8px;">
                 <div style="display:flex;justify-content:space-between;"><span>மொத்த வாடகை தொகை</span><b>₹${grandOf(b)}</b></div>
                 ${b.transportCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>வண்டி வாடகை (AK Transport)</span><b>₹${b.transportCharge}</b></div>` : ""}
                 ${(b.transportAdvance || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#059669;"><span>⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு (AK)</span><b>- ₹${b.transportAdvance}</b></div>` : ""}
@@ -10695,16 +10750,9 @@ function renderInventory(el) {
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                     <button type="button" class="btn btn-primary btn-sm" onclick="addOmSupplier()">+ சப்ளையர் சேர்</button>
                     <button type="button" class="btn btn-soft btn-sm" onclick="syncArchanaToAarthi()">🔄 அர்ச்சனா ➔ ஆர்த்தி சமப்படுத்து</button>
-    <div class="card" style="margin-top:8px;padding:10px;">
-      <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">📥 WhatsApp லிஸ்ட் Paste Import / சப்ளையர் Copy</div>
-      <textarea id="nsr-om-wa-paste" class="form-input" rows="2" placeholder="1. வட்டை — ₹0&#10;2. வாளி — ₹20"></textarea>
-      <div style="display:flex;gap:6px;margin-top:6px;">
-        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="const r=nsrBulkImportVendorItems(selectedOmVendor || (getAllVendorNames(loadDB())[0]||''), $('nsr-om-wa-paste').value, 'பாத்திரம்'); if(r&&r.added){$('nsr-om-wa-paste').value='';refresh();}">📥 தேர்ந்தெடுத்த சப்ளையரில் சேர்</button>
-        <button type="button" class="btn btn-soft btn-sm" onclick="const fromV=prompt('எந்த சப்ளையரிலிருந்து Copy? (உதா: நியூ ஆர்த்தி)', selectedOmVendor||''); if(!fromV)return; const toV=prompt('எந்த சப்ளையருக்கு? (உதா: நியூ அர்ச்சனா)'); if(toV) nsrCopyVendorItems(fromV, toV);">🔄 Copy ➔</button>
-      </div>
-    </div>
                 </div>
-            </div>` : ""}
+            </div>
+            ${typeof nsrVendorWaBoxHTML === "function" ? nsrVendorWaBoxHTML("") : ""}` : ""}
             <div class="card">
                 <div class="card-title"><span>🏪 வெளி சப்ளையர்கள் (${vendors.length})</span></div>
                 <div class="muted" style="margin-bottom:8px;">கடையைத் தொட்டு உள்ளே பொருட்கள் & Category சேர்க்கலாம்.</div>
@@ -10742,6 +10790,7 @@ function renderInventory(el) {
             </div>
         </div>
 
+        ${isAdmin() && typeof nsrVendorWaBoxHTML === "function" ? nsrVendorWaBoxHTML(selectedOmVendor) : ""}
         <div class="card">
             <div class="card-title"><span>📦 ${esc(selectedOmVendor)} பொருட்கள் (${vItems.length})</span></div>
             ${(() => {
@@ -11027,25 +11076,62 @@ window.syncArchanaToAarthi = function () {
     showToast(`✅ ${archanaName} ➔ ${aarthiName}: ${added} புதிய பொருள், ${updated} அப்டேட்!`);
     refresh();
 };
+window.nsrCopyVendorWaFormat = function (vName) {
+    const vn = String(vName || "நியூ ஆர்த்தி சேர்லேண்ட்").trim() || "நியூ ஆர்த்தி சேர்லேண்ட்";
+    const sample = `சப்ளையர்: ${vn}\n1. வட்டை - ₹200 - ₹300\n2. வாளி - ₹50 - ₹80`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sample).then(() => showToast("📋 WA ஃபார்மட் காப்பி ஆனது!")).catch(() => showToast("📋 ஃபார்மட் தயார்!"));
+    } else {
+        showToast("📋 ஃபார்மட்: சப்ளையர்: பெயர் | 1. பொருள் - ₹சப்ளையர் - ₹கஸ்டமர்");
+    }
+};
+window.nsrVendorWaBoxHTML = function (vName) {
+    const curV = String(vName || "").trim();
+    const safeCur = esc(curV).replace(/'/g, "\\'");
+    const samplePh = `சப்ளையர்: ${curV || "நியூ ஆர்த்தி சேர்லேண்ட்"}\n1. வட்டை - ₹200 - ₹300\n2. வாளி - ₹50 - ₹80`;
+    return `<div class="card" style="margin-bottom:10px;padding:11px;border-left:4px solid #059669;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+        <b style="font-size:13px;">📥 வெளி சப்ளை WA லிஸ்ட் Paste Import</b>
+        <button type="button" class="btn btn-soft btn-sm" onclick="nsrCopyVendorWaFormat('${safeCur}')">📋 Format Copy</button>
+      </div>
+      <div style="font-size:11px;background:var(--bg-soft);padding:6px 8px;border-radius:8px;margin-bottom:6px;line-height:1.45;color:var(--text-muted);">
+        <b>ஃபார்மட்:</b> <code>சப்ளையர்: பெயர்</code> ➔ <code>1. பொருள் - ₹சப்ளையர் ரேட் - ₹கஸ்டமர் ரேட்</code>
+      </div>
+      <textarea id="nsr-om-wa-paste" class="form-input" rows="3" placeholder="${samplePh}"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="const r=nsrBulkImportVendorItems('${safeCur}' || (getAllVendorNames(loadDB())[0]||''), $('nsr-om-wa-paste').value, window._omSelCat||'பாத்திரம்'); if(r&&r.added){$('nsr-om-wa-paste').value='';refresh();}">📥 லிஸ்ட் சேர்</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="const fromV=prompt('எந்த சப்ளையரிலிருந்து Copy? (உதா: நியூ ஆர்த்தி)', '${safeCur}'); if(!fromV)return; const toV=prompt('எந்த சப்ளையருக்கு? (உதா: நியூ அர்ச்சனா)'); if(toV) nsrCopyVendorItems(fromV, toV);">🔄 Copy ➔</button>
+      </div>
+    </div>`;
+};
 window.nsrBulkImportVendorItems = function (targetVendor, rawText, catName) {
-    const vn = String(targetVendor || "").trim();
-    if (!vn) return showToast("⚠️ சப்ளையர் பெயரைத் தேர்வு செய்யவும்!");
     const txt = String(rawText || "").trim();
     if (!txt) return showToast("⚠️ WhatsApp லிஸ்ட்டை Paste செய்யவும்!");
+    let vn = String(targetVendor || "").trim();
+    const lines = txt.split(/\r?\n/);
+    for (const ln of lines) {
+        const hm = ln.trim().replace(/^[*_~]+|[*_~]+$/g, "").match(/^(?:சப்ளையர்|supplier|vendor)\s*[:\-—–]\s*(.+)$/i);
+        if (hm && hm[1].trim()) { vn = hm[1].trim(); break; }
+    }
+    if (!vn) return showToast("⚠️ சப்ளையர் பெயரை மேலே (சப்ளையர்: பெயர்) எழுதவும்!");
     const db = loadDB(); db.outsideMaterials = db.outsideMaterials || []; db.settings = db.settings || {}; db.settings.customVendors = db.settings.customVendors || [];
     db.settings.hiddenVendors = (db.settings.hiddenVendors || []).filter(x => x.toLowerCase() !== vn.toLowerCase());
     if (!db.settings.customVendors.some(v => v.toLowerCase() === vn.toLowerCase())) db.settings.customVendors.push(vn);
     let added = 0, skipped = 0;
-    txt.split(/\r?\n/).forEach(line => {
-        const clean = line.trim().replace(/^\d+\s*[.)]\s*/, "").trim();
+    lines.forEach(line => {
+        const rawLn = line.trim();
+        if (!rawLn || /^[*_~]*(?:சப்ளையர்|supplier|vendor)\s*[:\-—–]/i.test(rawLn)) return;
+        const clean = rawLn.replace(/^\d+\s*[.)]\s*/, "").trim();
         if (!clean || clean.startsWith("*")) return;
-        const m = clean.match(/^(.+?)\s*[—–\-:]\s*₹?\s*(\d+(?:\.\d+)?)/);
-        const itemName = (m ? m[1] : clean).trim();
-        const rate = m ? (Number(m[2]) || 0) : 0;
+        const m2 = clean.match(/^(.+?)\s*[—–\-:|]\s*(?:சப்ளையர்\s*[:\-]?\s*)?₹?\s*(\d+(?:\.\d+)?)\s*[—–\-:|]\s*(?:கஸ்டமர்\s*[:\-]?\s*)?₹?\s*(\d+(?:\.\d+)?)/i);
+        const m1 = !m2 ? clean.match(/^(.+?)\s*[—–\-:|]\s*₹?\s*(\d+(?:\.\d+)?)/) : null;
+        const itemName = (m2 ? m2[1] : (m1 ? m1[1] : clean)).trim();
+        const supRate = m2 ? (Number(m2[2]) || 0) : (m1 ? (Number(m1[2]) || 0) : 0);
+        const custRate = m2 ? (Number(m2[3]) || 0) : supRate;
         if (!itemName) return;
         const exists = db.outsideMaterials.some(x => String(x.vendorName || "").toLowerCase() === vn.toLowerCase() && String(x.name || "").trim().toLowerCase() === itemName.toLowerCase());
         if (exists) { skipped++; return; }
-        db.outsideMaterials.push({ id: uid("om"), category: catName || "பாத்திரம்", name: itemName, vendorName: vn, vendorPhone: "", supplierRate: rate, customerRate: rate, companyRate: rate, updatedAt: Date.now() });
+        db.outsideMaterials.push({ id: uid("om"), category: catName || "பாத்திரம்", name: itemName, vendorName: vn, vendorPhone: "", supplierRate: supRate, customerRate: custRate, companyRate: custRate, updatedAt: Date.now() });
         added++;
     });
     saveDB(db);
@@ -13286,6 +13372,7 @@ function nsrMemberDashHTML(w, db, mAssigns, canSeeSalary, pendBatta, paidBatta) 
                 ${row("🚗 லைசென்ஸ்", w.licenseExpiry ? fmtD(w.licenseExpiry) + " " + getExpiryBadge(w.licenseExpiry) : "")}
                 ${row("💸 UPI", w.upiId ? `${esc(w.upiId)} <button type="button" class="btn btn-soft btn-sm" onclick="nsrCopyUpi('${id}')">Copy</button>` : "")}
                 ${row("📸 Insta", w.instagram ? `<a href="https://instagram.com/${esc(w.instagram.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(w.instagram.replace(/^@/, ''))}</a>` : "")}
+                ${row("📧 Gmail", w.email ? esc(w.email) : "")}
             </div>
         </div>
         <div class="nd-acts">
@@ -13295,6 +13382,7 @@ function nsrMemberDashHTML(w, db, mAssigns, canSeeSalary, pendBatta, paidBatta) 
             ${btn("📲", "Share", `shareMemberSummary('${id}')`)}
             ${(isAdmin() || w.id === currentUserId) ? btn("🔗", "Ref Link", `openCustomerShareModal('${esc(w.name).replace(/'/g, "\\'")}')`) : ""}
             ${btn("🎂", w.birthday ? fmtD(w.birthday).slice(0, 5) : "பிறந்தநாள்", `openMemberBirthday('${id}')`)}
+            ${(isAdmin() || w.id === currentUserId) ? btn("📅", "Calendar Sync", `syncMemberCalendarICS('${id}')`) : ""}
             
             ${isAdmin() ? btn("🪄", "BG: " + (isAutoBgRemoveOn() ? "ON" : "OFF"), "toggleAutoBgRemove()") : ""}
             
@@ -14899,6 +14987,87 @@ window.getMonthTamilHolidaysHtml = function(ymPrefix) {
             </div>`;
         }).join("") + `</div>`;
 };
+window.syncMemberCalendarICS = function (targetWorkerId) {
+    const db = loadDB();
+    const td = today();
+    const workers = db.workers || [];
+    const wId = String(targetWorkerId || (isAdmin() ? "" : currentUserId) || "").trim();
+    const w = wId ? workers.find(x => String(x.id) === wId) : null;
+    const wName = w ? String(w.name || "").trim().toLowerCase() : "";
+    const escICS = v => String(v || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    const items = [];
+    (db.bills || []).forEach(b => {
+        if (!b || b.status === "Cancelled") return;
+        const gDt = normalizeDate(b.givenDate || "");
+        if (!gDt || gDt < td) return;
+        if (w) {
+            const inLogs = Array.isArray(b.operatorLogs) && b.operatorLogs.some(o => (o.workerId && String(o.workerId) === w.id) || (wName && String(o.name || "").trim().toLowerCase() === wName));
+            const inOps = Array.isArray(b.operators) && b.operators.some(n => wName && String(n || "").trim().toLowerCase() === wName);
+            const inAssign = Array.isArray(db.assignments) && db.assignments.some(a => String(a.refId || "") === String(b.id) && ((a.workerId && String(a.workerId) === w.id) || (wName && String(a.workerName || "").trim().toLowerCase() === wName)));
+            if (!inLogs && !inOps && !inAssign) return;
+        }
+        const dStr = gDt.replace(/-/g, "");
+        const retTxt = b.expectedReturn ? ` | ரிட்டர்ன்: ${fmtD(b.expectedReturn)}` : "";
+        const opsTxt = (b.operators && b.operators.length) ? ` | Operators: ${b.operators.join(", ")}` : "";
+        items.push({
+            uid: `bill_${sid(b.id)}@newselvam.app`,
+            dtStart: `${dStr}T070000`,
+            dtEnd: `${dStr}T210000`,
+            summary: `NSR: ${b.billNo || ""} - ${b.customerName || ""} (${b.place || "-"})`,
+            location: b.place || "",
+            desc: `பில்: ${b.billNo || ""} | கஸ்டமர்: ${b.customerName || ""} (${b.phone || ""})${retTxt}${opsTxt}`
+        });
+    });
+    if (!w) {
+        (db.events || []).forEach(ev => {
+            const eDt = normalizeDate(ev.date || "");
+            if (!eDt || eDt < td) return;
+            const dStr = eDt.replace(/-/g, "");
+            items.push({
+                uid: `ev_${sid(ev.id)}@newselvam.app`,
+                dtStart: `${dStr}T070000`,
+                dtEnd: `${dStr}T210000`,
+                summary: `NSR நிகழ்ச்சி: ${ev.title || ""} (${ev.place || "-"})`,
+                location: ev.place || "",
+                desc: `${ev.title || ""} | ${ev.customerName || ""} ${ev.phone || ""}`.trim()
+            });
+        });
+    }
+    if (!items.length) return showToast("ℹ️ வரவிருக்கும் நிகழ்ச்சிகள் எதுவும் இல்லை!");
+    const icsLines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//NEW SELVAM RADIOS//NSR Calendar//TA",
+        "CALSCALE:GREGORIAN"
+    ];
+    items.forEach(it => {
+        icsLines.push(
+            "BEGIN:VEVENT",
+            `UID:${it.uid}`,
+            `DTSTART:${it.dtStart}`,
+            `DTEND:${it.dtEnd}`,
+            `SUMMARY:${escICS(it.summary)}`,
+            `LOCATION:${escICS(it.location)}`,
+            `DESCRIPTION:${escICS(it.desc)}`,
+            "BEGIN:VALARM",
+            "TRIGGER:-PT12H",
+            "ACTION:DISPLAY",
+            `DESCRIPTION:${escICS(it.summary)}`,
+            "END:VALARM",
+            "END:VEVENT"
+        );
+    });
+    icsLines.push("END:VCALENDAR");
+    const blob = new Blob([icsLines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `NSR_Calendar_${(w ? w.name : "All").replace(/[^a-zA-Z0-9_-]/g, "_")}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1200);
+    showToast(`✅ ${items.length} நிகழ்ச்சிகள் Calendar ஃபைலா தயார் — Google Calendar-ல் Save செய்யவும்!`);
+};
 function renderCalendar(el) {
     if (!el) el = $("app-view");
     if (!el) return;
@@ -15031,7 +15200,15 @@ function renderCalendar(el) {
         `;
     }
 
+    const calSyncBtnId = isAdmin() ? "" : currentUserId;
     el.innerHTML = `
+        <div class="card" style="padding:10px 12px;margin-bottom:10px;border-left:4px solid #0284c7;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+                <b style="font-size:13px;">📅 Google Calendar Sync</b>
+                <div class="muted" style="font-size:11px;">உங்க வரவிருக்கும் நிகழ்ச்சிகளை போன் Calendar-ல் Save பண்ணி அலர்ட் பெறுங்க</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="syncMemberCalendarICS('${sid(calSyncBtnId)}')">📅 Calendar Sync</button>
+        </div>
         <div style="font-family: sans-serif; border: 2px solid #b71c1c; border-radius: 10px; overflow: hidden; background: var(--white); margin-bottom: 14px;">
             <div style="background: #b71c1c; color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;">
                 <button onclick="changeCalMonth(-1)" style="background:none; border:none; color:#fff; font-size:20px; font-weight:bold; cursor:pointer;">❮</button>
@@ -15792,6 +15969,10 @@ window.openWorkerProfileEdit = function(id) {
             <div class="form-group"><label class="form-label">💸 GPay / UPI ID</label><input type="text" id="wp-upi" class="form-input" value="${esc(w.upiId || "")}" placeholder="9876543210@okicici"></div>
             <div class="form-group"><label class="form-label">📸 Instagram ID</label><input type="text" id="wp-insta" class="form-input" value="${esc(w.instagram || "")}" placeholder="@username"></div>
         </div>
+        <div class="form-group">
+            <label class="form-label">📧 Gmail ID (Calendar Sync-க்கு)</label>
+            <input type="email" id="wp-email" class="form-input" value="${esc(w.email || "")}" placeholder="example@gmail.com">
+        </div>
         <div class="form-grid-2">
             <div class="form-group"><label class="form-label">🚨 Emergency Contact</label><input type="tel" id="wp-emerg" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc(w.emergencyContact || "")}" placeholder="அவசர போன் நம்பர்"></div>
             <div class="form-group"><label class="form-label">🚗 License Expiry (விருப்பம்)</label><input type="date" id="wp-lic" class="form-input" value="${esc(w.licenseExpiry || "")}"></div>
@@ -15820,6 +16001,7 @@ window.saveWorkerProfileEdit = function(id) {
     w.anniversary = normalizeDate($("wp-anniv")?.value || "");
     w.upiId = String($("wp-upi")?.value || "").trim();
     w.instagram = String($("wp-insta")?.value || "").trim();
+    w.email = String($("wp-email")?.value || "").trim();
     w.emergencyContact = normPhone($("wp-emerg")?.value || "");
     w.address = String($("wp-addr")?.value || "").trim();
     w.bio = String($("wp-bio")?.value || "").trim();
@@ -16777,26 +16959,23 @@ window.exitCustomerPreview = function () {
 
 function getCustomerInventory() {
     const db = loadDB();
-    const base = (db.inventory && db.inventory.length) ? db.inventory.slice() : buildMasterInventory();
+    const rawInv = (db.inventory && db.inventory.length) ? db.inventory : buildMasterInventory();
+    const base = rawInv.map(it => ({ ...it, folder: inferInvFolder(it.name, it.category || it.cat, it.folder) }));
     const seen = new Set(base.map(it => String(it.name || "").trim().toLowerCase()).filter(Boolean));
-    const catToFolder = {};
-    base.forEach(it => {
-        const c = String(it.category || it.cat || "").trim().toLowerCase();
-        if (c && it.folder && !catToFolder[c]) catToFolder[c] = it.folder;
+    buildMasterInventory().forEach(m => {
+        const k = String(m.name || "").trim().toLowerCase();
+        if (k && !seen.has(k)) {
+            seen.add(k);
+            base.push({ ...m, folder: inferInvFolder(m.name, m.category || m.cat, m.folder) });
+        }
     });
-    const vesselFolder = (base.find(it => isVesselFolder(it.folder)) || {}).folder || "பாத்திரம் & சமையல் (Vessels)";
     (db.outsideMaterials || []).forEach((m, idx) => {
         const nm = String(m.name || "").trim();
         const key = nm.toLowerCase();
         if (!nm || seen.has(key)) return;
         seen.add(key);
         const cat = String(m.category || "பொது").trim() || "பொது";
-        let folder = catToFolder[cat.toLowerCase()] || "";
-        if (!folder) {
-            if (/(பாத்திர|vessel|cook|utensil|kitchen|paathiram|வட்டை|அண்டா|குண்டா|தட்டு|டம்ளர்|கரண்டி|பானை)/i.test(cat + " " + nm)) folder = vesselFolder;
-            else if (/(சவுண்ட்|speaker|mic|amp|mixer|sound|audio|மிக்ஸி)/i.test(cat + " " + nm)) folder = "Sound System";
-            else folder = "Lighting & Decoration";
-        }
+        const folder = inferInvFolder(nm, cat, "");
         base.push({
             id: sid(m.id) || ("om_cust_" + idx),
             folder: folder,
@@ -16810,6 +16989,11 @@ function getCustomerInventory() {
             companyRate: Number(m.companyRate || m.customerRate || m.supplierRate || 0),
             isOutsideCatalog: true
         });
+    });
+    ["Sound System", "Lighting & Decoration", "Generator"].forEach((reqF, i) => {
+        if (!base.some(it => it.folder === reqF)) {
+            base.push({ id: "cust_cat_" + i, folder: reqF, category: reqF, cat: reqF, name: reqF, total: 1, out: 0, unitType: "செட்", rate: 0 });
+        }
     });
     return base;
 }
