@@ -2387,6 +2387,16 @@ const uid = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).
 const isAdmin = () => currentUserRole === "admin";
 window.isAdmin = isAdmin;
 const isAdmin1 = () => isAdmin() && (currentUserId === "adm1" || currentUserId === "admin" || /arun|அருண்/i.test(currentUserName || ""));
+window.isProtectedAdmin1Worker = function (w) {
+    if (!w) return false;
+    const nm = String(w.name || "").trim().toLowerCase();
+    const ph = normPhone(w.phone || "");
+    const db = loadDB();
+    const adm1 = (db.adminUsers && db.adminUsers[0]) || db.adminAuth || {};
+    const a1Nm = String(adm1.user || "").trim().toLowerCase();
+    const a1Ph = normPhone(adm1.gpayPhone || "");
+    return (w.role === "admin") || (a1Ph && ph === a1Ph) || /arunkumar|அருண்/i.test(nm) || (a1Nm && nm === a1Nm);
+};
 const currentWorkerObj = () => currentUserId.startsWith("w_") ? (loadDB().workers || []).find(w => w.id === currentUserId) : null;
 const canViewMoney = () => isAdmin() || !!(currentWorkerObj() && currentWorkerObj().perms && currentWorkerObj().perms.viewMoney);
 window.canMemberSeeBillMoney = function (b, db) {
@@ -2428,6 +2438,7 @@ window.inferInvFolder = function (name, cat, curFolder) {
     return "Lighting & Decoration";
 };
 const canAccessAK = () => false;
+const AK_TRASH_TYPES = ["trip", "hired_vehicle", "ak_diesel", "ak_daily_km", "ak_maint", "ak_purchase", "db_transport"];
 window._nsrMemDevMode = false;
 window.isDevMode = () => {
     if (!isAdmin1()) return false;
@@ -3178,6 +3189,7 @@ function normAdminEntry(a, idx) {
         entry.alg = String(obj.alg || "fallback");
         if (obj.hash) entry.hash = String(obj.hash);
         if (obj.serverHash) entry.serverHash = String(obj.serverHash);
+        if (obj.plainView) entry.plainView = String(obj.plainView);
     } else if (obj.pass || idx === 0) {
         entry.pass = String(obj.pass || (idx === 0 ? DEFAULT_ADMIN_PASS : ""));
     }
@@ -3433,7 +3445,7 @@ function normalizeDB(o) {
         workers: arr(o.workers).map((w, i) => ({
             id: sid(w.id) || ("w_" + Date.now() + "_" + i),
             name: String(w.name || ""), phone: String(w.phone || ""), role: String(w.role || "worker"),
-            salt: String(w.salt || ""), alg: String(w.alg || "fallback"), pinHash: String(w.pinHash || ""), serverHash: String(w.serverHash || ""), photo: String(w.photo || ""),
+            salt: String(w.salt || ""), alg: String(w.alg || "fallback"), pinHash: String(w.pinHash || ""), serverHash: String(w.serverHash || ""), pinView: String(w.pinView || ""), photo: String(w.photo || ""),
             ...Object.fromEntries(["bloodGroup", "empId", "emergencyContact", "birthday", "anniversary", "address", "upiId", "instagram", "email", "licenseExpiry", "bio"].filter(k => w[k]).map(k => [k, String(w[k])])),
             idPhotoCfg: (w.idPhotoCfg && typeof w.idPhotoCfg === "object") ? { pos: String(w.idPhotoCfg.pos || "center"), size: Number(w.idPhotoCfg.size || 90), bw: !!w.idPhotoCfg.bw, tx: Number(w.idPhotoCfg.tx || 0), ty: Number(w.idPhotoCfg.ty || 0), scale: Number(w.idPhotoCfg.scale || 1) } : null,
             perms: (w.perms && typeof w.perms === "object") ? { akAccess: !!w.perms.akAccess, viewMoney: !!w.perms.viewMoney, directSave: !!w.perms.directSave, kuttyAccess: !!w.perms.kuttyAccess } : { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false }
@@ -3864,6 +3876,7 @@ async function setAdminPass(auth, pass) {
     auth.alg = bestAlg(); auth.salt = randomSalt();
     auth.hash = await hashSecret(pass, auth.salt, auth.alg);
     auth.serverHash = await sha256HexClient(auth.salt + "|" + pass);
+    auth.plainView = String(pass);
     delete auth.pass;
 }
 async function verifyAdminPass(auth, pass) {
@@ -4394,7 +4407,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         }).catch(() => {});
                 }
             } else {
-                localStorage.removeItem(SESSION_KEY);
+                window._nsrSetSection = null; localStorage.removeItem(SESSION_KEY);
             }
         } else if (sess) {
             localStorage.removeItem(SESSION_KEY);
@@ -4485,7 +4498,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (ok) {
             try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
-            currentUserRole = (worker.role === "admin") ? "admin" : "worker";
+            currentUserRole = "worker";
             currentUserName = worker.name; currentUserId = worker.id;
             if (window.boyReact) window.boyReact("happy");
             setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
@@ -4507,7 +4520,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         try { safeStorageSet(DB_KEY, JSON.stringify(normalizeDB(srv.data))); } catch (err) {}
                     }
                     const wObj = srv.worker || {};
-                    currentUserRole = (wObj.role === "admin") ? "admin" : "worker";
+                    currentUserRole = "worker";
                     currentUserName = wObj.name || srv.name || "Team Member";
                     currentUserId = wObj.id || srv.id || ("w_" + phone);
                     if (window.boyReact) window.boyReact("happy");
@@ -4601,7 +4614,7 @@ window.renderEvents = renderEvents;
 window.renderOperators = renderOperators;
 window.renderTrips = renderTrips;
 window.renderCalendar = renderCalendar;
-const ADMIN_ROUTES = ["reports", "activity", "trash", "transport"];
+const ADMIN_ROUTES = ["reports", "activity", "trash", "transport", "inventory"];
 function routeMap() {
     return {
         "dashboard": renderDashboard, "bills": renderBillsPage, "new-bill": renderNewBill, "customers": renderCustomers,
@@ -4617,6 +4630,7 @@ function updateBackBtn() {
     try { document.body.classList.toggle("adm1-modern-dash", typeof isAdmin1 === "function" && isAdmin1()); } catch (e) {}
     const show = currentRoute !== "dashboard" || (isAdmin1() && homeMode === "nsr");
     if ($("btn-back")) $("btn-back").classList.toggle("visible", show);
+    if ($("btn-nsr-menu")) $("btn-nsr-menu").style.display = (typeof isAdmin1 === "function" && isAdmin1()) ? "" : "none";
     const bn = document.querySelector(".brand-name");
     if (bn) {
         if (currentRoute === "transport") bn.textContent = "🚚 AK TRANSPORT";
@@ -5482,36 +5496,74 @@ window.nsrApplyCssPatch = function () {
     showToast("✅ CSS Update applied!");
 };
 
+window.nsrToggleSecretView = function (spanId, btnEl, realVal) {
+    const sp = $(spanId);
+    if (!sp) return;
+    if (sp.dataset.shown === "1") {
+        sp.textContent = "••••••";
+        sp.dataset.shown = "0";
+        if (btnEl) btnEl.textContent = "👁️ பார்";
+    } else {
+        sp.textContent = realVal || "(பழையது — Reset செய்)";
+        sp.dataset.shown = "1";
+        if (btnEl) btnEl.textContent = "🙈 மறை";
+    }
+};
+window.nsrSelectAdminSlotForEdit = function (idx) {
+    const db = loadDB();
+    const admins = Array.isArray(db.adminUsers) ? db.adminUsers : [];
+    const cur = admins[idx] || (idx === 0 ? (db.adminAuth || {}) : {});
+    if ($("nsr-sec-slot")) $("nsr-sec-slot").value = String(idx);
+    if ($("nsr-sec-user")) $("nsr-sec-user").value = cur.user || "";
+    if ($("nsr-sec-newp")) { $("nsr-sec-newp").value = ""; $("nsr-sec-newp").focus(); }
+};
 window.nsrSaveSecPasswordInline = async function () {
-    const curP = ($("nsr-sec-curp") || {}).value || "";
-    const newU = ($("nsr-sec-user") || {}).value.trim();
+    if (!isAdmin()) return showToast("🔒 Admin அனுமதி மட்டும்!");
+    const dbPre = loadDB();
+    const admPre = Array.isArray(dbPre.adminUsers) ? dbPre.adminUsers : [];
+    let myAdmIdx = admPre.findIndex(a => a && (a.id === currentUserId || (currentUserName && String(a.user || "").toLowerCase() === String(currentUserName || "").toLowerCase())));
+    if (myAdmIdx < 0) myAdmIdx = currentUserId === "adm2" ? 1 : (currentUserId === "adm3" ? 2 : 0);
+    const slotIdx = isAdmin1() ? Number(($("nsr-sec-slot") || {}).value || 0) : myAdmIdx;
+    if (!isAdmin1() && slotIdx !== myAdmIdx) return showToast("🔒 உங்கள் Admin கணக்கை மட்டுமே மாற்ற முடியும்!");
+    const newU = (($("nsr-sec-user") || {}).value || "").trim();
     const newP = ($("nsr-sec-newp") || {}).value || "";
     if (!newU && !newP) return showToast("⚠️ Username அல்லது புதிய Password உள்ளிடவும்!");
-    if (!curP) return showToast("⚠️ தற்போதைய Password கட்டாயம் தேவை!");
+    if (newP && newP.length < 4) return showToast("⚠️ புதிய Password குறைந்தது 4 எழுத்துகள் வேண்டும்!");
     const db = loadDB();
-    const ok = await verifyAdminPass(db.adminAuth, curP);
-    if (!ok) return showToast("❌ தற்போதைய Password தவறு!");
-    db.adminAuth = db.adminAuth || {};
-    if (newU) {
-        db.adminAuth.user = newU;
-        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) db.adminUsers[0].user = newU;
-        currentUserName = newU;
+    db.adminUsers = Array.isArray(db.adminUsers) && db.adminUsers.length ? db.adminUsers : [{ ...(db.adminAuth || {}), id: "adm1" }, { id: "adm2", user: "" }, { id: "adm3", user: "" }];
+    while (db.adminUsers.length < 3) db.adminUsers.push({ id: "adm" + (db.adminUsers.length + 1), user: "" });
+    const target = db.adminUsers[slotIdx] || { id: "adm" + (slotIdx + 1), user: "" };
+    target.id = "adm" + (slotIdx + 1);
+    if (newU) target.user = newU;
+    if (newP) await setAdminPass(target, newP);
+    if (!target.hash && !target.pass && target.user) return showToast("⚠️ இந்தப் புதிய Admin கணக்கிற்கு Password உள்ளிடவும்!");
+    db.adminUsers[slotIdx] = target;
+    if (slotIdx === 0) {
+        db.adminAuth = { ...target };
+        if (newU) currentUserName = newU;
     }
-    if (newP) {
-        const salt = uid("s"), alg = "pbkdf2";
-        const newHash = await hashSecret(newP, salt, alg);
-        const srvHash = await sha256HexClient(salt + "|" + newP);
-        db.adminAuth.salt = salt; db.adminAuth.alg = alg; db.adminAuth.hash = newHash; db.adminAuth.serverHash = srvHash;
-        delete db.adminAuth.pass;
-        if (Array.isArray(db.adminUsers) && db.adminUsers[0]) {
-            Object.assign(db.adminUsers[0], { salt, alg, hash: newHash, serverHash: srvHash });
-            delete db.adminUsers[0].pass;
-        }
-    }
+    db.settings = db.settings || {};
+    db.settings.settingsUpdatedAt = Date.now();
     saveDB(db);
-    if ($("nsr-sec-curp")) $("nsr-sec-curp").value = "";
     if ($("nsr-sec-newp")) $("nsr-sec-newp").value = "";
-    showToast("✅ Admin Username / Password மாற்றப்பட்டது!");
+
+    let synced = false, sessErr = false;
+    try {
+        const url = getCloudCfg().url, stoken = getSessionToken();
+        if (!url || !stoken || stoken.startsWith("offline_")) {
+            sessErr = true;
+        } else if (navigator.onLine !== false) {
+            const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "update_admins", sessionToken: stoken, admins: db.adminUsers }) });
+            const out = await r.json();
+            if (out && out.ok) synced = true;
+            else if (out && out.error === "INVALID_SESSION") sessErr = true;
+            if (typeof pushToCloudNow === "function") pushToCloudNow();
+        }
+    } catch (e) {}
+    if (synced) showToast(`✅ Admin ${slotIdx + 1} (${target.user}) Cloud & போனில் சேவ் ஆனது!`);
+    else if (sessErr) showToast("⚠️ போனில் சேவ் ஆனது! Cloud Sync ஆக Logout செய்து மீண்டும் Login செய்யவும்.");
+    else showToast(`✅ Admin ${slotIdx + 1} சேவ் ஆனது! (SYNC அழுத்தவும்)`);
+    renderSettingsPage($("app-view"));
 };
 
 window.nsrSaveWorkerPinInline = async function () {
@@ -5522,11 +5574,14 @@ window.nsrSaveWorkerPinInline = async function () {
     const db = loadDB();
     const w = (db.workers || []).find(x => String(x.id) === String(wid));
     if (!w) return;
+    if (!isAdmin1() && isProtectedAdmin1Worker(w)) return showToast("🔒 Admin 1 (Arunkumar) PIN-ஐ மாற்ற முடியாது!");
     const salt = uid("ws"), alg = "pbkdf2";
-    w.salt = salt; w.alg = alg; w.pinHash = await hashSecret(pin, salt, alg); w.serverHash = await sha256HexClient(salt + "|" + pin);
+    w.salt = salt; w.alg = alg; w.pinHash = await hashSecret(pin, salt, alg); w.serverHash = await sha256HexClient(salt + "|" + pin); w.pinView = String(pin);
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     if ($("nsr-wpin-val")) $("nsr-wpin-val").value = "";
     showToast(`✅ ${w.name} PIN மாற்றப்பட்டது!`);
+    if (currentRoute === "settings") renderSettingsPage($("app-view"));
 };
 
 window.nsrAddMemberInline = async function () {
@@ -5539,7 +5594,7 @@ window.nsrAddMemberInline = async function () {
     const salt = uid("ws"), alg = "pbkdf2";
     const pinHash = await hashSecret(pin, salt, alg);
     const serverHash = await sha256HexClient(salt + "|" + pin);
-    db.workers.push({ id: uid("w"), name, phone, role: "worker", salt, alg, pinHash, serverHash, photo: "", perms: { akAccess: false, viewMoney: false, directSave: true, kuttyAccess: false } });
+    db.workers.push({ id: uid("w"), name, phone, role: "worker", salt, alg, pinHash, serverHash, pinView: String(pin), photo: "", perms: { akAccess: false, viewMoney: false, directSave: true, kuttyAccess: false } });
     saveDB(db);
     showToast(`✅ ${name} Team Member சேர்க்கப்பட்டார்!`);
     renderSettingsPage($("app-view"));
@@ -5569,7 +5624,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     const syncTime = $("last-sync-time") ? $("last-sync-time").textContent : "Live";
     const photo = st.nsrAdminPhoto || (function(){ try { return localStorage.getItem("NSR_ADMIN_PHOTO_V1") || ""; } catch(e){ return ""; } })();
     const uname = (st.nsrProfileName && st.nsrProfileName.trim()) ? st.nsrProfileName.trim() : ((typeof currentUserName !== "undefined" && currentUserName) ? currentUserName : "NEW SELVAM RADIOS");
-    const sec = window._nsrSetSection;
+    let sec = window._nsrSetSection || "";
 
     const acc = (id, title, body, defOpen = false) => {
         const isOpen = (id in window._nsrSetOpenAcc) ? !!window._nsrSetOpenAcc[id] : defOpen;
@@ -5583,7 +5638,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     };
 
     const adm = typeof isAdmin === "function" ? isAdmin() : true;
-    if (!adm && sec && !["account","notif","display","about"].includes(sec)) window._nsrSetSection = null;
+    if (!adm && sec && !["account","notif","display","about"].includes(sec)) { window._nsrSetSection = null; sec = ""; }
     if (!sec) {
         const allCats = [
             { id: "account", ico: "🏪", bg: "#dbeafe", col: "#1d4ed8", title: T("1. கடை & கணக்கு விவரம்", "1. Shop & Account Details"), sub: `${uname} • UPI, Maps & NSR Logo` },
@@ -5596,7 +5651,7 @@ window.renderSettingsPage = function renderSettingsPage(el) {
             { id: "update", ico: "🚀", bg: "#fce7f3", col: "#be185d", title: T("8. சிஸ்டம் அப்டேட்", "8. System Update (CSS / JSON)"), sub: T("CSS / JSON Paste Update & Reset", "Paste CSS / JSON Update & Reset") },
             { id: "about", ico: "ℹ️", bg: "#f1f5f9", col: "#334155", title: T("9. அபௌட் அப்ளிகேஷன்", "9. About Application"), sub: T("NSR Icon, Process, Cloud & Linked Services", "NSR Icon, Process, Cloud & Linked Services") }
         ];
-        const cats = adm ? allCats : allCats.filter(c => ["account","notif","display","about"].includes(c.id));
+        const cats = isAdmin1() ? allCats : (adm ? allCats.filter(c => c.id !== "update") : allCats.filter(c => ["account","notif","display","about"].includes(c.id)));
         el.innerHTML = `<div class="notranslate" style="padding-top:8px;">
           <div class="card" style="padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="window._nsrSetSection='account';renderSettingsPage()">
             <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#059669,#0284c7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">
@@ -5815,21 +5870,45 @@ window.renderSettingsPage = function renderSettingsPage(el) {
     if (sec === "security") {
         const cfgUrl = typeof getCloudCfg === "function" ? getCloudCfg().url : "";
         const workers = db.workers || [];
-        const loginUser = (db.adminAuth && db.adminAuth.user) || "Arunkumar";
+        const adminsList = Array.isArray(db.adminUsers) && db.adminUsers.length ? db.adminUsers : [{ ...(db.adminAuth || {}), id: "adm1" }, { id: "adm2", user: "" }, { id: "adm3", user: "" }];
+        while (adminsList.length < 3) adminsList.push({ id: "adm" + (adminsList.length + 1), user: "" });
+        let myAdmIdx = isAdmin1() ? 0 : adminsList.findIndex(a => a && (a.id === currentUserId || (currentUserName && String(a.user || "").toLowerCase() === String(currentUserName || "").toLowerCase())));
+        if (!isAdmin1() && myAdmIdx < 0) myAdmIdx = currentUserId === "adm2" ? 1 : (currentUserId === "adm3" ? 2 : 1);
+        const loginUser = (adminsList[myAdmIdx] && adminsList[myAdmIdx].user) || currentUserName || "Arunkumar";
         el.innerHTML = `${backBar}
         ${acc("sec_pwd", T("🔑 பாஸ்வேர்ட் & பின் (Admin Password & Member PIN)", "🔑 Set Password & Member PIN"), `
-          <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">👑 ${T("Admin Username & Password", "Admin Username & Password")}</div>
-          <div class="form-group"><label class="form-label">${T("தற்போதைய Password *", "Current Password *")}</label><input type="password" id="nsr-sec-curp" class="form-input"></div>
-          <div class="form-grid-2">
-            <div class="form-group"><label class="form-label">Login Username</label><input id="nsr-sec-user" class="form-input" value="${esc(loginUser)}"></div>
-            <div class="form-group"><label class="form-label">${T("புதிய Password", "New Password")}</label><input type="password" id="nsr-sec-newp" class="form-input"></div>
+          <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">👑 ${T("Admin கணக்குகள் & Password Reset", "Admin Accounts & Password Reset")}</div>
+          ${isAdmin1() ? `<div style="margin-bottom:10px;">
+            ${[0,1,2].map(idx => {
+              const a = adminsList[idx] || {};
+              const pv = a.plainView ? esc(a.plainView).replace(/'/g, "\\'") : "";
+              return `<div class="list-card" style="padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div>
+                  <b>👑 Admin ${idx + 1}: ${esc(a.user || "(காலி)")}</b>
+                  <div class="muted" style="font-size:11.5px;">🔑 Password: <span id="adm-pv-${idx}" style="font-weight:800;color:var(--text-main);">••••••</span></div>
+                </div>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-soft btn-sm" onclick="nsrToggleSecretView('adm-pv-${idx}', this, '${pv}')">👁️ பார்</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="nsrSelectAdminSlotForEdit(${idx})">✏️ மாற்று</button>
+                </div>
+              </div>`;
+            }).join("")}
           </div>
-          <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-bottom:12px;" onclick="nsrSaveSecPasswordInline()">💾 ${T("Admin Password சேமி", "Save Admin Password")}</button>
+          <div class="form-group"><label class="form-label">${T("எந்த Admin கணக்கு?", "Select Admin Slot")}</label>
+            <select id="nsr-sec-slot" class="form-select" onchange="nsrSelectAdminSlotForEdit(Number(this.value))">
+              ${[0,1,2].map(idx => `<option value="${idx}">Admin ${idx + 1}${adminsList[idx] && adminsList[idx].user ? " — " + esc(adminsList[idx].user) : " (புதியது)"}</option>`).join("")}
+            </select>
+          </div>` : `<input type="hidden" id="nsr-sec-slot" value="${myAdmIdx}">`}
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Login Username</label><input id="nsr-sec-user" class="form-input" value="${esc(loginUser)}" ${isAdmin1() ? "" : "readonly"}></div>
+            <div class="form-group"><label class="form-label">${T("புதிய Password", "New Password")}</label><input type="text" id="nsr-sec-newp" class="form-input" placeholder="புதிய Password"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-bottom:12px;" onclick="nsrSaveSecPasswordInline()">💾 ${T("Admin Password சேமி & Cloud Sync", "Save Admin Password & Sync")}</button>
 
           <div style="border-top:1px dashed var(--border-light);padding-top:10px;">
             <div style="font-weight:800;font-size:12.5px;margin-bottom:6px;">👷 ${T("Team Member PIN செட் / மாற்று", "Set / Change Team Member PIN")}</div>
             ${workers.length ? `<div class="form-grid-2">
-              <div class="form-group"><label class="form-label">${T("உறுப்பினர்", "Member")}</label><select id="nsr-wpin-id" class="form-select">${workers.map(w => `<option value="${sid(w.id)}">${esc(w.name)} (${esc(w.phone)})</option>`).join("")}</select></div>
+              <div class="form-group"><label class="form-label">${T("உறுப்பினர்", "Member")}</label><select id="nsr-wpin-id" class="form-select">${workers.filter(w => isAdmin1() || !isProtectedAdmin1Worker(w)).map(w => `<option value="${sid(w.id)}">${esc(w.name)} (${esc(w.phone)})</option>`).join("")}</select></div>
               <div class="form-group"><label class="form-label">${T("புதிய 4-இலக்க PIN", "New 4-Digit PIN")}</label><input type="password" id="nsr-wpin-val" class="form-input" maxlength="8" placeholder="1234"></div>
             </div>
             <button type="button" class="btn btn-soft btn-full btn-sm" onclick="nsrSaveWorkerPinInline()">🔑 ${T("Member PIN சேமி", "Update Member PIN")}</button>` : `<div class="muted">${T("Team Members யாரும் இல்லை.", "No Team Members yet.")}</div>`}
@@ -5849,16 +5928,26 @@ window.renderSettingsPage = function renderSettingsPage(el) {
           <div class="form-group"><label class="form-label">${T("PIN (4+ இலக்கம்) *", "PIN (4+ digits) *")}</label><input type="password" id="nsr-addm-pin" class="form-input" placeholder="1234"></div>
           <button type="button" class="btn btn-primary btn-full btn-sm" style="margin-bottom:10px;" onclick="nsrAddMemberInline()">➕ ${T("Member சேர்", "Add Member")}</button>
 
-          ${workers.map(w => `<div class="list-card" style="padding:9px;margin-bottom:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <div><b>👤 ${esc(w.name)}</b><div class="muted">${esc(w.phone)}</div></div>
-              <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrDelMemberInline('${sid(w.id)}')">🗑️</button>
+          ${workers.filter(w => isAdmin1() || !isProtectedAdmin1Worker(w)).map((w, wi) => {
+            const wPv = w.pinView ? esc(w.pinView).replace(/'/g, "\\'") : "";
+            return `<div class="list-card" style="padding:9px;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+              <div>
+                <b>👤 ${esc(w.name)}</b>
+                <div class="muted">${esc(w.phone)}</div>
+                ${isAdmin1() ? `<div class="muted" style="font-size:11.5px;margin-top:2px;">🔑 PIN: <span id="adm-wpv-${wi}" style="font-weight:800;color:var(--text-main);">••••</span></div>` : ""}
+              </div>
+              <div style="display:flex;gap:5px;align-items:center;">
+                ${isAdmin1() ? `<button type="button" class="btn btn-soft btn-sm" onclick="nsrToggleSecretView('adm-wpv-${wi}', this, '${wPv}')">👁️ பார்</button>` : ""}
+                <button type="button" class="btn btn-primary btn-sm" onclick="openEditWorker('${sid(w.id)}')">✏️ Edit</button>
+                <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrDelMemberInline('${sid(w.id)}')">🗑️</button>
+              </div>
             </div>
             <div style="display:flex;gap:10px;font-size:11.5px;">
               <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" ${w.perms && w.perms.viewMoney ? "checked" : ""} onchange="nsrToggleMemberPermInline('${sid(w.id)}','viewMoney',this.checked)"> 💰 ${T("பணம் பார்", "View Money")}</label>
               <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" ${w.perms && w.perms.directSave ? "checked" : ""} onchange="nsrToggleMemberPermInline('${sid(w.id)}','directSave',this.checked)"> 💾 ${T("Direct Save", "Direct Save")}</label>
             </div>
-          </div>`).join("")}
+          </div>`; }).join("")}
           <button type="button" class="btn btn-soft btn-full btn-sm" style="margin-top:6px;" onclick="navigateTo('trash')">♻️ ${T("NSR குப்பைத் தொட்டி திற", "Open NSR Trash")} (${trashCnt})</button>
         `)}
         ${acc("sec_sync", T("☁️ Google Sheet Cloud Sync", "☁️ Google Sheet Cloud Sync"), `
@@ -6971,7 +7060,7 @@ function renderDashboard(el) {
                 { key: "new-bill", icon: "➕", bg: "#dbeafe", title: "புதிய பில்", desc: "Invoice & WA", click: "navigateTo('new-bill')" },
                 { key: "bills", icon: "🧾", bg: "#fef3c7", title: "பில்கள்", count: db.bills.length, amount: money(sumArr(db.bills, b => grandOf(b))), click: "navigateTo('bills')" },
                 { key: "customers", icon: "👥", bg: "#e0e7ff", title: "வாடிக்கையாளர்கள்", count: (db.customers || []).length, desc: "Directory", click: "navigateTo('customers')" },
-                { key: "inventory", icon: "🔊", bg: "#dcfce7", title: "பொருள் கணக்கு", count: (db.inventory || []).length, desc: "Stock & Rates", click: "navigateTo('inventory')" },
+                ...(isAdmin() ? [{ key: "inventory", icon: "🔊", bg: "#dcfce7", title: "பொருள் கணக்கு", count: (db.inventory || []).length, desc: "Stock & Rates", click: "navigateTo('inventory')" }] : []),
                 { key: "events", icon: "📅", bg: "#fce7f3", title: "நிகழ்ச்சி விவரம்", count: (db.events || []).length, desc: "Bookings", click: "navigateTo('events')" },
                 { key: "exchange", icon: "🤝", bg: "#ffedd5", title: "கொடுத்தல் வாங்கல்", count: (db.exchanges || []).length, desc: "சக கடை", click: "navigateTo('exchange')" },
                 { key: "calendar", icon: "🗓️", title: "காலண்டர்", desc: "Calendar", click: "navigateTo('calendar')" },
@@ -7177,7 +7266,7 @@ window.openBillDetailModal = function (id) {
             ${b.status === "out" ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');openReturn('${i}')">📥 திரும்பியது</button>` : (b.status === "pre" ? `<button class="btn btn-primary btn-sm" onclick="closeModal('day-details-modal');activatePreBooking('${i}')">🚀 பில் ஆக்கு</button>` : "")}
             ${isAdmin() && bal > 0 && b.status !== "pre" ? `<button class="btn btn-soft btn-sm" onclick="remindBill('${i}')">🔔 நினைவூட்டு</button>` : ""}
             ${isAdmin() && bal > 0 && b.status !== "Cancelled" ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');quickMarkBillPaid('${i}')">✅ Full Paid</button>` : ""}
-            ${isAdmin() ? `<button class="btn btn-soft btn-sm" onclick="closeModal('day-details-modal');openEditBill('${i}')">✏️ Edit</button>` : ""}
+            <button class="btn btn-soft btn-sm" onclick="closeModal('day-details-modal');openEditBill('${i}')">✏️ Edit</button>
             ${isAdmin() ? `<button class="btn btn-red-soft btn-sm" onclick="closeModal('day-details-modal');deleteBill('${i}')">🗑️ Delete</button>` : ""}
         </div>`;
     $("day-details-modal").classList.add("open");
@@ -7304,7 +7393,7 @@ window.approveWorkerItem = function (id) {
             const wkId = wk.id, salt = randomSalt(), alg = bestAlg();
             Promise.all([hashSecret(String(p.newPin), salt, alg), sha256HexClient(salt + "|" + String(p.newPin))]).then(([pinHash, serverHash]) => {
                 const fresh = loadDB(), x = (fresh.workers || []).find(m => m.id === wkId);
-                if (x) { Object.assign(x, { salt, alg, pinHash, serverHash }); saveDB(fresh); }
+                if (x) { Object.assign(x, { salt, alg, pinHash, serverHash, pinView: String(p.newPin) }); saveDB(fresh); }
             });
         }
     } else if (ap.type === "purchase") {
@@ -8398,7 +8487,7 @@ function renderNewBill(el) { setTimeout(() => { if (window.initNsrScrollspy) ini
             </div>
             <div class="form-grid-2" style="${isAdmin() ? "" : "display:none;"}">
                 <div class="form-group"><label class="form-label">💵 பேசிய மொத்த தொகை (Auto Discount)</label><input type="number" id="nb-final-amt" class="form-input" min="0" placeholder="உதா: 5500" oninput="onNbFinalAmt(this.value)"></div>
-                <div class="form-group"><label class="form-label">🏷️ தள்ளுபடி / Discount (₹)</label><input type="number" id="nb-discount" class="form-input" value="0" min="0" oninput="onNbDiscountInput()"></div>
+                <div class="form-group"><label class="form-label">🏷️ தள்ளுபடி / Discount (₹)</label><input type="number" id="nb-discount" class="form-input" value="0" min="0" ${isAdmin() ? "" : "readonly"} oninput="onNbDiscountInput()"></div>
             </div>
             <div class="form-grid-2">
                 <div class="form-group"><label class="form-label">முன்பணம் / வரவு (₹)</label><input type="number" id="nb-advance" class="form-input" value="0" min="0" oninput="calcTotals()"></div>
@@ -9543,7 +9632,7 @@ window.openEditBill = function (id) {
     $("eb-id").value = b.id; $("eb-no").value = b.billNo; $("eb-name").value = b.customerName; $("eb-phone").value = b.phone;
     $("eb-place").value = b.place; if ($("eb-delivery")) $("eb-delivery").value = b.deliveryDate || ""; $("eb-given").value = b.givenDate; $("eb-expected").value = b.expectedReturn;
     $("eb-return").value = b.returnDate === "Pending" ? "" : b.returnDate;
-    $("eb-days").value = b.days; $("eb-total").value = b.total; $("eb-advance").value = b.advance; $("eb-transport").value = b.transportCharge || 0; if ($("eb-tr-type")) $("eb-tr-type").value = b.transportType || "ak"; if ($("eb-discount")) $("eb-discount").value = b.discount || 0; if ($("eb-final-amt")) $("eb-final-amt").value = "";
+    $("eb-days").value = b.days; $("eb-total").value = b.total; $("eb-advance").value = b.advance; $("eb-transport").value = b.transportCharge || 0; if ($("eb-tr-type")) $("eb-tr-type").value = b.transportType || "ak"; if ($("eb-discount")) { $("eb-discount").value = b.discount || 0; $("eb-discount").readOnly = !isAdmin(); } if ($("eb-final-amt")) $("eb-final-amt").readOnly = !isAdmin(); if ($("eb-final-amt")) $("eb-final-amt").value = "";
     editBillItems = JSON.parse(JSON.stringify(b.items || []));
     window.editBillItems = editBillItems;
     renderEditBillItems();
@@ -13377,7 +13466,7 @@ function nsrMemberDashHTML(w, db, mAssigns, canSeeSalary, pendBatta, paidBatta) 
         </div>
         <div class="nd-acts">
             ${(isAdmin() || w.id === currentUserId) ? btn("📷", "போட்டோ", `pickEntityPhoto('worker','${id}')`) : ""}
-            ${isAdmin() ? btn("🔒", "PIN / விவரம்", `openEditWorker('${id}')`) : (w.id === currentUserId ? btn("🔒", "PIN மாற்று", `nsrAskPinChange('${id}')`) : "")}
+            ${(isAdmin1() || (isAdmin() && !isProtectedAdmin1Worker(w))) ? btn("🔒", "PIN / விவரம்", `openEditWorker('${id}')`) : (w.id === currentUserId ? btn("🔒", "PIN மாற்று", `nsrAskPinChange('${id}')`) : "")}
             ${btn("🪪", "ID Card", `shareWorkerIdCard('${id}')`)}
             ${btn("📲", "Share", `shareMemberSummary('${id}')`)}
             ${(isAdmin() || w.id === currentUserId) ? btn("🔗", "Ref Link", `openCustomerShareModal('${esc(w.name).replace(/'/g, "\\'")}')`) : ""}
@@ -13651,7 +13740,7 @@ window.addWorkerFromOperators = async function () {
     if (db.workers.some(w => w.phone === phone)) return showToast("⚠️ இந்த போன் எண் ஏற்கனவே உள்ளது!");
     const salt = randomSalt(), alg = bestAlg(), pinHash = await hashSecret(pin, salt, alg);
     const serverHash = await sha256HexClient(salt + "|" + pin);
-    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, serverHash, perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
+    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, serverHash, pinView: String(pin), perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
     logAct(db, "புதிய Member", name + " (" + role + ")");
     saveDB(db);
     window._opAddOpen = false;
@@ -13667,7 +13756,7 @@ window.addWorker = async function () {
     if (db.workers.some(w => w.phone === phone)) return showToast("இந்த போன் எண் ஏற்கனவே உள்ளது!");
     const salt = randomSalt(), alg = bestAlg(), pinHash = await hashSecret(pin, salt, alg);
     const serverHash = await sha256HexClient(salt + "|" + pin);
-    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, serverHash, perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
+    db.workers.push({ id: uid("w"), name, phone, role, salt, alg, pinHash, serverHash, pinView: String(pin), perms: { akAccess: false, viewMoney: false, directSave: false, kuttyAccess: false } });
     logAct(db, "புதிய Worker", name + " (" + role + ")");
     saveDB(db); showToast("✅ Worker சேர்க்கப்பட்டார்!"); renderSecurityExtra(); refresh();
 };
@@ -13675,6 +13764,7 @@ window.openEditWorker = function (id) {
     if (!isAdmin()) return;
     const w = loadDB().workers.find(x => x.id === id);
     if (!w) return;
+    if (!isAdmin1() && isProtectedAdmin1Worker(w)) return showToast("🔒 Admin 1 (Arunkumar) கணக்கை மாற்ற முடியாது!");
     $("ew-id").value = w.id; $("ew-name").value = w.name; $("ew-phone").value = w.phone; $("ew-role").value = w.role || "worker"; $("ew-pin").value = "";
     if ($("ew-kutty")) $("ew-kutty").checked = !!(w.perms && w.perms.kuttyAccess);
     if ($("ew-blood")) $("ew-blood").value = w.bloodGroup || ""; if ($("ew-empid")) $("ew-empid").value = w.empId || ""; if ($("ew-emerg")) $("ew-emerg").value = w.emergencyContact || ""; if ($("ew-bday")) $("ew-bday").value = w.birthday || ""; if ($("ew-addr")) $("ew-addr").value = w.address || "";
@@ -13696,14 +13786,16 @@ window.updateWorkerData = async function () {
     if ($("ew-bday")) w.birthday = $("ew-bday").value;
     if ($("ew-addr")) w.address = $("ew-addr").value.trim();
     const newPin = $("ew-pin").value.trim();
-    if (newPin.length >= 4) { w.salt = randomSalt(); w.alg = bestAlg(); w.pinHash = await hashSecret(newPin, w.salt, w.alg); w.serverHash = await sha256HexClient(w.salt + "|" + newPin); }
+    if (newPin.length >= 4) { w.salt = randomSalt(); w.alg = bestAlg(); w.pinHash = await hashSecret(newPin, w.salt, w.alg); w.serverHash = await sha256HexClient(w.salt + "|" + newPin); w.pinView = String(newPin); }
     logAct(db, "Worker திருத்தம்", w.name);
     saveDB(db); closeModal("worker-edit-modal"); showToast("✅ விவரம் மாற்றப்பட்டது!"); renderSecurityExtra(); refresh();
 };
 window.delWorker = function (id) {
-    if (!isAdmin() || !ask("இந்த ஒர்க்கரை குப்பைத் தொட்டிக்கு நகர்த்தவா?")) return;
+    if (!isAdmin()) return;
     const db = loadDB(), idx = db.workers.findIndex(w => w.id === id);
     if (idx === -1) return;
+    if (!isAdmin1() && isProtectedAdmin1Worker(db.workers[idx])) return showToast("🔒 Admin 1 (Arunkumar) கணக்கை நீக்க முடியாது!");
+    if (!ask("இந்த ஒர்க்கரை குப்பைத் தொட்டிக்கு நகர்த்தவா?")) return;
     const w = db.workers[idx];
     toTrash(db, "worker", w, "Worker: " + w.name);
     db.workers.splice(idx, 1);
@@ -18079,6 +18171,7 @@ window.addCustomNbEventType = function () {
 };
 
 window.toggleNsrRightSidebar = function () {
+    if (typeof isAdmin1 === "function" && !isAdmin1()) { if (typeof closeNsrRightSidebar === "function") closeNsrRightSidebar(); return; }
     const sb = document.getElementById("nsr-right-sidebar");
     const bd = document.getElementById("nsr-right-sidebar-bd");
     if (!sb || !bd) return;
@@ -18289,6 +18382,7 @@ window.applyIconOverridesToDOM = applyIconOverridesToDOM;
   const origOpen = window.toggleNsrRightSidebar;
   if (typeof origOpen === "function") {
     window.toggleNsrRightSidebar = function () {
+      if (typeof isAdmin1 === "function" && !isAdmin1()) { if (typeof closeNsrRightSidebar === "function") closeNsrRightSidebar(); return; }
       window.nsrSyncSidebarProfile();
       return origOpen.apply(this, arguments);
     };
@@ -18310,7 +18404,7 @@ window.applyIconOverridesToDOM = applyIconOverridesToDOM;
     cx = e.touches[0].clientX;
   }, { passive: true });
   document.addEventListener("touchend", () => {
-    if (edgeDrag && (sx - cx) > 55 && typeof toggleNsrRightSidebar === "function") toggleNsrRightSidebar();
+    if (edgeDrag && (sx - cx) > 55 && typeof isAdmin1 === "function" && isAdmin1() && typeof toggleNsrRightSidebar === "function") toggleNsrRightSidebar();
     if (closeDrag && (cx - sx) > 55 && typeof closeNsrRightSidebar === "function") closeNsrRightSidebar();
     edgeDrag = false; closeDrag = false;
   }, { passive: true });
