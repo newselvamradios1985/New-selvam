@@ -4440,23 +4440,54 @@ document.addEventListener("DOMContentLoaded", () => {
         const phone = normPhone($("wl-phone").value), pin = $("wl-pin").value;
         $("wl-pin").value = "";
         const db = loadDB();
-        const worker = db.workers.find(w => w.phone === phone);
-        if (!worker) { if (window.boyReact) window.boyReact("no"); return loginMsg("❌ இந்த போன் எண் Admin-ஆல் பதிவு செய்யப்படவில்லை!"); }
+        let worker = (db.workers || []).find(w => normPhone(w.phone) === phone);
         let ok = false;
-        try { ok = (await hashSecret(pin, worker.salt, worker.alg) === worker.pinHash); } catch (err) { ok = false; }
+        if (worker) {
+            try { ok = (await hashSecret(pin, worker.salt, worker.alg) === worker.pinHash); } catch (err) { ok = false; }
+        }
         if (ok) {
             try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
             currentUserRole = (worker.role === "admin") ? "admin" : "worker";
             currentUserName = worker.name; currentUserId = worker.id;
             if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp(), 420);
-        } else {
-            const tries = (wl.tries || 0) + 1;
-            const nextWl = tries >= 5 ? { tries: 0, until: Date.now() + 120000 } : { tries, until: 0 };
-            try { localStorage.setItem(WLOCK_KEY, JSON.stringify(nextWl)); } catch (err) {}
-            if (window.boyReact) window.boyReact("no");
-            loginMsg(tries >= 5 ? "⚠️ 5 முறை தவறான PIN! 2 நிமிடம் பூட்டப்பட்டது." : "❌ தவறான PIN நம்பர்!");
+            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
+            return;
         }
+        const url = getCloudCfg().url;
+        if (url && !url.includes("000000") && navigator.onLine !== false) {
+            loginMsg("☁️ சர்வரில் போன் & PIN சரிபார்க்கப்படுகிறது...");
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "login_worker", phone, pin })
+                });
+                const srv = await res.json();
+                if (srv && srv.ok && srv.sessionToken) {
+                    try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
+                    if (srv.data && srv.data.bills) {
+                        try { safeStorageSet(DB_KEY, JSON.stringify(normalizeDB(srv.data))); } catch (err) {}
+                    }
+                    const wObj = srv.worker || {};
+                    currentUserRole = (wObj.role === "admin") ? "admin" : "worker";
+                    currentUserName = wObj.name || srv.name || "Team Member";
+                    currentUserId = wObj.id || srv.id || ("w_" + phone);
+                    if (window.boyReact) window.boyReact("happy");
+                    setTimeout(() => startApp({ sessionToken: srv.sessionToken, expiresAt: srv.expiresAt || (Date.now() + 6 * 3600000), skipInitialSync: !!(srv.data && srv.data.bills) }), 420);
+                    return;
+                }
+                if (srv && srv.error) {
+                    if (window.boyReact) window.boyReact("no");
+                    return loginMsg("❌ " + srv.error);
+                }
+            } catch (err) {}
+        }
+        if (!worker) { if (window.boyReact) window.boyReact("no"); return loginMsg("❌ இந்த போன் எண் Admin-ஆல் பதிவு செய்யப்படவில்லை!"); }
+        const tries = (wl.tries || 0) + 1;
+        const nextWl = tries >= 5 ? { tries: 0, until: Date.now() + 120000 } : { tries, until: 0 };
+        try { localStorage.setItem(WLOCK_KEY, JSON.stringify(nextWl)); } catch (err) {}
+        if (window.boyReact) window.boyReact("no");
+        loginMsg(tries >= 5 ? "⚠️ 5 முறை தவறான PIN! 2 நிமிடம் பூட்டப்பட்டது." : "❌ தவறான PIN நம்பர்!");
     });
 
     $("btn-goto-worker").onclick = () => showLoginMode("worker-login");
