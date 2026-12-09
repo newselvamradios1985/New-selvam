@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEW SELVAM RADIOS - MUTHANENTHAL</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800;900&family=Noto+Color+Emoji&family=Noto+Sans+Tamil:wght@400;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap">
     <meta name="theme-color" content="#0b1120">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1753,6 +1755,11 @@ input[type="range"] { accent-color: var(--primary); }
 }
 </style>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style id="nsr-emoji-fix-css">
+body, button, input, select, textarea, .card, .btn, .badge, .chip, .modal-box, .adm1-tpill, .bn-item {
+    font-family: 'Barlow', 'Poppins', 'Noto Sans Tamil', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif !important;
+}
+</style>
 </head>
   <body>
     <!-- ==================== LOGIN VIEW ==================== -->
@@ -8420,8 +8427,8 @@ function renderNewBill(el) { setTimeout(() => { if (window.initNsrScrollspy) ini
     const presetVessels = ["வட்டம்", "மூடி", "வாலி", "வாலிக்கான கரண்டி", "அருவாமனை", "தேங்காய் திருவி"];
     el.innerHTML = `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-            <button type="button" class="btn ${!isVessels ? "btn-primary" : "btn-soft"}" style="padding:10px 6px;font-size:12.5px;" onclick="setNbBillMode('sound')">🔊 பில் 1: மைக் &amp; லைட்</button>
-            <button type="button" class="btn ${isVessels ? "btn-primary" : "btn-soft"}" style="padding:10px 6px;font-size:12.5px;" onclick="setNbBillMode('vessels')">🍲 பில் 2: பாத்திரம்</button>
+            <button type="button" class="btn ${!isVessels ? "btn-primary" : "btn-soft"}" style="padding:10px 6px;font-size:12.5px;" onclick="setNbBillMode('sound')" class="notranslate">🔊 ${(typeof prefs !== "undefined" && prefs.lang === "en") ? "Bill 1: Mic &amp; Light" : "பில் 1: மைக் &amp; லைட்"}</button>
+            <button type="button" class="btn ${isVessels ? "btn-primary" : "btn-soft"}" style="padding:10px 6px;font-size:12.5px;" onclick="setNbBillMode('vessels')" class="notranslate">🍲 ${(typeof prefs !== "undefined" && prefs.lang === "en") ? "Bill 2: Utensils" : "பில் 2: பாத்திரம்"}</button>
         </div>
         <nav id="nb-spy" class="nsr-scrollspy" aria-label="New Bill Sections">
             <a class="nsr-spy-link" href="#nb-sec-cust">👤 வாடிக்கையாளர்</a>
@@ -8430,7 +8437,7 @@ function renderNewBill(el) { setTimeout(() => { if (window.initNsrScrollspy) ini
         </nav>
         <div class="nb-desktop-grid"><div class="nb-desktop-left">
         <div class="card" id="nb-sec-cust">
-            <div class="card-title"><span>🧾 ${isVessels ? "புதிய பில் 2: பாத்திரம்" : "புதிய பில் 1: மைக் & லைட்"}</span><span class="badge badge-blue">${esc(nextNo)}</span></div>
+            <div class="card-title"><span class="notranslate">🧾 ${isVessels ? ((typeof prefs !== "undefined" && prefs.lang === "en") ? "New Bill 2: Utensils" : "புதிய பில் 2: பாத்திரம்") : ((typeof prefs !== "undefined" && prefs.lang === "en") ? "New Bill 1: Mic &amp; Light" : "புதிய பில் 1: மைக் &amp; லைட்")}</span><span class="badge badge-blue">${esc(nextNo)}</span></div>
             <div class="form-grid-2">
                 <div class="form-group"><label class="form-label">பில் எண்</label><input type="text" id="nb-no" class="form-input" value="${esc(nextNo)}"></div>
                 <div class="form-group"><label class="form-label">போன் எண் * (10 இலக்கம்)</label><div style="display:flex;gap:4px;"><input type="tel" id="nb-phone" class="form-input" placeholder="9876543210" maxlength="20" oninput="cleanPhoneInput(this);autoFillCustomer(this.value)"><button type="button" class="btn btn-soft btn-sm" onclick="pickPhoneContact('nb-phone','nb-name')" title="Contacts">📇</button></div></div>
