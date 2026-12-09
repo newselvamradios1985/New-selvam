@@ -3331,6 +3331,7 @@ function normalizeDB(o) {
             folder: (x.folder && String(x.folder).trim() && String(x.folder).trim() !== "Lighting & Decoration") ? String(x.folder).trim() : inferInvFolder(x.name, x.category, x.folder),
             category: String(x.category || "பொது").trim() || "பொது",
             subCat: String(x.subCat || "").trim() || inferInvSubCat(x.name, x.category),
+            brand: String(x.brand || "").trim(),
             name: String(x.name || ""),
             total: Math.max(0, Math.floor(num(x.total))),
             out: Math.max(0, Math.floor(num(x.out))),
@@ -7901,6 +7902,52 @@ window.nsrIcon = (id, size = 24) => {
   return i ? `<svg ${NSR_ICON_ATTRS} width="${size}" height="${size}">${i.d}</svg>` : "";
 };
 
+window.getNsrColorDots = function(name, size = 10) {
+    const s = String(name || "").toLowerCase();
+    if (!s) return "";
+    const rules = [
+        { re: /(?:ஐஸ்\s*ப்ளூ|ice\s*blue)/gi, bg: "#38bdf8", bd: "#0284c7", title: "Ice Blue" },
+        { re: /(?:லைட்\s*ப்ளூ|light\s*blue)/gi, bg: "#60a5fa", bd: "#2563eb", title: "Light Blue" },
+        { re: /(?:வார்ம்\s*ஒயிட்|warm\s*white)/gi, bg: "#fef08a", bd: "#ca8a04", title: "Warm White" },
+        { re: /(?:மல்டி\s*கலர்|மல்டிகலர்|multi\s*colou?r|\brgb\b)/gi, bg: "conic-gradient(#ef4444,#eab308,#22c55e,#38bdf8,#2563eb,#ec4899,#ef4444)", bd: "#475569", title: "Multi Color" },
+        { re: /(?:ரெட்|சிவப்பு|சிகப்பு|\bred\b)/gi, bg: "#ef4444", bd: "#991b1b", title: "Red" },
+        { re: /(?:பிங்க்|ரோஸ்|\bpink\b|\brose\b)/gi, bg: "#ec4899", bd: "#9d174d", title: "Pink / Rose" },
+        { re: /(?:ப்ளூ|நீலம்|நீல|\bblue\b)/gi, bg: "#2563eb", bd: "#1e3a8a", title: "Blue" },
+        { re: /(?:கிரீன்|பச்சை|\bgreen\b)/gi, bg: "#22c55e", bd: "#166534", title: "Green" },
+        { re: /(?:மஞ்சள்|மஞ்ச|\byellow\b)/gi, bg: "#eab308", bd: "#854d0e", title: "Yellow" },
+        { re: /(?:பிளாக்|கருப்பு|\bblack\b)/gi, bg: "#111827", bd: "#64748b", title: "Black" },
+        { re: /(?:ஒயிட்|வெள்ளை|\bwhite\b)/gi, bg: "#ffffff", bd: "#64748b", title: "White" },
+        { re: /(?:ஆரஞ்சு|\borange\b)/gi, bg: "#f97316", bd: "#9a3412", title: "Orange" },
+        { re: /(?:பர்பிள்|வயலட்|ஊதா|\bpurple\b|\bviolet\b)/gi, bg: "#9333ea", bd: "#581c87", title: "Purple" },
+        { re: /(?:பிரவுன்|\bbrown\b)/gi, bg: "#92400e", bd: "#451a03", title: "Brown" },
+        { re: /(?:சில்வர்|வெள்ளி|\bsilver\b)/gi, bg: "#cbd5e1", bd: "#475569", title: "Silver" },
+        { re: /(?:கோல்ட்|தங்கம்|\bgold\b)/gi, bg: "#f59e0b", bd: "#92400e", title: "Gold" },
+        { re: /(?:கிரே|சாம்பல்|\bgrey\b|\bgray\b)/gi, bg: "#6b7280", bd: "#374151", title: "Grey" }
+    ];
+    // Scan left-to-right masking matched ranges so multi-word colors take priority & order is preserved
+    let work = s;
+    const found = [];
+    for (const r of rules) {
+        let m;
+        r.re.lastIndex = 0;
+        while ((m = r.re.exec(work)) !== null) {
+            found.push({ idx: m.index, bg: r.bg, bd: r.bd, title: r.title });
+            work = work.slice(0, m.index) + " ".repeat(m[0].length) + work.slice(m.index + m[0].length);
+            r.re.lastIndex = m.index + m[0].length;
+        }
+    }
+    if (!found.length) return "";
+    found.sort((a, b) => a.idx - b.idx);
+    // Deduplicate identical consecutive/same colors while preserving distinct double-colors
+    const uniq = [];
+    for (const f of found) {
+        if (!uniq.some(u => u.title === f.title)) uniq.push(f);
+    }
+    const dots = uniq.slice(0, 3).map(c =>
+        `<span title="${c.title}" style="display:inline-block;width:${size}px;height:${size}px;border-radius:50%;background:${c.bg};border:1.5px solid ${c.bd};vertical-align:middle;flex-shrink:0;box-shadow:0 0 0 1px rgba(255,255,255,0.65);"></span>`
+    ).join("");
+    return `<span style="display:inline-flex;align-items:center;gap:2px;vertical-align:middle;">${dots}</span>`;
+};
 window.getNsrItemIcon = function(name, size = 16) {
     const s = String(name || "").toLowerCase().trim();
     if (!s) return "";
@@ -8139,225 +8186,38 @@ window.resetCustomIcon = function (targetKey) {
 };
 
 // ===== ARUN'S CLEAN MASTER INVENTORY (NO MIXING OLD + NEW) =====
+window.nsrSplitBi = function (txt) {
+    const s = String(txt || "").trim();
+    if (!s) return { ta: "", en: "", full: "" };
+    const m = s.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+    if (m && /[\u0B80-\u0BFF]/.test(m[1])) {
+        return { ta: m[1].trim(), en: m[2].trim(), full: s };
+    }
+    return { ta: s, en: s, full: s };
+};
+window.nsrBillName = function (txt) {
+    return window.nsrSplitBi(txt).ta;
+};
+window.nsrDisplayName = function (txt) {
+    const p = window.nsrSplitBi(txt);
+    return (typeof prefs !== "undefined" && prefs && prefs.lang === "en") ? p.en : p.ta;
+};
 function buildMasterInventory() {
-    const raw = [
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "எஸ்எஸ் (SS) 8×12", 1, "ஜோடி", false, 600],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "மதி (Mathi) 8×12", 1, "ஜோடி", false, 600],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "பழையது 6×12", 1, "ஜோடி", false, 500],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "எஸ்எஸ் (SS) புதுசு 6×12", 1, "ஜோடி", false, 500],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "எல்எஸ்எஸ் (LSS) 370 வாட்ஸ் 6×12", 1, "ஜோடி", false, 500],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "நெட்டுப்பெட்டி 6×12", 2, "ஜோடி", false, 500],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "நெட்டுப்பெட்டி 4×12", 2, "ஜோடி", false, 400],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "கேரளா மேட் பாக்ஸ் 4×12", 2, "ஜோடி", false, 400],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "மேட் பெட்டி 3×12", 3, "ஜோடி", false, 350],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "மானிட்டர் பாக்ஸ்", 4, "பீஸ்", false, 300],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "சைடு மானிட்டர்", 2, "ஜோடி", false, 400],
-        ["Sound System", "ஸ்பீக்கர் பாக்ஸ்", "சப்வூஃபர்", 1, "ஜோடி", false, 800],
-        ["Sound System", "மைக்ரோஃபோன்", "வோக்கல் மைக் — அகுஜா 101", 6, "பீஸ்", false, 150],
-        ["Sound System", "மைக்ரோஃபோன்", "வோக்கல் மைக் — அகுஜா 3600", 3, "பீஸ்", false, 150],
-        ["Sound System", "மைக்ரோஃபோன்", "வோக்கல் மைக் — அகுஜா 2200", 2, "பீஸ்", false, 150],
-        ["Sound System", "மைக்ரோஃபோன்", "வோக்கல் மைக் — அகுஜா 511", 2, "பீஸ்", false, 150],
-        ["Sound System", "மைக்ரோஃபோன்", "வோக்கல் மைக் — அகுஜா 311", 1, "பீஸ்", false, 150],
-        ["Sound System", "மைக்ரோஃபோன்", "வோக்கல் மைக் — டிஎம் 740 (DM 740)", 4, "பீஸ்", false, 200],
-        ["Sound System", "மைக்ரோஃபோன்", "வோக்கல் மைக் — அகுஜா (மாடல் இல்லை)", 4, "பீஸ்", false, 150],
-        ["Sound System", "மைக்ரோஃபோன்", "ஜான் ப்ரோ ஸ்டேஜ் மைக்", 8, "பீஸ்", false, 200],
-        ["Sound System", "மைக்ரோஃபோன்", "புதிய அகுஜா ஸ்டேஜ் மைக்", 5, "பீஸ்", false, 200],
-        ["Sound System", "மைக்ரோஃபோன்", "கார்ட்லெஸ் மைக் செட்", 2, "செட்", false, 400],
-        ["Sound System", "மைக்ரோஃபோன்", "லீட் வயர்கள்", 0, "பீஸ்", true, 50],
-        ["Sound System", "மைக்ரோஃபோன்", "மைக் ஸ்டாண்டுகள்", 0, "பீஸ்", true, 100],
-        ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர்", "அகுஜா 50W ஆம்ப்ளிஃபையர்", 1, "பீஸ்", false, 300],
-        ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர்", "100W BT ஆம்ப்ளிஃபையர்", 1, "பீஸ்", false, 400],
-        ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர்", "120W ஆம்ப்ளிஃபையர்", 1, "பீஸ்", false, 450],
-        ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர்", "225W ஆம்ப்ளிஃபையர்", 1, "பீஸ்", false, 600],
-        ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர்", "250W ஆம்ப்ளிஃபையர்", 1, "பீஸ்", false, 700],
-        ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர்", "DJ Master ஆம்ப்ளிஃபையர்", 0, "பீஸ்", true, 1000],
-        ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர்", "SS ஆம்ப்ளிஃபையர்", 0, "பீஸ்", true, 800],
-        ["Sound System", "ப்ரீ-ஆம்ப்ளிஃபையர்", "அகுஜா ப்ரீ-ஆம்ப்", 1, "பீஸ்", false, 300],
-        ["Sound System", "ப்ரீ-ஆம்ப்ளிஃபையர்", "SS ப்ரீ-ஆம்ப்", 1, "பீஸ்", false, 300],
-        ["Sound System", "ப்ரீ-ஆம்ப்ளிஃபையர்", "கூடுதல் ப்ரீ-ஆம்ப்", 1, "பீஸ்", false, 300],
-        ["Sound System", "கிராஸ்ஓவர்கள், ஸ்ப்ளிட்டர்கள் & கேபிள்கள்", "கிராஸ்ஓவர்கள்", 0, "பீஸ்", true, 250],
-        ["Sound System", "கிராஸ்ஓவர்கள், ஸ்ப்ளிட்டர்கள் & கேபிள்கள்", "ஸ்ப்ளிட்டர்கள்", 0, "பீஸ்", true, 200],
-        ["Sound System", "கிராஸ்ஓவர்கள், ஸ்ப்ளிட்டர்கள் & கேபிள்கள்", "கஸ்டம்/மேனுவல் கேபிள்கள் & பிக்கப் பின்கள்", 0, "பீஸ்", true, 50],
-        ["Lighting & Decoration", "பிக்சல் LEDs (12V / 12mm)", "12V Pixel LED — ஒயிட்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "பிக்சல் LEDs (12V / 12mm)", "12V Pixel LED — வார்ம் ஒயிட்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "பிக்சல் LEDs (12V / 12mm)", "12V Pixel LED — ரெட்/கிரீன்/ப்ளூ", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "பிக்சல் LEDs (12V / 12mm)", "12V Pixel LED — மல்டிகலர் RGB", 0, "பீஸ்", true, 200],
-        ["Lighting & Decoration", "பிக்சல் LEDs (12V / 12mm)", "12V 12mm Pixel கன்ட்ரோலர் & வயர்", 0, "பீஸ்", true, 300],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — மல்டி கலர்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — வார்ம் ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ரெட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — கிரீன்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ப்ளூ", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — பிங்க்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — எல்லோ / கோல்டு", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ரோஸ் & ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ப்ளூ & ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — கிரீன் & ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ரெட் & ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — பிங்க் & ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — வார்ம் & ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ஆக்ஷன் தோரணம் (பெரியது)", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ஆக்ஷன் தோரணம் (சிறியது)", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — பார்டர் தோரணம்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ஆர்ச் தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ஸ்டார் தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — டயமண்ட் தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — கும்ப தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — தாமரை தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — இதயம் தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — ஓம் / ஸ்வஸ்திக் தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — சங்கு சக்கரம் தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — விளக்கு தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — மயில் தோரணம்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — வேல் தோரணம்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — சூலம் தோரணம்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 20 பல்பு தோரணம்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 25 பல்பு தோரணம்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 30 பல்பு தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 40 பல்பு தோரணம்", 0, "பீஸ்", true, 130],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 50 பல்பு தோரணம்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 100 பல்பு தோரணம்", 0, "பீஸ்", true, 200],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 10 அடி தோரணம்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 15 அடி தோரணம்", 0, "பீஸ்", true, 120],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 20 அடி தோரணம்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — 25 அடி தோரணம்", 0, "பீஸ்", true, 180],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — கோவில் கோபுர தோரணம்", 0, "பீஸ்", true, 200],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — மேடை தோரணம்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "தோரணம் 5\" — டபுள் லேயர் தோரணம்", 0, "பீஸ்", true, 180],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "நாடா / மூன்டாப் — கிரீன்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "நாடா / மூன்டாப் — வார்ம் ஒயிட்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "தோரணம், நாடா / மூன்டாப் & சீரியல் லைட்", "சீரியல் லைட் (Serial Lights)", 0, "பீஸ்", true, 80],
-        ["Lighting & Decoration", "எல்இடி டியூப்லைட் & 9W பல்பு", "சூர்யா ரவுண்டு LED டியூப்லைட்", 150, "பீஸ்", false, 30],
-        ["Lighting & Decoration", "எல்இடி டியூப்லைட் & 9W பல்பு", "பழையது / லோக்கல் ரவுண்டு LED டியூப்லைட்", 100, "பீஸ்", false, 25],
-        ["Lighting & Decoration", "எல்இடி டியூப்லைட் & 9W பல்பு", "சதுர LED டியூப்லைட்", 100, "பீஸ்", false, 30],
-        ["Lighting & Decoration", "எல்இடி டியூப்லைட் & 9W பல்பு", "மல்டிகலர் RGB LED டியூப்லைட்", 100, "பீஸ்", false, 40],
-        ["Lighting & Decoration", "எல்இடி டியூப்லைட் & 9W பல்பு", "9W RGB பல்பு", 25, "பீஸ்", false, 25],
-        ["Lighting & Decoration", "எல்இடி டியூப்லைட் & 9W பல்பு", "9W வார்ம் ஒயிட் தோரணம்", 0, "பீஸ்", true, 100],
-        ["Lighting & Decoration", "போல் & கிளாம்ப்", "போல் (Pole)", 6, "பீஸ்", false, 150],
-        ["Lighting & Decoration", "போல் & கிளாம்ப்", "எல் கிளாம்ப் (L Clamp)", 4, "பீஸ்", false, 50],
-        ["Lighting & Decoration", "போல் & கிளாம்ப்", "ரவுண்டு கிளாம்ப் (Round Clamp)", 4, "பீஸ்", false, 50],
-        ["Lighting & Decoration", "போல் & கிளாம்ப்", "போஸ்ட் கிளாம்ப் (6 மாடல்)", 0, "பீஸ்", true, 50],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 1200W", 1, "பீஸ்", false, 1000],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 1000W", 4, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 800W", 4, "பீஸ்", false, 600],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 800W கூடுதல்", 1, "பீஸ்", false, 600],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 700W", 1, "பீஸ்", false, 550],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 500W சில்வர்", 10, "பீஸ்", false, 500],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 400W சில்வர்", 10, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 400W பிரவுன்", 30, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 300W", 12, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "SMPS பவர் சப்ளை", "SMPS 200W", 2, "பீஸ்", false, 200],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "சிவன் பார்வதி விநாயகர் தட்டி (Still)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "சிவன் பார்வதி விநாயகர் தட்டி (Action)", 2, "பீஸ்", false, 450],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "முருகன் வள்ளி தெய்வானை தட்டி (Still)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "முருகன் வள்ளி தெய்வானை தட்டி (Action)", 2, "பீஸ்", false, 450],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "விநாயகர் தட்டி (Still)", 2, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "விநாயகர் தட்டி (Action)", 2, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "அம்மன் தட்டி (Still)", 2, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "அம்மன் தட்டி (Action)", 2, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "பெருமாள் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "பெருமாள் தட்டி (Action)", 1, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "ஆஞ்சநேயர் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "ஆஞ்சநேயர் தட்டி (Action)", 1, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "அய்யப்பன் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "அய்யப்பன் தட்டி (Action)", 1, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "காளி தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "காளி தட்டி (Action)", 1, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "மாரியம்மன் தட்டி (Action)", 2, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "சுடலை மாடன் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "கருப்பசாமி தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "முனீஸ்வரர் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "ஓம் தட்டி (Still)", 2, "பீஸ்", false, 250],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "ஓம் தட்டி (Action)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "வேல் மயில் தட்டி (Still)", 2, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "வேல் மயில் தட்டி (Action)", 2, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "சூரியன் தட்டி (Action)", 2, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "சந்திரன் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "கும்பம் தட்டி (Still)", 2, "பீஸ்", false, 250],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "கும்பம் தட்டி (Action)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "தாமரை தட்டி (Action)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "விளக்கு தட்டி (Still)", 2, "பீஸ்", false, 250],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "விளக்கு தட்டி (Action)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "ஸ்டார் தட்டி (Action)", 4, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "சக்கரம் தட்டி (Action)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "மயில் தட்டி (Action)", 2, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "நந்தி தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "சங்கு தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "நாமம் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "திருவள்ளுவர் / தமிழ் தட்டி (Still)", 1, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "சின்ன சீரியல் தட்டி (Still & Action)", "வெல்கம் தட்டி (Action)", 2, "பீஸ்", false, 350],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய கோபுரத் தட்டி (டவர்)", 2, "பீஸ்", false, 1000],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய ஆர்ச் தட்டி", 2, "பீஸ்", false, 1000],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய மயில் தட்டி", 1, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய சிவன் பார்வதி தட்டி", 1, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய முருகன் தட்டி", 1, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய விநாயகர் தட்டி", 1, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய அம்மன் டவர்", 1, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய மாரியம்மன் தட்டி (Action)", 1, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "பெரிய வெல்கம் போர்டு தட்டி", 1, "பீஸ்", false, 800],
-        ["Lighting & Decoration", "பெரிய தட்டி / டவர்", "டவர் ஃபிரேம் & சப்போர்ட்", 2, "பீஸ்", false, 500],
-        ["Lighting & Decoration", "தட்டி சேசர்", "12 சேனல் தட்டி சேசர்", 2, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "தட்டி சேசர்", "16 சேனல் தட்டி சேசர்", 2, "பீஸ்", false, 500],
-        ["Lighting & Decoration", "தட்டி சேசர்", "24 சேனல் தட்டி சேசர்", 1, "பீஸ்", false, 600],
-        ["Lighting & Decoration", "தட்டி சேசர்", "8 சேனல் தட்டி சேசர்", 2, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "தட்டி சேசர்", "4 சேனல் தட்டி சேசர்", 2, "பீஸ்", false, 200],
-        ["Lighting & Decoration", "தட்டி சேசர்", "ஆட்டோ சேசர் போர்டு", 2, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "தட்டி சேசர்", "DMX / பிக்சல் சேசர்", 1, "பீஸ்", false, 500],
-        ["Lighting & Decoration", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ்", "ஸ்டெபிலைசர் (Stabilizer)", 3, "பீஸ்", false, 500],
-        ["Lighting & Decoration", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ்", "சுவிட்ச் போர்டு (Switch Board)", 8, "பீஸ்", false, 150],
-        ["Lighting & Decoration", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ்", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (பெரியது)", 3, "பீஸ்", false, 400],
-        ["Lighting & Decoration", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ்", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (சிறியது)", 2, "பீஸ்", false, 300],
-        ["Lighting & Decoration", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ்", "சேஞ்ச்ஓவர் சிங்கிள் ஃபேஸ்", 1, "பீஸ்", false, 200],
-        ["Lighting & Decoration", "ஸ்டாண்ட் & ரோப்", "லைட் ஸ்டாண்ட்", 0, "பீஸ்", true, 150],
-        ["Lighting & Decoration", "ஸ்டாண்ட் & ரோப்", "நைலான் ரோப்", 0, "பீஸ்", true, 50],
-        ["Lighting & Decoration", "ஸ்டாண்ட் & ரோப்", "சப்போர்ட் பைப் / ஸ்டே ஒயர்", 0, "பீஸ்", true, 100],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "வட்டை", 11, "பீஸ்", false, 50],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "மூடி", 11, "பீஸ்", false, 0],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "சின்ன கரண்டி", 15, "பீஸ்", false, 7],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "வாளி", 15, "பீஸ்", false, 30],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "பேசன்", 5, "பீஸ்", false, 40],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "அன்னகரண்டி", 3, "பீஸ்", false, 20],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "இரும்பு கரண்டி", 3, "பீஸ்", false, 20],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "துடுப்பி", 2, "பீஸ்", false, 0],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "கைக்கப்பு", 4, "பீஸ்", false, 15],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "அரிவாள்மனை", 4, "பீஸ்", false, 0],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "தேங்காய் துருவி", 1, "பீஸ்", false, 30],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "இரும்பு சட்டி", 2, "பீஸ்", false, 100],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "அரி கரண்டி", 1, "பீஸ்", false, 25],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "பெரிய அடுப்பு", 1, "பீஸ்", false, 400],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "மிக்ஸி", 1, "பீஸ்", false, 500],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "தண்ணீர் ட்ரம்", 4, "பீஸ்", false, 80],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "தண்ணீர் சக்கு", 0, "பீஸ்", true, 15],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "டீ கேத்தல்", 0, "பீஸ்", true, 50],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "இட்லி சட்டி", 0, "பீஸ்", true, 100],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "சிலிண்டர்", 0, "பீஸ்", true, 200],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "கிரைண்டர்", 0, "பீஸ்", true, 500],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "அண்டா", 0, "பீஸ்", true, 150],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "தோசை அடுப்பு", 0, "பீஸ்", true, 300],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "பணியார சட்டி", 0, "பீஸ்", true, 50],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "இலை வாளி", 0, "பீஸ்", true, 20],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "இரும்பு அடுப்பு", 0, "பீஸ்", true, 250],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "டேபிள்", 10, "பீஸ்", false, 50],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "ஸ்டூல்", 30, "பீஸ்", false, 0],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "சேர்", 50, "பீஸ்", false, 10],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "சிம்மாசனம்", 0, "பீஸ்", true, 500],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "ஃபேன்", 0, "பீஸ்", true, 200],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "ஏர் கூலர்", 0, "பீஸ்", true, 400],
-        ["சமையல் பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "ஜெனரேட்டர்", 0, "பீஸ்", true, 4500]
-    ];
-    return raw.map((r, i) => ({
-        id: "mi_" + (i + 1),
-        code: String(i + 1).padStart(4, "0"),
+    const raw = [["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "8×12", "S.S. Electronics", "எஸ்எஸ் 8×12 ஸ்பீக்கர் பாக்ஸ் (SS 8×12 Speaker Box)", 1, "ஜோடி (Pair)", false, 600, 480], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "8×12", "Star Mathi Speakers", "மதி 8×12 ஸ்பீக்கர் பாக்ஸ் (Mathi 8×12 Speaker Box)", 1, "ஜோடி (Pair)", false, 600, 480], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "6×12", "", "பழையது 6×12 (Old 6×12)", 1, "ஜோடி (Pair)", false, 500, 400], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "6×12", "S.S. Electronics", "எஸ்எஸ் புதுசு 6×12 (SS New 6×12)", 1, "ஜோடி (Pair)", false, 500, 400], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "6×12", "LSS", "எல்எஸ்எஸ் 370 வாட்ஸ் 6×12 (LSS 370 Watts 6×12)", 1, "ஜோடி (Pair)", false, 500, 400], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "6×12", "Star Mathi Speakers", "நெட்டுப்பெட்டி 6×12 (Tall Box 6×12)", 2, "ஜோடி (Pair)", false, 500, 400], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "4×12", "JP Electronics", "நெட்டுப்பெட்டி 4×12 (Tall Box 4×12)", 2, "ஜோடி (Pair)", false, 400, 320], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "4×12", "", "கேரளா மேட் பாக்ஸ் 4×12 (Kerala Made Box 4×12)", 2, "ஜோடி (Pair)", false, 400, 320], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "3×12", "", "மேட் பெட்டி 3×12 (Made Box 3×12)", 3, "ஜோடி (Pair)", false, 350, 280], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "மானிட்டர் பாக்ஸ் (Monitor Box)", "", "மானிட்டர் பாக்ஸ் (Monitor Box)", 4, "பீஸ் (Piece)", false, 300, 240], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "மானிட்டர் பாக்ஸ் (Monitor Box)", "", "சைடு மானிட்டர் (Side Monitor)", 2, "ஜோடி (Pair)", false, 400, 320], ["Sound System", "ஸ்பீக்கர் பாக்ஸ் (Speaker Box)", "சப்வூஃபர் (Subwoofer)", "LSS", "சப்வூஃபர் (Subwoofer)", 1, "ஜோடி (Pair)", false, 800, 640], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "வோக்கல் மைக் (Vocal Mic)", "Ahuja", "வோக்கல் மைக் — அகுஜா 101 (Vocal Mic — Ahuja 101)", 6, "பீஸ் (Piece)", false, 150, 120], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "வோக்கல் மைக் (Vocal Mic)", "Ahuja", "வோக்கல் மைக் — அகுஜா 3600 (Vocal Mic — Ahuja 3600)", 3, "பீஸ் (Piece)", false, 150, 120], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "வோக்கல் மைக் (Vocal Mic)", "Ahuja", "வோக்கல் மைக் — அகுஜா 2200 (Vocal Mic — Ahuja 2200)", 2, "பீஸ் (Piece)", false, 150, 120], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "வோக்கல் மைக் (Vocal Mic)", "Ahuja", "வோக்கல் மைக் — அகுஜா 511 (Vocal Mic — Ahuja 511)", 2, "பீஸ் (Piece)", false, 150, 120], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "வோக்கல் மைக் (Vocal Mic)", "Ahuja", "வோக்கல் மைக் — அகுஜா 311 (Vocal Mic — Ahuja 311)", 1, "பீஸ் (Piece)", false, 150, 120], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "வோக்கல் மைக் (Vocal Mic)", "", "வோக்கல் மைக் — டிஎம் 740 (Vocal Mic — DM 740)", 4, "பீஸ் (Piece)", false, 200, 160], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "வோக்கல் மைக் (Vocal Mic)", "Ahuja", "வோக்கல் மைக் — அகுஜா (மாடல் இல்லை) (Vocal Mic — Ahuja, No Model)", 4, "பீஸ் (Piece)", false, 150, 120], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "ஸ்டேஜ் மைக் (Stage Mic)", "John Pro", "ஜான் ப்ரோ ஸ்டேஜ் மைக் (John Pro Stage Mic)", 8, "பீஸ் (Piece)", false, 200, 160], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "ஸ்டேஜ் மைக் (Stage Mic)", "Ahuja", "புதிய அகுஜா ஸ்டேஜ் மைக் (New Ahuja Stage Mic)", 5, "பீஸ் (Piece)", false, 200, 160], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "கார்ட்லெஸ் மைக் (Cordless Mic)", "Ahuja", "கார்ட்லெஸ் மைக் செட் (Cordless Mic Set)", 2, "செட் (Set)", false, 400, 320], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "மைக் லீட் வயர்கள் (Mic Leads)", "", "லீட் வயர்கள் (Lead Wires)", 0, "பீஸ் (Piece)", true, 50, 40], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "மைக் ஸ்டாண்ட் (Mic Stand)", "", "பெரிய ஸ்டாண்ட் (Big Stand)", 8, "பீஸ் (Piece)", false, 100, 80], ["Sound System", "மைக்ரோஃபோன் (Microphone)", "மைக் ஸ்டாண்ட் (Mic Stand)", "", "பேபி ஸ்டாண்ட் (Baby Stand)", 8, "பீஸ் (Piece)", false, 100, 80], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "Ahuja", "50W அகுஜா ஆம்ப்ளிஃபையர் (50W Ahuja Amplifier)", 1, "பீஸ் (Piece)", false, 300, 240], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "Ahuja", "100W BT அகுஜா ஆம்ப்ளிஃபையர் (100W BT Ahuja Amplifier)", 1, "பீஸ் (Piece)", false, 400, 320], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "Ahuja", "120W அகுஜா ஆம்ப்ளிஃபையர் (120W Ahuja Amplifier)", 1, "பீஸ் (Piece)", false, 450, 360], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "Ahuja", "225W அகுஜா ஆம்ப்ளிஃபையர் (225W Ahuja Amplifier)", 1, "பீஸ் (Piece)", false, 600, 480], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "Ahuja", "250W அகுஜா ஆம்ப்ளிஃபையர் (250W Ahuja Amplifier)", 1, "பீஸ் (Piece)", false, 700, 560], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "DJ Master", "1200W டிஜே மாஸ்டர் ஆம்ப்ளிஃபையர் (1200W DJ Master Amplifier)", 2, "பீஸ் (Piece)", false, 1000, 800], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "DJ Master", "2200W டிஜே மாஸ்டர் ஆம்ப்ளிஃபையர் (2200W DJ Master Amplifier)", 1, "எண் (No)", false, 1000, 800], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "DJ Master", "2100W டிஜே மாஸ்டர் ஆம்ப்ளிஃபையர் (2100W DJ Master Amplifier)", 1, "எண் (No)", false, 1000, 800], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "DJ Master", "4000W டிஜே மாஸ்டர் ஆம்ப்ளிஃபையர் (4000W DJ Master Amplifier)", 1, "எண் (No)", false, 1000, 800], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "400W எஸ்எஸ் ஆம்ப்ளிஃபையர் (400W SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "400W IC மாடல் எஸ்எஸ் ஆம்ப்ளிஃபையர் (400W IC Model SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "600W IC மாடல் எஸ்எஸ் ஆம்ப்ளிஃபையர் (600W IC Model SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "750W எஸ்எஸ் ஆம்ப்ளிஃபையர் (750W SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "1000W எஸ்எஸ் ஆம்ப்ளிஃபையர் (1000W SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "1000W IC மாடல் எஸ்எஸ் ஆம்ப்ளிஃபையர் (1000W IC Model SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "1500W IC மாடல் எஸ்எஸ் ஆம்ப்ளிஃபையர் (1500W IC Model SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "1800W IC மாடல் எஸ்எஸ் ஆம்ப்ளிஃபையர் (1800W IC Model SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆம்ப்ளிஃபையர் (Amplifier)", "S.S. Electronics", "2000W IC மாடல் எஸ்எஸ் ஆம்ப்ளிஃபையர் (2000W IC Model SS Amplifier)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ப்ரீ-ஆம்ப்ளிஃபையர் (Pre-Amplifier)", "S.S. Electronics", "6 மைக் அகுஜா ப்ரீ-ஆம்ப் (6 Mic Ahuja Pre-Amp)", 2, "பீஸ் (Piece)", false, 300, 240], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ப்ரீ-ஆம்ப்ளிஃபையர் (Pre-Amplifier)", "S.S. Electronics", "12 மைக் அகுஜா ப்ரீ-ஆம்ப் (12 Mic Ahuja Pre-Amp)", 1, "பீஸ் (Piece)", false, 300, 240], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆடியோ மிக்சர் (Audio Mixer)", "Ahuja", "12 மைக் அகுஜா மிக்சர் (12 Mic Ahuja AMX-1412)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆடியோ மிக்சர் (Audio Mixer)", "Ahuja", "12 மைக் அகுஜா மிக்சர் — புதுசு (12 Mic Ahuja AMX-1412 New)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆடியோ மிக்சர் (Audio Mixer)", "Ahuja", "5 மைக் அகுஜா மிக்சர் (5 Mic Ahuja Mixer)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "ஆடியோ மிக்சர் (Audio Mixer)", "SM Professional", "6 மைக் SM மிக்சர் (6 Mic Mini6U MK2)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆம்ப்ளிஃபையர் & ஆடியோ ஹார்டுவேர் (Amplifier & Audio Hardware)", "லைன் அவுட்டர் (Line Outer)", "", "ஆடியோ லைன் அவுட்டர் (Audio Line Outer)", 1, "எண் (No)", false, 0, 0], ["Sound System", "கிராஸ்ஓவர், ஸ்பிளிட்டர் & கேபிள்கள் (Crossovers, Splitters & Cables)", "கிராஸ்ஓவர் (Crossover)", "NX Audio", "NX ஆடியோ பிராசஸர் (NX Audio Processor)", 1, "பீஸ் (Piece)", false, 250, 200], ["Sound System", "கிராஸ்ஓவர், ஸ்பிளிட்டர் & கேபிள்கள் (Crossovers, Splitters & Cables)", "கிராஸ்ஓவர் (Crossover)", "Behringer", "பெரிங்கர் கிராஸ்ஓவர் (Behringer Crossover)", 1, "பீஸ் (Piece)", false, 200, 160], ["Sound System", "கிராஸ்ஓவர், ஸ்பிளிட்டர் & கேபிள்கள் (Crossovers, Splitters & Cables)", "ஸ்பிளிட்டர் (Splitter)", "Behringer", "பெரிங்கர் ஸ்பிளிட்டர் (Behringer Splitter)", 1, "பீஸ் (Piece)", false, 50, 40], ["Sound System", "கிராஸ்ஓவர், ஸ்பிளிட்டர் & கேபிள்கள் (Crossovers, Splitters & Cables)", "ஸ்பிளிட்டர் (Splitter)", "Ahuja", "8 அவுட்புட் ஸ்பிளிட்டர் (8 Output Splitter)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆடியோ பிளேயர் (Audio Player)", "மியூசிக் டேப் (Music Tape)", "Ponnaram", "ப்ளூடூத் மியூசிக் டேப் (Bluetooth Music Tape)", 3, "எண் (No)", false, 0, 0], ["Sound System", "ஆடியோ பிளேயர் (Audio Player)", "மியூசிக் டேப் (Music Tape)", "JP Electronics", "ப்ளூடூத் மியூசிக் டேப் (Bluetooth Music Tape)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஆடியோ பிளேயர் (Audio Player)", "ப்ளூடூத் பிளேயர் (Bluetooth Player)", "Samcon", "ப்ளூடூத் மியூசிக் பிளேயர் (Bluetooth Music Player)", 2, "எண் (No)", false, 0, 0], ["Sound System", "ஆடியோ பிளேயர் (Audio Player)", "லேப்டாப் (Laptop)", "Lenovo", "லெனோவோ லேப்டாப் — பெரிய பின் சார்ஜர் (Lenovo Laptop — Big Pin Charger)", 2, "எண் (No)", false, 0, 0], ["Sound System", "ஆடியோ பிளேயர் (Audio Player)", "லேப்டாப் (Laptop)", "Lenovo", "லெனோவோ லேப்டாப் — சின்ன பின் சார்ஜர் (Lenovo Laptop — Small Pin Charger)", 2, "எண் (No)", false, 0, 0], ["Sound System", "ஆடியோ பிளேயர் (Audio Player)", "லேப்டாப் (Laptop)", "HP", "HP லேப்டாப் (HP Laptop)", 1, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "ஹார்ன் (Horn)", "", "பெரிய ஹார்ன் (Big Horn)", 32, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "ஹார்ன் (Horn)", "Capital", "மீடியம் ஹார்ன் (Medium Horn)", 10, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "ஹார்ன் (Horn)", "Capital", "சின்ன ஹார்ன் (Small Horn)", 2, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "யூனிட் (Unit)", "", "டோவா யூனிட் — பழையது (Dowa Unit, Old)", 13, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "யூனிட் (Unit)", "Capital", "80W யூனிட் (80W Unit)", 0, "எண் (No)", true, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "யூனிட் (Unit)", "", "100W மேக்னட் யூனிட் (100W Magnet Unit)", 12, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "யூனிட் (Unit)", "", "110W மேக்னட் யூனிட் (110W Magnet Unit)", 10, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "எல்எம்டி (LMT)", "Durgai Electronics", "ப்ளூ பாக்ஸ் LMT (Blue Box LMT)", 10, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "எல்எம்டி (LMT)", "", "80W லைட் ப்ளூ பாக்ஸ் LMT (80W Light Blue Box LMT)", 10, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "எல்எம்டி (LMT)", "Ahuja", "80W ஆரஞ்சு பாக்ஸ் LMT (80W Orange Box LMT)", 4, "எண் (No)", false, 0, 0], ["Sound System", "ஹார்ன் / யூனிட் / எல்எம்டி (Horn / Unit / LMT)", "எல்எம்டி (LMT)", "பிராண்ட் இல்லை (No Brand)", "80W LMT (பிராண்ட் இல்லை) (80W LMT)", 4, "எண் (No)", false, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "பிக்கப் பின் (Pickup Pin)", "Local", "மோனோ பிக்கப் பின் — ரெட் (Mono Pickup Pin — Red)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "பிக்கப் பின் (Pickup Pin)", "Local", "மோனோ பிக்கப் பின் — மஞ்சள் (Mono Pickup Pin — Yellow)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "பிக்கப் பின் (Pickup Pin)", "Local", "மோனோ பிக்கப் பின் — பிளாக் (Mono Pickup Pin — Black)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "பிக்கப் பின் (Pickup Pin)", "Local", "மோனோ பிக்கப் பின் — கிரீன் (Mono Pickup Pin — Green)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "பிக்கப் பின் (Pickup Pin)", "Local", "மோனோ பிக்கப் பின் — ப்ளூ (Mono Pickup Pin — Blue)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "XLR பின் (XLR Pin)", "Local", "XLR மேல் பின் — ரெட் (XLR Male Pin — Red)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "XLR பின் (XLR Pin)", "Local", "XLR மேல் பின் — ப்ளூ (XLR Male Pin — Blue)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "XLR பின் (XLR Pin)", "Local", "XLR ஃபீமேல் பின் — ப்ளூ (XLR Female Pin — Blue)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "XLR பின் (XLR Pin)", "Local", "XLR ஃபீமேல் பின் — ப்ளூ (XLR Female Pin — Blue)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "கன்வெர்ட்டர் லீட் (Converter Lead)", "Local", "XLR டூ மோனோ லீட் — பிளாக் (XLR to Mono Lead — Black)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "கன்வெர்ட்டர் லீட் (Converter Lead)", "Local", "XLR டூ மோனோ லீட் — ப்ளூ (XLR to Mono Lead — Blue)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் வயர்கள் (Mic Leads)", "Local", "கம்பெனி மைக் லீட் — பிளாக் (Company Mic Lead — Black)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் வயர்கள் (Mic Leads)", "Local", "மைக் லீட் லோக்கல் — கிரீன் (Mic Lead Local Use — Green)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் வயர்கள் (Mic Leads)", "Local", "மைக் லீட் லோக்கல் — பிளாக் (Mic Lead Local Use — Black)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் வயர்கள் (Mic Leads)", "Local", "மைக் லீட் லோக்கல் — ப்ளூ (Mic Lead Local Use — Blue)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் வயர்கள் (Mic Leads)", "Local", "மைக் லீட் லோக்கல் — ரெட் (Mic Lead Local Use — Red)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "கன்வெர்ட்டர் லீட் (Converter Lead)", "Local", "AUX டூ AV லீட் (AUX to AV Lead)", 0, "எண் (No)", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "கன்வெர்ட்டர் லீட் (Converter Lead)", "Local", "AUX டூ MONO லீட் (AUX to MONO Lead)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — ப்ளூ (50 Bulb 12V Single Colour — Blue)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — ஒயிட் (50 Bulb 12V Single Colour — White)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — கிரீன் (50 Bulb 12V Single Colour — Green)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — வார்ம் ஒயிட் (50 Bulb 12V Single Colour — Warm White)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — பிங்க் (50 Bulb 12V Single Colour — Pink)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — ரெட் (50 Bulb 12V Single Colour — Red)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — மஞ்சள் (50 Bulb 12V Single Colour — Yellow)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "50 பல்பு 12V சிங்கிள் கலர் — ஐஸ் ப்ளூ (50 Bulb 12V Single Colour — Ice Blue)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — ப்ளூ (25 Bulb 12V Single Colour — Blue)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — ஒயிட் (25 Bulb 12V Single Colour — White)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — கிரீன் (25 Bulb 12V Single Colour — Green)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — வார்ம் ஒயிட் (25 Bulb 12V Single Colour — Warm White)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — பிங்க் (25 Bulb 12V Single Colour — Pink)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — ரெட் (25 Bulb 12V Single Colour — Red)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — மஞ்சள் (25 Bulb 12V Single Colour — Yellow)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 5 இன்ச் (12V 50 SMD LED String, 5 Inch)", "SMD LED சிங்கிள் கலர் (SMD LED Single Colour)", "", "25 பல்பு 12V சிங்கிள் கலர் — ஐஸ் ப்ளூ (25 Bulb 12V Single Colour — Ice Blue)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 9 இன்ச் (12V 50 SMD LED String, 9 Inch)", "SMD LED சிங்கிள் கலர் - ரன்னிங் செட் (SMD LED Single Colour, Running Set)", "", "SMD LED ப்ளூ கலர் — ரன்னிங் செட் (SMD LED Blue Colour, Running Set)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 9 இன்ச் (12V 50 SMD LED String, 9 Inch)", "SMD LED சிங்கிள் கலர் - ரன்னிங் செட் (SMD LED Single Colour, Running Set)", "", "SMD LED ஒயிட் கலர் — ரன்னிங் செட் (SMD LED White Colour, Running Set)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 9 இன்ச் (12V 50 SMD LED String, 9 Inch)", "SMD LED சிங்கிள் கலர் - ரன்னிங் செட் (SMD LED Single Colour, Running Set)", "", "SMD LED கிரீன் கலர் — ரன்னிங் செட் (SMD LED Green Colour, Running Set)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 9 இன்ச் (12V 50 SMD LED String, 9 Inch)", "SMD LED சிங்கிள் கலர் - ரன்னிங் செட் (SMD LED Single Colour, Running Set)", "", "SMD LED வார்ம் ஒயிட் கலர் — ரன்னிங் செட் (SMD LED Warm White Colour, Running Set)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 9 இன்ச் (12V 50 SMD LED String, 9 Inch)", "SMD LED சிங்கிள் கலர் - ரன்னிங் செட் (SMD LED Single Colour, Running Set)", "", "SMD LED பிங்க் கலர் — ரன்னிங் செட் (SMD LED Pink Colour, Running Set)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 9 இன்ச் (12V 50 SMD LED String, 9 Inch)", "SMD LED சிங்கிள் கலர் - ரன்னிங் செட் (SMD LED Single Colour, Running Set)", "", "SMD LED ரெட் கலர் — ரன்னிங் செட் (SMD LED Red Colour, Running Set)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "12 வோல்ட் 50 SMD LED சரம் - 9 இன்ச் (12V 50 SMD LED String, 9 Inch)", "SMD LED சிங்கிள் கலர் - ரன்னிங் செட் (SMD LED Single Colour, Running Set)", "", "SMD LED மஞ்சள் கலர் — ரன்னிங் செட் (SMD LED Yellow Colour, Running Set)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — மல்டி கலர் (Toran 5\" — Multi Color)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — வார்ம் ஒயிட் (Toran 5\" — Warm White)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — ஒயிட் (Toran 5\" — White)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — ரெட் (Toran 5\" — Red)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — கிரீன் (Toran 5\" — Green)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — ப்ளூ (Toran 5\" — Blue)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — பிங்க் (Toran 5\" — Pink)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — டயமண்ட் தோரணம் (Toran 5\" — Diamond Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — கும்ப தோரணம் (Toran 5\" — Kumbam Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — தாமரை தோரணம் (Toran 5\" — Lotus Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — இதயம் தோரணம் (Toran 5\" — Heart Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — ஓம் / ஸ்வஸ்திக் தோரணம் (Toran 5\" — Om / Swastika Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — சங்கு சக்கரம் தோரணம் (Toran 5\" — Conch & Chakram Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — விளக்கு தோரணம் (Toran 5\" — Lamp Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — மயில் தோரணம் (Toran 5\" — Peacock Toran)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — வேல் தோரணம் (Toran 5\" — Vel Toran)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — சூலம் தோரணம் (Toran 5\" — Trident Toran)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 20 பல்பு தோரணம் (Toran 5\" — 20 Bulb Toran)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 25 பல்பு தோரணம் (Toran 5\" — 25 Bulb Toran)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 30 பல்பு தோரணம் (Toran 5\" — 30 Bulb Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 40 பல்பு தோரணம் (Toran 5\" — 40 Bulb Toran)", 0, "எண் (No)", true, 130, 104], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 50 பல்பு தோரணம் (Toran 5\" — 50 Bulb Toran)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 100 பல்பு தோரணம் (Toran 5\" — 100 Bulb Toran)", 0, "எண் (No)", true, 200, 160], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 10 அடி தோரணம் (Toran 5\" — 10 ft Toran)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 15 அடி தோரணம் (Toran 5\" — 15 ft Toran)", 0, "எண் (No)", true, 120, 96], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 20 அடி தோரணம் (Toran 5\" — 20 ft Toran)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — 25 அடி தோரணம் (Toran 5\" — 25 ft Toran)", 0, "எண் (No)", true, 180, 144], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — கோவில் கோபுர தோரணம் (Toran 5\" — Temple Gopuram Toran)", 0, "எண் (No)", true, 200, 160], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — மேடை தோரணம் (Toran 5\" — Stage Toran)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "தோரணம் 5\" — டபுள் லேயர் தோரணம் (Toran 5\" — Double Layer Toran)", 0, "எண் (No)", true, 180, 144], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "நாடா / மூன்டாப் — கிரீன் (Tape / Moontop — Green)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "நாடா / மூன்டாப் — வார்ம் ஒயிட் (Tape / Moontop — Warm White)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "தோரணம் (Toran)", "", "", "சீரியல் லைட் (Serial Lights)", 0, "எண் (No)", true, 80, 64], ["Lighting & Decor", "LED டியூப்லைட் & 9W பல்பு (LED Tubelight & 9W Bulb)", "", "", "சூர்யா ரவுண்டு LED டியூப்லைட் (Surya Round LED Tubelight)", 0, "எண் (No)", true, 30, 24], ["Lighting & Decor", "LED டியூப்லைட் & 9W பல்பு (LED Tubelight & 9W Bulb)", "", "", "பழையது / லோக்கல் ரவுண்டு LED டியூப்லைட் (Old / Local Round LED Tubelight)", 0, "எண் (No)", true, 25, 20], ["Lighting & Decor", "LED டியூப்லைட் & 9W பல்பு (LED Tubelight & 9W Bulb)", "", "", "சதுர LED டியூப்லைட் (Square LED Tubelight)", 0, "எண் (No)", true, 30, 24], ["Lighting & Decor", "LED டியூப்லைட் & 9W பல்பு (LED Tubelight & 9W Bulb)", "", "", "மல்டிகலர் RGB LED டியூப்லைட் (Multicolor RGB LED Tubelight)", 0, "எண் (No)", true, 40, 32], ["Lighting & Decor", "LED டியூப்லைட் & 9W பல்பு (LED Tubelight & 9W Bulb)", "", "", "9W RGB பல்பு (9W RGB Bulb)", 0, "எண் (No)", true, 25, 20], ["Lighting & Decor", "LED டியூப்லைட் & 9W பல்பு (LED Tubelight & 9W Bulb)", "", "", "9W வார்ம் ஒயிட் தோரணம் (9W Warm White Toran)", 0, "எண் (No)", true, 100, 80], ["Lighting & Decor", "போல் & கிளாம்ப் (Pole & Clamp)", "", "", "போல் (Pole)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "போல் & கிளாம்ப் (Pole & Clamp)", "", "", "எல் கிளாம்ப் (L Clamp)", 0, "எண் (No)", true, 50, 40], ["Lighting & Decor", "போல் & கிளாம்ப் (Pole & Clamp)", "", "", "ரவுண்டு கிளாம்ப் (Round Clamp)", 0, "எண் (No)", true, 50, 40], ["Lighting & Decor", "போல் & கிளாம்ப் (Pole & Clamp)", "", "", "போஸ்ட் கிளாம்ப் (6 மாடல்) (Post Clamp, 6 Models)", 0, "எண் (No)", true, 50, 40], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 1200W பவர் சப்ளை (SMPS 1200W Power Supply)", 0, "எண் (No)", true, 1000, 800], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 1000W பவர் சப்ளை (SMPS 1000W Power Supply)", 0, "எண் (No)", true, 800, 640], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 800W பவர் சப்ளை (SMPS 800W Power Supply)", 0, "எண் (No)", true, 600, 480], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 800W கூடுதல் (SMPS 800W Extra)", 0, "எண் (No)", true, 600, 480], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 700W பவர் சப்ளை (SMPS 700W Power Supply)", 0, "எண் (No)", true, 550, 440], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 500W சில்வர் (SMPS 500W Silver)", 0, "எண் (No)", true, 500, 400], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 400W சில்வர் (SMPS 400W Silver)", 0, "எண் (No)", true, 400, 320], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 400W பிரவுன் (SMPS 400W Brown)", 0, "எண் (No)", true, 400, 320], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 300W பவர் சப்ளை (SMPS 300W Power Supply)", 0, "எண் (No)", true, 300, 240], ["Lighting & Decor", "SMPS பவர் சப்ளை (SMPS Power Supply)", "", "", "SMPS 200W பவர் சப்ளை (SMPS 200W Power Supply)", 0, "எண் (No)", true, 200, 160], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "ஓம் தட்டி (Om Thatti, Still)", 0, "எண் (No)", true, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "விநாயகர் தட்டி (Vinayagar Thatti, Still)", 0, "எண் (No)", true, 450, 360], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "முருகன் தட்டி (Murugan Thatti, Still)", 0, "எண் (No)", true, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "லிங்கம் சிவன் தட்டி (Lingam Sivan Thatti, Still)", 0, "எண் (No)", true, 450, 360], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "சூலாயுதம் தட்டி (Soolayutham Thatti, Action)", 0, "எண் (No)", true, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "சங்கு, சக்கரம், நாமம் தட்டி (Sangu, Chakkaram, Namam Thatti, Still)", 0, "எண் (No)", true, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "வடமொழி ஓம் தட்டி (Vadamozhi Om Thatti, Action)", 0, "எண் (No)", true, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "பெரிய லிங்கம் சிவன் தட்டி (Periya Lingam Sivan Thatti, Still)", 0, "எண் (No)", true, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "அம்மன் தட்டி — 3 டாப் (Amman Thatti, 3-Top Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "அன்னப்பறவை தட்டி (Annaparavai Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "மயில் அன்னப்பறவை தட்டி (Mayil Annaparavai Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "பறவை தட்டி (Paravai Thatti, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "சரவிளக்கு தட்டி (Saravilakku Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "பெரிய சரவிளக்கு தட்டி (Periya Saravilakku Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "வெள்ளி சரவிளக்கு தட்டி (Velli Saravilakku Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "குத்துவிளக்கு தட்டி (Kuthuvilakku Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "வாழைமரம் தட்டி (Vazhaimaram Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "பாம்பு தட்டி (Paambu Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "சிவன் பாம்பு தண்ணீர் ஊற்றுதல் தட்டி (Sivan Paambu Thanneer Ootruthal, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "தாமரை விளக்கு தட்டி (Thamarai Vilakku Thatti, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "மயில் தட்டி (Mayil Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "மான் தட்டி (Maan Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "பப்பாத்தி தட்டி (Pappathi Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "வெல்கம் தட்டி (Welcome Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஸ்டில் (Still)", "", "பூந்தொட்டி தட்டி (Poothotti Thatti, Still)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "ஜெர்ரி பந்து தட்டுதல் தட்டி (Jerry Panthu Thattuthal, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "கும்பம் தட்டி (Kumbam Thatti, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "யாளி தட்டி (Yali Thatti, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "3 டாப் சக்கரம் — பெருசு (3-Top Chakaram Perusu, Action)", 0, "எண் (No)", true, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "சின்ன சக்கரம் — 3 டாப் (Chinna Chakaram 3-Top, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "6 டாப் சக்கரம் (6-Top Chakaram, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "6 டாப் ஸ்டிரிப் டிசைன் (6-Top Strip Design, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "மல்டி பிக்சல் டிசைன் (Multi Pixel Design, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "யானை தட்டி (Yaanai Thatti, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "ஆக்ஷன் (Action)", "", "சேவல் சண்டை தட்டி (Seval Sandai Thatti, Action)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "பெருமாள் தட்டி (Perumal Panel, Action)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "ஆஞ்சநேயர் தட்டி (Anjaneyar Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "ஆஞ்சநேயர் தட்டி (Anjaneyar Panel, Action)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "அய்யப்பன் தட்டி (Ayyappan Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "அய்யப்பன் தட்டி (Ayyappan Panel, Action)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "காளி தட்டி (Kali Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "காளி தட்டி (Kali Panel, Action)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "மாரியம்மன் தட்டி (Mariamman Panel, Action)", 2, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "சுடலை மாடன் தட்டி (Sudalai Madan Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "கருப்பசாமி தட்டி (Karuppasamy Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "முனீஸ்வரர் தட்டி (Muneeswarar Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "ஓம் தட்டி (Om Panel, Still)", 2, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "ஓம் தட்டி (Om Panel, Action)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "வேல் மயில் தட்டி (Vel Peacock Panel, Still)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "வேல் மயில் தட்டி (Vel Peacock Panel, Action)", 2, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "சூரியன் தட்டி (Sun Panel, Action)", 2, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "சந்திரன் தட்டி (Moon Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "கும்பம் தட்டி (Kumbam Panel, Still)", 2, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "கும்பம் தட்டி (Kumbam Panel, Action)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "தாமரை தட்டி (Lotus Panel, Action)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "விளக்கு தட்டி (Lamp Panel, Still)", 2, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "விளக்கு தட்டி (Lamp Panel, Action)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "ஸ்டார் தட்டி (Star Panel, Action)", 4, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "சக்கரம் தட்டி (Chakram Panel, Action)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "மயில் தட்டி (Peacock Panel, Action)", 2, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "நந்தி தட்டி (Nandi Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "சங்கு தட்டி (Conch Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "நாமம் தட்டி (Namam Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "திருவள்ளுவர் / தமிழ் தட்டி (Thiruvalluvar / Tamil Panel, Still)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "வெல்கம் தட்டி (Welcome Panel, Action)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "பெரிய கோபுரத் தட்டி (டவர்) (Large Gopuram Panel, Tower)", 2, "எண் (No)", false, 1000, 800], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "பெரிய ஆர்ச் தட்டி (Large Arch Panel)", 2, "எண் (No)", false, 1000, 800], ["Lighting & Decor", "சின்ன தட்டி (Small Panel, Still & Action)", "", "", "பெரிய மயில் தட்டி (Large Peacock Panel)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி / டவர் (Large Panel / Tower)", "", "", "பெரிய சிவன் பார்வதி தட்டி (Large Shivan Parvathi Panel)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி / டவர் (Large Panel / Tower)", "", "", "பெரிய முருகன் தட்டி (Large Murugan Panel)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி / டவர் (Large Panel / Tower)", "", "", "பெரிய விநாயகர் தட்டி (Large Vinayagar Panel)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி / டவர் (Large Panel / Tower)", "", "", "பெரிய அம்மன் டவர் (Large Amman Tower)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி / டவர் (Large Panel / Tower)", "", "", "பெரிய மாரியம்மன் தட்டி (Large Mariamman Panel, Action)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி / டவர் (Large Panel / Tower)", "", "", "பெரிய வெல்கம் போர்டு தட்டி (Large Welcome Board Panel)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி / டவர் (Large Panel / Tower)", "", "", "டவர் ஃபிரேம் & சப்போர்ட் (Tower Frame & Support)", 2, "எண் (No)", false, 500, 400], ["Lighting & Decor", "தட்டி சேசர் (Panel Chaser)", "", "", "12 சேனல் தட்டி சேசர் (12 Channel Panel Chaser)", 2, "எண் (No)", false, 400, 320], ["Lighting & Decor", "தட்டி சேசர் (Panel Chaser)", "", "", "16 சேனல் தட்டி சேசர் (16 Channel Panel Chaser)", 2, "எண் (No)", false, 500, 400], ["Lighting & Decor", "தட்டி சேசர் (Panel Chaser)", "", "", "24 சேனல் தட்டி சேசர் (24 Channel Panel Chaser)", 1, "எண் (No)", false, 600, 480], ["Lighting & Decor", "தட்டி சேசர் (Panel Chaser)", "", "", "8 சேனல் தட்டி சேசர் (8 Channel Panel Chaser)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "தட்டி சேசர் (Panel Chaser)", "", "", "4 சேனல் தட்டி சேசர் (4 Channel Panel Chaser)", 2, "எண் (No)", false, 200, 160], ["Lighting & Decor", "தட்டி சேசர் (Panel Chaser)", "", "", "ஆட்டோ சேசர் போர்டு (Auto Chaser Board)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "தட்டி சேசர் (Panel Chaser)", "", "", "DMX / பிக்சல் சேசர் (DMX / Pixel Chaser)", 1, "எண் (No)", false, 500, 400], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "ஸ்டெபிலைசர் (Stabilizer)", 3, "எண் (No)", false, 500, 400], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சுவிட்ச் போர்டு (Switch Board)", 8, "எண் (No)", false, 150, 120], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (பெரியது) (Changeover 3-Phase, Large)", 3, "எண் (No)", false, 400, 320], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (சிறியது) (Changeover 3-Phase, Small)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் சிங்கிள் ஃபேஸ் (Changeover Single Phase)", 1, "எண் (No)", false, 200, 160], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "லைட் ஸ்டாண்ட் (Light Stand)", 0, "எண் (No)", true, 150, 120], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "நைலான் ரோப் (Nylon Rope)", 0, "எண் (No)", true, 50, 40], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "சப்போர்ட் பைப் / ஸ்டே ஒயர் (Support Pipe / Stay Wire)", 0, "எண் (No)", true, 100, 80], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "வட்டை (Vattai, Round Tray)", 11, "பீஸ் (Piece)", false, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "மூடி (Lid)", 11, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "சின்ன கரண்டி (Small Ladle)", 15, "பீஸ் (Piece)", false, 7, 6], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "வாளி (Bucket)", 15, "பீஸ் (Piece)", false, 30, 24], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "பேசன் (Basin)", 5, "பீஸ் (Piece)", false, 40, 32], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "அன்னகரண்டி (Rice Ladle)", 3, "பீஸ் (Piece)", false, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "இரும்பு கரண்டி (Iron Ladle)", 3, "பீஸ் (Piece)", false, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "துடுப்பி (Stirring Paddle)", 2, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "கைக்கப்பு (Pot Gripper)", 4, "பீஸ் (Piece)", false, 15, 12], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "அரிவாள்மனை (Cutting Blade, Aruvamanai)", 4, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "தேங்காய் துருவி (Coconut Grater)", 1, "பீஸ் (Piece)", false, 30, 24], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "இரும்பு சட்டி (Iron Pot, Kadai)", 2, "பீஸ் (Piece)", false, 100, 80], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "அரி கரண்டி (Sieve Ladle)", 1, "பீஸ் (Piece)", false, 25, 20], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "பெரிய அடுப்பு (Large Stove)", 1, "பீஸ் (Piece)", false, 400, 320], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "மிக்ஸி (Mixer Grinder)", 1, "பீஸ் (Piece)", false, 500, 400], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "தண்ணீர் ட்ரம் (Water Drum)", 4, "பீஸ் (Piece)", false, 80, 64], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "தண்ணீர் சக்கு (Water Mug)", 0, "பீஸ் (Piece)", true, 15, 12], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "டீ கேத்தல் (Tea Kettle)", 0, "பீஸ் (Piece)", true, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "இட்லி சட்டி (Idli Pot)", 0, "பீஸ் (Piece)", true, 100, 80], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "சிலிண்டர் (Cylinder)", 0, "பீஸ் (Piece)", true, 200, 160], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "கிரைண்டர் (Grinder)", 0, "பீஸ் (Piece)", true, 500, 400], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "அண்டா (Anda, Large Pot)", 0, "பீஸ் (Piece)", true, 150, 120], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "தோசை அடுப்பு (Dosa Stove)", 0, "பீஸ் (Piece)", true, 300, 240], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "பணியார சட்டி (Paniyaram Pan)", 0, "பீஸ் (Piece)", true, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "இலை வாளி (Leaf Bucket)", 0, "பீஸ் (Piece)", true, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம் (Cooking Utensils)", "", "", "இரும்பு அடுப்பு (Iron Stove)", 0, "பீஸ் (Piece)", true, 250, 200], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள் (Event Items)", "", "", "டேபிள் (Table)", 10, "பீஸ் (Piece)", false, 50, 40], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள் (Event Items)", "", "", "ஸ்டூல் (Stool)", 30, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள் (Event Items)", "", "", "சேர் (Chair)", 50, "பீஸ் (Piece)", false, 10, 8], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள் (Event Items)", "", "", "சிம்மாசனம் (Throne)", 0, "பீஸ் (Piece)", true, 500, 400], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள் (Event Items)", "", "", "ஃபேன் (Fan)", 0, "பீஸ் (Piece)", true, 200, 160], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள் (Event Items)", "", "", "ஏர் கூலர் (Air Cooler)", 0, "பீஸ் (Piece)", true, 400, 320], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள் (Event Items)", "", "", "ஜெனரேட்டர் (Generator)", 0, "பீஸ் (Piece)", true, 4500, 3600]];
+    return raw.map((r, idx) => ({
+        id: "inv_m_" + (idx + 1),
+        code: String(idx + 1).padStart(4, "0"),
         folder: r[0],
         category: r[1],
-        name: r[2],
-        total: r[3],
+        subCat: r[2] || "",
+        brand: r[3] || "",
+        name: r[4],
+        total: r[5],
         out: 0,
-        unitType: r[4],
-        isPending: !!r[5],
-        rate: r[6],
-        companyRate: Math.round(r[6] * 0.8)
+        unitType: r[6] || "பீஸ்",
+        isPending: !!r[7],
+        rate: r[8] || 0,
+        companyRate: r[9] || 0
     }));
 }
 
@@ -8828,13 +8688,13 @@ window.renderNbStockChips = function () {
     const box = $("nb-stock-chips"); if (!box) return;
     const db = loadDB(), q = (nbItemSearch || "").trim().toLowerCase();
     if (q) {
-        const matches = db.inventory.filter(i => i.name.toLowerCase().includes(q) || (i.category || "").toLowerCase().includes(q) || (i.code || "").toLowerCase().includes(q) || String(parseInt(i.code || "0", 10)) === q);
+        const matches = db.inventory.filter(i => i.name.toLowerCase().includes(q) || (i.category || "").toLowerCase().includes(q) || (i.subCat || "").toLowerCase().includes(q) || (i.brand || "").toLowerCase().includes(q) || (i.code || "").toLowerCase().includes(q) || String(parseInt(i.code || "0", 10)) === q);
         const omMatches = (db.outsideMaterials || []).filter(m => (m.name + " " + m.vendorName + " " + m.category).toLowerCase().includes(q));
         if (!matches.length && !omMatches.length) {
             box.innerHTML = `<div class="muted">பொருட்கள் எதுவும் இல்லை.</div>`;
             return;
         }
-        const invHtml = matches.map(i => `<button type="button" class="chip" onclick="addInvItem('${sid(i.id)}')">${getNsrItemIcon(i.name,14)} + ${i.code ? esc(i.code) + " - " : ""}${esc(i.name)} (₹${i.rate})</button>`).join("");
+        const invHtml = matches.map(i => `<button type="button" class="chip" onclick="addInvItem('${sid(i.id)}')">${getNsrItemIcon(i.name,14)}${getNsrColorDots(i.name,10)} + ${i.code ? esc(i.code) + " - " : ""}${esc(nsrDisplayName(i.name))} (₹${i.rate})</button>`).join("");
         const omHtml = omMatches.map(m => `<button type="button" class="chip" style="background:#fff7ed;border-color:#fdba74;color:#c2410c;" onclick="addOutsideDraftItem('${sid(m.id)}')">🔄 ${esc(m.name)} (${esc(m.vendorName)})${(m.supplierRate || 0) > 0 ? ` • ₹${m.supplierRate}` : ""}</button>`).join("");
         box.innerHTML = `<div class="chip-wrap">${invHtml}${omHtml}</div>`;
         return;
@@ -8860,7 +8720,7 @@ window.renderNbStockChips = function () {
     const openedHtml = cats.filter(c => openNbCats[c]).map(cat => `
         <div style="background:var(--bg-main);border:1px solid var(--border-light);border-radius:10px;padding:8px;margin-bottom:6px;">
             <div style="font-size:11px;font-weight:800;color:var(--primary-deep);margin-bottom:4px;">📁 ${esc(cat)}</div>
-            <div class="chip-wrap" style="margin-bottom:0;">${invByCat[cat].map(i => `<button type="button" class="chip" onclick="addInvItem('${sid(i.id)}')">${getNsrItemIcon(i.name,14)} ${esc(i.name)} (₹${i.rate})</button>`).join("")}</div>
+            <div class="chip-wrap" style="margin-bottom:0;">${invByCat[cat].map(i => `<button type="button" class="chip" onclick="addInvItem('${sid(i.id)}')">${getNsrItemIcon(i.name,14)}${getNsrColorDots(i.name,10)} ${esc(nsrDisplayName(i.name))} (₹${i.rate})</button>`).join("")}</div>
         </div>`).join("");
 
     const omByVendor = {};
@@ -8880,7 +8740,7 @@ window.renderNbStockChips = function () {
         omOpened = omVendors.filter(v => openNbOmVendors[v]).map(v => `
             <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px;margin-bottom:6px;">
                 <div style="font-size:11.5px;font-weight:800;color:#c2410c;margin-bottom:5px;">🏪 ${esc(v)}</div>
-                <div class="chip-wrap">${omByVendor[v].map(m => `<button type="button" class="chip" onclick="addOutsideDraftItem('${sid(m.id)}')">${getNsrItemIcon(m.name,14)} ${esc(m.name)}${(m.supplierRate || 0) > 0 ? ` (₹${m.supplierRate})` : ""}</button>`).join("")}</div>
+                <div class="chip-wrap">${omByVendor[v].map(m => `<button type="button" class="chip" onclick="addOutsideDraftItem('${sid(m.id)}')">${getNsrItemIcon(m.name,14)}${getNsrColorDots(m.name,10)} ${esc(nsrDisplayName(m.name))}${(m.supplierRate || 0) > 0 ? ` (₹${m.supplierRate})` : ""}</button>`).join("")}</div>
             </div>`).join("");
     }
     box.innerHTML = btns + openedHtml + omBtns + omOpened;
@@ -9340,7 +9200,7 @@ window.renderDraft = function () {
                     return `
                     <div class="bill-item-row" style="flex-direction:column;align-items:stretch;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                            <b class="notranslate" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${getNsrItemIcon(it.name,16)} ${rowNo + 1}. ${esc(it.name)} ${it.rate === 0 ? `<span class="badge badge-blue">🔌 Incl. (₹0)</span>` : ""}${it.isLot ? `<span class="badge badge-amber">📦 Lot</span>` : ""}${it.isOutside ? `<span class="badge badge-amber">🔄 ${esc(it.outsideVendor)} (₹${it.outsideCost})</span>` : ""}</b>
+                            <b class="notranslate" style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${getNsrItemIcon(it.name,16)}${getNsrColorDots(it.name,10)} ${rowNo + 1}. ${esc(nsrDisplayName(it.name))} ${it.rate === 0 ? `<span class="badge badge-blue">🔌 Incl. (₹0)</span>` : ""}${it.isLot ? `<span class="badge badge-amber">📦 Lot</span>` : ""}${it.isOutside ? `<span class="badge badge-amber">🔄 ${esc(it.outsideVendor)} (₹${it.outsideCost})</span>` : ""}</b>
                             <button class="btn btn-red-soft" onclick="removeDraft(${i})">✕</button>
                         </div>
                         <div class="item-edit">
@@ -9977,10 +9837,10 @@ function formatBillWAText(b) {
     const hasPkg = Array.isArray(b.pkgLines) && b.pkgLines.length > 0;
     const pkgTxt = hasPkg ? "\n------------------\n📦 *பேக்கேஜ் விவரம்:*\n" + b.pkgLines.map(pl => `• ${pl.label || "வாடகை"} : ₹${pl.amount}`).join("\n") : "";
     const itemsTxt = mergeCustomerBillItems(b.items, b.days, hasPkg).map((it, i) => {
-        if (hasPkg) return `${i + 1}. ${it.name} : ${it.qty}`;
+        if (hasPkg) return `${i + 1}. ${nsrBillName(it.name)} : ${it.qty}`;
         const dU = (it.itemDays && it.itemDays > 0) ? it.itemDays : b.days;
         const dt = it.datesNote ? ` [${it.datesNote}]` : "";
-        return `${i + 1}. ${it.name} (${it.qty} × ₹${it.rate} × ${dU}நாள்)${dt}`;
+        return `${i + 1}. ${nsrBillName(it.name)} (${it.qty} × ₹${it.rate} × ${dU}நாள்)${dt}`;
     }).join("\n");
     return `*🔊 NEW SELVAM RADIOS - MUTHANENTHAL*\n` +
         `🧾 பில் எண்: *${b.billNo}*\n` +
@@ -10080,8 +9940,8 @@ window.buildYellowPkgRows = function (b) {
         const nm = String(it.name || "").trim();
         const q = Number(it.qty || 0);
         const a = amtOf(it);
-        if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|sound|mic|speaker|amp)/i.test(nm)) addGrp("🔊 மைக் செட்", q, a, false);
-        else if (/(லைட்|சீரியல்|தோரணம்|led|போகஸ்|light|decor)/i.test(nm)) addGrp("💡 லைட்டிங்", q, a, false);
+        if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|பாக்ஸ்|எல்எம்டி|lmt|கிராஸ்ஓவர்|ஸ்பிளிட்டர்|லேப்டாப்|டேப்|லீட்|பின்|பேபி ஸ்டாண்ட்|sound|mic|speaker|amp)/i.test(nm)) addGrp("🔊 மைக் செட்", q, a, false);
+        else if (/(லைட்|சீரியல்|தோரணம்|தட்டி|பல்பு|சேசர்|smps|போல்|கிளாம்ப்|ஸ்டெபிலைசர்|சுவிட்ச்|சேஞ்ச்ஓவர்|நைலான்|led|போகஸ்|light|decor)/i.test(nm)) addGrp("💡 லைட்டிங்", q, a, false);
         else if (/அடுப்பு/i.test(nm)) addGrp("அடுப்பு", q, a, false);
         else if (/மிக்ஸி|mixi/i.test(nm)) addGrp("மிக்ஸி", q, a, false);
         else if (/சேர்|chair/i.test(nm)) addGrp("சேர்", q, a, false);
@@ -10118,12 +9978,12 @@ window.viewBill = function (id, mode = "full") {
         const dU = (it.itemDays && it.itemDays > 0) ? it.itemDays : b.days;
         const custLine = (it.lineTotal !== undefined) ? it.lineTotal : (it.qty * it.rate * dU);
         const dt = it.datesNote ? `<div style="font-size:10px;color:#0369a1;">📅 ${esc(it.datesNote)} (${dU} நாள்)</div>` : (it.itemDays > 0 ? `<div style="font-size:10px;color:#0369a1;">(${dU} நாள்)</div>` : "");
-        if (isPkg) return `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(it.name)}${dt}</td><td style="text-align:center;font-weight:700;">${it.qty}</td></tr>`;
+        if (isPkg) return `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(nsrBillName(it.name))}${dt}</td><td style="text-align:center;font-weight:700;">${it.qty}</td></tr>`;
         if (isNsr) {
             const sc = it.isOutside ? (it.outsideCost || 0) : 0;
-            return `<tr><td>${i + 1}. ${esc(it.name)}${it.isOutside ? ` <span style="font-size:10px;color:#c2410c;">(${esc(it.outsideVendor || "வெளி")})</span>` : ""}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">₹${custLine}</td><td style="text-align:right;color:#dc2626;">₹${sc}</td><td style="text-align:right;font-weight:700;color:#059669;">₹${custLine - sc}</td></tr>`;
+            return `<tr><td>${i + 1}. ${esc(nsrBillName(it.name))}${it.isOutside ? ` <span style="font-size:10px;color:#c2410c;">(${esc(it.outsideVendor || "வெளி")})</span>` : ""}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">₹${custLine}</td><td style="text-align:right;color:#dc2626;">₹${sc}</td><td style="text-align:right;font-weight:700;color:#059669;">₹${custLine - sc}</td></tr>`;
         }
-        return `<tr><td>${i + 1}. ${esc(it.name)}${dt}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">₹${it.rate}</td><td style="text-align:right;font-weight:700;">₹${custLine}</td></tr>`;
+        return `<tr><td>${i + 1}. ${esc(nsrBillName(it.name))}${dt}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">₹${it.rate}</td><td style="text-align:right;font-weight:700;">₹${custLine}</td></tr>`;
     }).join("");
 
     const bNoEsc = String(b.billNo || "").trim().replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
@@ -10216,7 +10076,7 @@ window.viewBill = function (id, mode = "full") {
                         const pAmt = cAmt - oAmt;
                         gCust += cAmt; gOut += oAmt;
                         return `<tr>
-                            <td>${idx + 1}. ${esc(it.name)}</td>
+                            <td>${idx + 1}. ${esc(nsrBillName(it.name))}</td>
                             <td style="text-align:center;">${it.qty}</td>
                             <td style="text-align:right;">${cAmt > 0 ? cAmt : "-"}</td>
                             <td style="text-align:right;color:#c2410c;">${oAmt > 0 ? oAmt : "-"}</td>
@@ -11106,7 +10966,7 @@ function renderInventory(el) {
                     const srcTags = Array.from(it.sources).map(s => `<span class="badge ${s === "NSR" ? "badge-blue" : "badge-amber"}" style="font-size:9.5px;">${esc(s)}</span>`).join(" ");
                     return `<div class="list-card" style="padding:8px 10px;margin-bottom:6px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-                            <b style="display:inline-flex;align-items:center;gap:6px;">${getNsrItemIcon(it.name,17)} ${esc(it.name)}</b>
+                            <b style="display:inline-flex;align-items:center;gap:6px;">${getNsrItemIcon(it.name,17)}${getNsrColorDots(it.name,10)} ${esc(nsrDisplayName(it.name))}</b>
                             <div>${srcTags}</div>
                         </div>
                         <div style="display:flex;gap:6px;align-items:flex-end;">
@@ -11226,8 +11086,8 @@ function renderInventory(el) {
             </div>` +
             sortItemsByPreset(vByCat[curOmCat]).map(m => `<div class="list-card" data-lp-type="outside_mat" data-lp-id="${sid(m.id)}" style="padding:9px 11px;margin-bottom:6px;border-left:4px solid #ea580c;"><div class="list-top" style="align-items:center;">
                 <div style="display:flex;gap:8px;align-items:center;min-width:0;flex:1;">
-                    ${getNsrItemIcon(m.name, 20)}
-                    <div><b class="notranslate">${esc(m.name)}</b>${isAdmin() ? `<div class="muted" style="font-size:11.5px;">கடை ரேட்: <b>₹${m.supplierRate || 0}</b></div>` : ""}</div>
+                    ${getNsrItemIcon(m.name, 20)}${getNsrColorDots(m.name, 10)}
+                    <div><b class="notranslate">${esc(nsrDisplayName(m.name))}</b>${isAdmin() ? `<div class="muted" style="font-size:11.5px;">கடை ரேட்: <b>₹${m.supplierRate || 0}</b></div>` : ""}</div>
                 </div>
                 ${isAdmin() ? `<div style="display:flex;gap:4px;"><button class="btn btn-soft btn-sm" onclick="openUniEdit('outside_mat','${sid(m.id)}')">✏️</button><button class="btn btn-red-soft btn-sm" onclick="delOutsideMat('${sid(m.id)}')">🗑️</button></div>` : ""}
             </div></div>`).join("");
@@ -11290,12 +11150,12 @@ function renderInventory(el) {
         return `<div class="list-card" data-lp-type="inventory" data-lp-id="${safeId}" style="padding:10px 12px;margin-bottom:7px;border-left:4px solid ${isPend ? "#f59e0b" : (low ? "#dc2626" : "var(--primary)")};">
             <div class="list-top" style="align-items:center;">
                 <div style="display:flex;gap:9px;align-items:center;min-width:0;flex:1;">
-                    <div style="flex-shrink:0;">${getNsrItemIcon(i.name, 22)}</div>
+                    <div style="flex-shrink:0;display:inline-flex;align-items:center;gap:4px;">${getNsrItemIcon(i.name, 22)}${getNsrColorDots(i.name, 11)}</div>
                     <div style="min-width:0;flex:1;">
                         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                             <span class="badge badge-blue" style="font-size:10px;">${esc(i.code || "0001")}</span>
                             <b class="notranslate" style="font-size:13.5px;">${esc(i.name)}</b>
-                            ${i.unitType && i.unitType !== "பீஸ்" ? `<span class="badge badge-amber" style="font-size:9.5px;">${esc(i.unitType)}</span>` : ""}
+                            ${i.brand ? `<span class="badge badge-amber" style="font-size:9.5px;">🏷️ ${esc(i.brand)}</span>` : ""}${i.unitType && i.unitType !== "பீஸ்" ? `<span class="badge badge-amber" style="font-size:9.5px;">${esc(i.unitType)}</span>` : ""}
                         </div>
                         <div class="muted" style="font-size:11.5px;margin-top:2px;">
                             ${isPend ? `<span class="badge badge-amber" style="font-size:10px;">⏳ Pending (Qty சேர்)</span>` : `மொத்தம்: <b>${i.total}</b> ${esc(i.unitType || "பீஸ்")} | வெளியே: <b>${i.out}</b> | இருப்பு: <b style="color:${low ? "#dc2626" : "#059669"};">${av}</b>`}
@@ -12138,19 +11998,20 @@ window.importInventoryExcel = async function (inp) {
                 if (!nm) return;
                 const folder = String(r["Headline (Folder)"] || r["Headline"] || defFolder).trim() || defFolder;
                 const cat = String(r["Category"] || "பொது").trim() || "பொது";
-                const subCat = String(r["Sub-Category / Brand"] || r["Sub-Category"] || "").trim();
+                const subCat = String(r["Sub-Category"] || r["Sub-Category / Brand"] || "").trim();
+                const brand = String(r["Brand"] || "").trim();
                 const unit = String(r["Unit"] || r["Unit (அலகு)"] || "பீஸ்").trim() || "பீஸ்";
                 const tot = Math.max(0, Math.floor(Number(r["Total Qty"] || r["Total Qty (மொத்த ஸ்டாக்)"] || 0) || 0));
                 const cr = Math.max(0, Number(r["Customer Rate ₹"] || r["Customer Rate"] || 0) || 0);
                 const compR = Math.max(0, Number(r["Company Rate ₹"] || r["Company Rate"] || 0) || 0);
                 const ex = db.inventory.find(x => String(x.name||"").trim().toLowerCase() === nm.toLowerCase());
                 if (ex) {
-                    ex.folder = folder; ex.category = cat; ex.subCat = subCat; ex.unitType = unit;
+                    ex.folder = folder; ex.category = cat; ex.subCat = subCat; ex.brand = brand; ex.unitType = unit;
                     ex.total = Math.max(ex.out || 0, tot); ex.isPending = (tot === 0);
                     ex.rate = cr; ex.companyRate = compR;
                     invUpd++;
                 } else {
-                    db.inventory.push({ id: uid("inv"), code: String(db.inventory.length + 1).padStart(4, "0"), folder, category: cat, subCat, name: nm, unitType: unit, total: tot, out: 0, isPending: (tot === 0), rate: cr, companyRate: compR });
+                    db.inventory.push({ id: uid("inv"), code: String(db.inventory.length + 1).padStart(4, "0"), folder, category: cat, subCat, brand, name: nm, unitType: unit, total: tot, out: 0, isPending: (tot === 0), rate: cr, companyRate: compR });
                     invAdded++;
                 }
             });
@@ -12235,8 +12096,32 @@ window.loadCleanMasterInventory = function () {
     if (!isAdmin()) return;
     if (!ask("⚠️ பழைய/புதிய பொருட்கள் கலக்காமல், உங்கள் மாஸ்டர் இன்வென்டரி பட்டியலை முழுமையாக லோட் செய்யவா? (தற்போதைய இன்வென்டரி பட்டியல் மாற்றப்படும்)")) return;
     const db = loadDB();
-    db.inventory = buildMasterInventory();
-    window._invFolder = ""; window._invCat = "";
+    const oldOutByName = {};
+    (db.inventory || []).forEach(x => {
+        const k = String(x.name || "").trim().toLowerCase();
+        if (k && Number(x.out) > 0) oldOutByName[k] = Math.max(oldOutByName[k] || 0, Number(x.out) || 0);
+    });
+    const freshInv = buildMasterInventory();
+    freshInv.forEach(it => {
+        const k = String(it.name || "").trim().toLowerCase();
+        const kShort = k.split("(")[0].trim();
+        const matchedOut = oldOutByName[k] || Object.entries(oldOutByName).find(([ok]) => ok === kShort || ok.startsWith(kShort + " "))?.[1] || 0;
+        if (matchedOut > 0) {
+            it.out = matchedOut;
+            it.total = Math.max(it.total, matchedOut);
+            it.isPending = false;
+        }
+    });
+    db.inventory = freshInv;
+    (db.bills || []).forEach(b => {
+        if (!b || b.status === "returned" || b.status === "Cancelled") return;
+        (b.items || []).forEach(bit => {
+            const bk = String(bit.name || "").trim().toLowerCase();
+            const match = freshInv.find(fi => String(fi.name || "").toLowerCase() === bk || String(fi.name || "").toLowerCase().startsWith(bk + " ("));
+            if (match) bit.invId = match.id;
+        });
+    });
+    window._invFolder = ""; window._invCat = ""; window._invSubCat = ""; window._invBrand = "";
     logAct(db, "மாஸ்டர் இன்வென்டரி லோட்", db.inventory.length + " பொருட்கள்");
     saveDB(db);
     showToast("✅ மாஸ்டர் இன்வென்டரி (" + db.inventory.length + " பொருட்கள்) லோட் ஆனது!");
