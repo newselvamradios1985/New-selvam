@@ -13333,29 +13333,54 @@ window.delInv = function (id) {
 
 /* Events (WITH CUSTOMER NAME & PHONE) */
 window.evPageTab = window.evPageTab || "bookings";
+window.evVillageQuery = window.evVillageQuery || "";
 window.setEvPageTab = function (t) {
     window.evPageTab = t || "bookings";
     renderEvents($("app-view"));
 };
 
+window.nsrRemoveDynModal = function (id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+};
+
+window.nsrOpenDynModal = function (id, innerHtml, maxW) {
+    window.nsrRemoveDynModal(id);
+    const wrap = document.createElement("div");
+    wrap.id = id;
+    wrap.className = "modal-backdrop open";
+    wrap.style.display = "flex";
+    wrap.style.zIndex = "99990";
+    wrap.innerHTML = `<div class="modal-box" style="max-width:${maxW || 460}px;max-height:88vh;overflow-y:auto;">${innerHtml}</div>`;
+    wrap.addEventListener("click", (ev) => {
+        if (ev.target === wrap) window.nsrRemoveDynModal(id);
+    });
+    document.body.appendChild(wrap);
+};
+
 window.addRegularFunction = function () {
     const title = ($("rf-title")?.value || "").trim();
+    const place = ($("rf-place")?.value || "").trim();
+    const month = ($("rf-month")?.value || "").trim();
     const eventType = ($("rf-evtype")?.value || "").trim();
     const itemsRaw = ($("rf-items-txt")?.value || "").trim();
     const note = ($("rf-note")?.value || "").trim();
-    if (!title) return showToast("⚠️ நிகழ்ச்சி தலைப்பு (உதா: கொம்பு கரந்தல் முளப்பாரி) தேவை!");
+    if (!title) return showToast("⚠️ நிகழ்ச்சி தலைப்பு (உதா: கொம்புக்காரனேந்தல் முளைப்பாரி) தேவை!");
     const items = nsrParseBulkItemsText(itemsRaw).map(x => ({ name: x.name, qty: x.qty, note: "" }));
     const db = loadDB();
     db.regularFunctions = db.regularFunctions || [];
     db.regularFunctions.unshift({
         id: uid("rf"),
         title,
+        place,
+        month,
         eventType,
         items,
         note,
         updatedAt: Date.now()
     });
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     showToast("⭐ ரெகுலர் ஃபங்ஷன் சேமிக்கப்பட்டது!");
     renderEvents($("app-view"));
 };
@@ -13371,6 +13396,7 @@ window.addItemToRegularFunction = function (rfId) {
     parsed.forEach(p => rf.items.push({ name: p.name, qty: p.qty, note: "" }));
     rf.updatedAt = Date.now();
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     if (inp) inp.value = "";
     showToast(`✅ ${parsed.length} பொருள் சேர்க்கப்பட்டது!`);
     renderEvents($("app-view"));
@@ -13383,6 +13409,7 @@ window.delRegularFunctionItem = function (rfId, idx) {
     rf.items.splice(idx, 1);
     rf.updatedAt = Date.now();
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     renderEvents($("app-view"));
 };
 
@@ -13391,7 +13418,243 @@ window.delRegularFunction = function (rfId) {
     const db = loadDB();
     db.regularFunctions = (db.regularFunctions || []).filter(x => x.id !== rfId);
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     showToast("🗑️ நீக்கப்பட்டது!");
+    renderEvents($("app-view"));
+};
+
+window.openRegularViewModal = function (rfId) {
+    const db = loadDB();
+    const rf = (db.regularFunctions || []).find(x => sid(x.id) === String(rfId));
+    if (!rf) return;
+    const items = rf.items || [];
+    const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">⭐ ${esc(rf.title)}</strong>
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rf-view-modal')">✕</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            ${rf.place ? `<span style="background:#eef2ff;color:#3730a3;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">📍 ${esc(rf.place)}</span>` : ""}
+            ${rf.month ? `<span style="background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">🗓️ ${esc(rf.month)}</span>` : ""}
+            ${rf.eventType ? `<span style="background:#ecfdf5;color:#065f46;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">🎪 ${esc(rf.eventType)}</span>` : ""}
+        </div>
+        ${rf.note ? `<div style="background:var(--bg-soft);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;white-space:pre-wrap;">📝 ${esc(rf.note)}</div>` : ""}
+        <div style="background:var(--bg-soft);border-radius:8px;padding:9px 10px;margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:6px;">📦 தேவையான பொருட்கள் (${items.length})</div>
+            ${items.length === 0 ? `<div class="muted" style="font-size:12px;">பொருட்கள் இன்னும் சேர்க்கவில்லை.</div>` :
+                items.map((it, i) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border-light);font-size:12.5px;"><span>${i + 1}. <b>${esc(it.name)}</b></span><span style="font-weight:800;">× ${esc(it.qty)}</span></div>`).join("")}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rf-view-modal');openRegularEditModal('${sid(rf.id)}')">✏️ திருத்து</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="nsrRemoveDynModal('rf-view-modal');sendRegularFunctionToBill('${sid(rf.id)}')">🧾 பில்லுக்கு அனுப்பு</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="shareRegularFunctionWA('${sid(rf.id)}')">📲 WhatsApp</button>
+        </div>`;
+    nsrOpenDynModal("rf-view-modal", html, 460);
+};
+
+window.shareRegularFunctionWA = function (rfId) {
+    const db = loadDB();
+    const rf = (db.regularFunctions || []).find(x => sid(x.id) === String(rfId));
+    if (!rf) return;
+    const lines = [
+        `*⭐ ${rf.title}*`,
+        rf.place ? `📍 ஊர்: ${rf.place}` : "",
+        rf.month ? `🗓️ மாதம்: ${rf.month}` : "",
+        rf.eventType ? `🎪 வகை: ${rf.eventType}` : "",
+        rf.note ? `📝 குறிப்பு: ${rf.note}` : "",
+        (rf.items && rf.items.length) ? `\n📦 *பொருட்கள் (${rf.items.length}):*\n` + rf.items.map((it, i) => `${i + 1}. ${it.name} × ${it.qty}`).join("\n") : ""
+    ].filter(Boolean).join("\n");
+    if (typeof CommonShare !== "undefined" && CommonShare.openPDFModal) {
+        CommonShare.openPDFModal({
+            docTitle: "Regular_" + rf.title,
+            subTitle: "REGULAR ANNUAL FUNCTION",
+            htmlContent: `<div style="font-size:13px;line-height:1.7;"><b>${esc(rf.title)}</b><br>${rf.place ? `📍 ${esc(rf.place)}<br>` : ""}${rf.month ? `🗓️ ${esc(rf.month)}<br>` : ""}${rf.note ? `📝 ${esc(rf.note)}<br>` : ""}<hr>${(rf.items || []).map((it, i) => `${i + 1}. ${esc(it.name)} × ${esc(it.qty)}`).join("<br>")}</div>`,
+            whatsappText: lines
+        });
+    } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(lines), "_blank");
+    }
+};
+
+window.openRegularEditModal = function (rfId) {
+    const db = loadDB();
+    const rf = (db.regularFunctions || []).find(x => sid(x.id) === String(rfId));
+    if (!rf) return;
+    const itemsTxt = (rf.items || []).map(it => `${it.name} - ${it.qty}`).join("\n");
+    const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">✏️ ரெகுலர் ஃபங்ஷன் திருத்து</strong>
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rf-edit-modal')">✕</button>
+        </div>
+        <div class="form-group"><label class="form-label">நிகழ்ச்சி தலைப்பு *</label><input type="text" id="rf-ed-title" class="form-input" value="${esc(rf.title || "")}"></div>
+        <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">📍 ஊர் / இடம்</label><input type="text" id="rf-ed-place" class="form-input" value="${esc(rf.place || "")}" placeholder="உதா: முத்தனேந்தல்"></div>
+            <div class="form-group"><label class="form-label">🗓️ மாதம் / தேதி</label><input type="text" id="rf-ed-month" class="form-input" value="${esc(rf.month || "")}" placeholder="உதா: ஆவணி 12 / மே"></div>
+        </div>
+        <div class="form-group"><label class="form-label">🎪 நிகழ்ச்சி வகை</label><select id="rf-ed-evtype" class="form-select"><option value="">-- தேர்வு --</option>${(window.NSR_EVENT_TYPES || []).map(ev => `<option value="${esc(ev)}" ${rf.eventType === ev ? "selected" : ""}>${esc(ev)}</option>`).join("")}</select></div>
+        <div class="form-group"><label class="form-label">📦 பொருட்கள் லிஸ்ட் (வரிக்கு ஒன்று: பொருள் - எண்ணிக்கை)</label><textarea id="rf-ed-items" class="form-input" rows="5">${esc(itemsTxt)}</textarea></div>
+        <div class="form-group"><label class="form-label">📝 குறிப்பு</label><textarea id="rf-ed-note" class="form-input" rows="2">${esc(rf.note || "")}</textarea></div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary btn-full" onclick="saveRegularEditModal('${sid(rf.id)}')">💾 சேமி</button>
+            <button type="button" class="btn btn-soft" onclick="nsrRemoveDynModal('rf-edit-modal')">ரத்து</button>
+        </div>`;
+    nsrOpenDynModal("rf-edit-modal", html, 460);
+};
+
+window.saveRegularEditModal = function (rfId) {
+    const title = ($("rf-ed-title")?.value || "").trim();
+    if (!title) return showToast("⚠️ தலைப்பு தேவை!");
+    const db = loadDB();
+    const rf = (db.regularFunctions || []).find(x => sid(x.id) === String(rfId));
+    if (!rf) return;
+    rf.title = title;
+    rf.place = ($("rf-ed-place")?.value || "").trim();
+    rf.month = ($("rf-ed-month")?.value || "").trim();
+    rf.eventType = ($("rf-ed-evtype")?.value || "").trim();
+    rf.note = ($("rf-ed-note")?.value || "").trim();
+    const rawItems = ($("rf-ed-items")?.value || "").trim();
+    rf.items = rawItems ? nsrParseBulkItemsText(rawItems).map(x => ({ name: x.name, qty: x.qty, note: "" })) : [];
+    rf.updatedAt = Date.now();
+    saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
+    nsrRemoveDynModal("rf-edit-modal");
+    showToast("✅ ரெகுலர் ஃபங்ஷன் அப்டேட் செய்யப்பட்டது!");
+    renderEvents($("app-view"));
+};
+
+window.nsrParseRegularQuickPaste = function (rawText) {
+    const txt = String(rawText || "").replace(/\r\n/g, "\n").trim();
+    if (!txt) return [];
+    // 1. Try JSON first (single object or array)
+    if (txt.startsWith("{") || txt.startsWith("[")) {
+        try {
+            const parsed = JSON.parse(txt);
+            const arr = Array.isArray(parsed) ? parsed : [parsed];
+            return arr.map(o => ({
+                title: String(o.title || o.name || o.headline || "").trim(),
+                place: String(o.place || o.village || o.location || "").trim(),
+                month: String(o.month || o.date || o.schedule || "").trim(),
+                eventType: String(o.eventType || o.type || "").trim(),
+                note: String(o.note || o.notes || o.desc || "").trim(),
+                items: Array.isArray(o.items) ? o.items.map(it => {
+                    if (typeof it === "string") {
+                        const p = nsrParseBulkItemsText(it)[0];
+                        return p ? { name: p.name, qty: p.qty, note: "" } : { name: it.trim(), qty: 1, note: "" };
+                    }
+                    return { name: String(it.name || "").trim(), qty: Math.max(1, num(it.qty, 1)), note: String(it.note || "") };
+                }).filter(x => x.name) : nsrParseBulkItemsText(String(o.itemsText || "")).map(x => ({ name: x.name, qty: x.qty, note: "" }))
+            })).filter(x => x.title);
+        } catch (e) {}
+    }
+    // 2. Human-readable key-value blocks separated by --- or ===
+    const blocks = txt.split(/\n\s*(?:---+|===+)\s*\n/).map(b => b.trim()).filter(Boolean);
+    const out = [];
+    blocks.forEach(block => {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        const rec = { title: "", place: "", month: "", eventType: "", note: "", items: [] };
+        let inItems = false;
+        const itemLines = [];
+        lines.forEach(ln => {
+            const m = ln.match(/^([^:：]+)[:：]\s*(.*)$/);
+            if (m) {
+                const k = m[1].trim().toLowerCase();
+                const v = m[2].trim();
+                if (/^(தலைப்பு|நிகழ்ச்சி|title|event|name|headline)$/.test(k)) { rec.title = v; inItems = false; return; }
+                if (/^(ஊர்|இடம்|place|village|location)$/.test(k)) { rec.place = v; inItems = false; return; }
+                if (/^(மாதம்|தேதி|நாள்|month|date|time|schedule)$/.test(k)) { rec.month = v; inItems = false; return; }
+                if (/^(வகை|நிகழ்ச்சி வகை|type|eventtype|category)$/.test(k)) { rec.eventType = v; inItems = false; return; }
+                if (/^(குறிப்பு|விவரம்|note|notes|desc)$/.test(k)) { rec.note = rec.note ? (rec.note + "\n" + v) : v; inItems = false; return; }
+                if (/^(சாமான்கள்|பொருட்கள்|items|list)$/.test(k)) {
+                    inItems = true;
+                    if (v) itemLines.push(v);
+                    return;
+                }
+            }
+            if (inItems) {
+                itemLines.push(ln);
+            } else if (!rec.title) {
+                rec.title = ln.replace(/^[⭐•*\-\d.)\s]+/, "").trim();
+            } else if (/^[-•*\d]/.test(ln) || /\s[x×-]\s*\d+/i.test(ln)) {
+                itemLines.push(ln);
+            } else {
+                rec.note = rec.note ? (rec.note + "\n" + ln) : ln;
+            }
+        });
+        if (itemLines.length) {
+            rec.items = nsrParseBulkItemsText(itemLines.join("\n")).map(x => ({ name: x.name, qty: x.qty, note: "" }));
+        }
+        if (rec.title) out.push(rec);
+    });
+    return out;
+};
+
+window.openRegularQuickPasteModal = function () {
+    const sample = `தலைப்பு: மேட்டுமடை முளைப்பாரி திருவிழா\nஊர்: மேட்டுமடை\nமாதம்: ஆவணி 12 (7 நாட்கள்)\nவகை: கோவில் திருவிழா\nகுறிப்பு: டெய்லி ஆபரேட்டர் மைக், ரோடு சீரியல் + T-Light\nசாமான்கள்:\nரேடியோ செட் - 1\nT-Light - 20`;
+    const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:15px;">📋 Quick Paste (ரெகுலர் இறக்குமதி)</strong>
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rf-qp-modal')">✕</button>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-bottom:8px;">சாட்டில் நான் தரும் பார்மட்டை அப்படியே Copy செய்து கீழே Paste பண்ணி <b>சேமி</b> அழுத்தினால் உடனே ரெகுலர் கார்டுல ஷோ ஆகும்.</div>
+        <div class="form-group">
+            <textarea id="rf-qp-input" class="form-input" rows="8" placeholder="${esc(sample)}"></textarea>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyRegularQuickPaste()">✅ சேமி &amp; காட்டு</button>
+            <button type="button" class="btn btn-soft" onclick="previewRegularQuickPaste()">👁️ Preview</button>
+        </div>
+        <div id="rf-qp-preview" style="display:none;background:var(--bg-soft);border-radius:8px;padding:8px 10px;font-size:12px;"></div>`;
+    nsrOpenDynModal("rf-qp-modal", html, 470);
+    setTimeout(() => { if ($("rf-qp-input")) $("rf-qp-input").focus(); }, 40);
+};
+
+window.previewRegularQuickPaste = function () {
+    const parsed = nsrParseRegularQuickPaste($("rf-qp-input")?.value || "");
+    const box = $("rf-qp-preview");
+    if (!box) return;
+    box.style.display = "block";
+    if (!parsed.length) {
+        box.innerHTML = `<span style="color:#b91c1c;font-weight:700;">⚠️ பார்மட் புரியவில்லை. குறைந்தது 'தலைப்பு:' இருக்க வேண்டும்.</span>`;
+        return;
+    }
+    box.innerHTML = `<div style="font-weight:800;margin-bottom:4px;">✅ ${parsed.length} நிகழ்ச்சி தயாராக உள்ளது:</div>` +
+        parsed.map((r, i) => `<div style="padding:4px 0;border-bottom:1px dashed var(--border-light);"><b>${i + 1}. ${esc(r.title)}</b> ${r.place ? `(${esc(r.place)})` : ""} ${r.month ? `• ${esc(r.month)}` : ""} — 📦 ${r.items.length} பொருட்கள்</div>`).join("");
+};
+
+window.applyRegularQuickPaste = function () {
+    const parsed = nsrParseRegularQuickPaste($("rf-qp-input")?.value || "");
+    if (!parsed.length) return showToast("⚠️ சரியான பார்மட்டை Paste செய்யவும்!");
+    const db = loadDB();
+    db.regularFunctions = db.regularFunctions || [];
+    let added = 0, updated = 0;
+    parsed.forEach(r => {
+        const existing = db.regularFunctions.find(x => String(x.title || "").trim().toLowerCase() === r.title.toLowerCase());
+        if (existing) {
+            if (r.place) existing.place = r.place;
+            if (r.month) existing.month = r.month;
+            if (r.eventType) existing.eventType = r.eventType;
+            if (r.note) existing.note = r.note;
+            if (r.items && r.items.length) existing.items = r.items;
+            existing.updatedAt = Date.now();
+            updated++;
+        } else {
+            db.regularFunctions.unshift({
+                id: uid("rf"),
+                title: r.title,
+                place: r.place || "",
+                month: r.month || "",
+                eventType: r.eventType || "",
+                items: r.items || [],
+                note: r.note || "",
+                updatedAt: Date.now()
+            });
+            added++;
+        }
+    });
+    saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
+    nsrRemoveDynModal("rf-qp-modal");
+    showToast(`⭐ சேமிக்கப்பட்டது! (புதிது: ${added}, அப்டேட்: ${updated})`);
     renderEvents($("app-view"));
 };
 
@@ -13415,6 +13678,7 @@ window.sendRegularFunctionToBill = function (rfId) {
     navigateTo("new-bill");
     setTimeout(() => {
         if ($("nb-name")) $("nb-name").value = rf.title || "";
+        if ($("nb-place") && rf.place) $("nb-place").value = rf.place;
         if ($("nb-event-type") && rf.eventType) $("nb-event-type").value = rf.eventType;
         if (typeof renderDraftItems === "function") renderDraftItems();
         showToast("🚀 ரெகுலர் ஃபங்ஷன் சாமான்கள் பில்லில் ஏற்றப்பட்டன!");
@@ -13441,16 +13705,18 @@ window.saveCurrentDraftToRegular = function () {
     const existing = db.regularFunctions.find(x => String(x.title || "").trim().toLowerCase() === title.toLowerCase());
     if (existing) {
         existing.eventType = evType || existing.eventType || "";
+        if (place) existing.place = place;
         existing.items = items;
-        if (place && !existing.note) existing.note = place;
         existing.updatedAt = Date.now();
     } else {
         db.regularFunctions.unshift({
             id: uid("rf"),
             title,
+            place,
+            month: "",
             eventType: evType,
             items,
-            note: place,
+            note: "",
             updatedAt: Date.now()
         });
     }
@@ -13475,16 +13741,18 @@ window.saveBillToRegular = function (billIdx) {
     const existing = db.regularFunctions.find(x => String(x.title || "").trim().toLowerCase() === title.toLowerCase());
     if (existing) {
         existing.eventType = b.eventType || existing.eventType || "";
+        if (b.place) existing.place = b.place;
         existing.items = items;
-        if (b.place && !existing.note) existing.note = b.place;
         existing.updatedAt = Date.now();
     } else {
         db.regularFunctions.unshift({
             id: uid("rf"),
             title,
+            place: b.place || "",
+            month: "",
             eventType: b.eventType || "",
             items,
-            note: b.place || "",
+            note: "",
             updatedAt: Date.now()
         });
     }
@@ -13501,15 +13769,147 @@ window.addQuickNote = function () {
     db.quickNotes = db.quickNotes || [];
     db.quickNotes.unshift({ id: uid("qn"), title: title || "குறிப்பு", body, updatedAt: Date.now() });
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     showToast("📝 குறிப்பு சேமிக்கப்பட்டது & Google Sheet-ல் Sync ஆகும்!");
     renderEvents($("app-view"));
 };
 
 window.delQuickNote = function (id) {
+    if (!ask("இந்தக் குறிப்பை நீக்கவா?")) return;
     const db = loadDB();
     db.quickNotes = (db.quickNotes || []).filter(n => n.id !== id);
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     renderEvents($("app-view"));
+};
+
+window.nsrCopyQuickNote = function (id) {
+    const db = loadDB();
+    const n = (db.quickNotes || []).find(x => sid(x.id) === String(id));
+    if (!n) return;
+    const t = (n.title ? n.title + "\n" : "") + (n.body || "");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(() => showToast("📋 காப்பி செய்யப்பட்டது!")).catch(() => showToast("⚠️ Copy முடியவில்லை"));
+    }
+};
+
+window.openQuickNoteViewModal = function (id) {
+    const db = loadDB();
+    const n = (db.quickNotes || []).find(x => sid(x.id) === String(id));
+    if (!n) return;
+    const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">📌 ${esc(n.title || "குறிப்பு")}</strong>
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('qn-view-modal')">✕</button>
+        </div>
+        <div style="background:var(--bg-soft);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.65;white-space:pre-wrap;margin-bottom:12px;">${esc(n.body || "-")}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('qn-view-modal');openQuickNoteEditModal('${sid(n.id)}')">✏️ திருத்து</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="nsrCopyQuickNote('${sid(n.id)}')">📋 Copy</button>
+        </div>`;
+    nsrOpenDynModal("qn-view-modal", html, 460);
+};
+
+window.openQuickNoteEditModal = function (id) {
+    const db = loadDB();
+    const n = (db.quickNotes || []).find(x => sid(x.id) === String(id));
+    if (!n) return;
+    const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">✏️ குறிப்பு திருத்து</strong>
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('qn-edit-modal')">✕</button>
+        </div>
+        <div class="form-group"><label class="form-label">தலைப்பு</label><input type="text" id="qn-ed-title" class="form-input" value="${esc(n.title || "")}"></div>
+        <div class="form-group"><label class="form-label">குறிப்பு</label><textarea id="qn-ed-body" class="form-input" rows="6">${esc(n.body || "")}</textarea></div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary btn-full" onclick="saveQuickNoteEditModal('${sid(n.id)}')">💾 சேமி</button>
+            <button type="button" class="btn btn-soft" onclick="nsrRemoveDynModal('qn-edit-modal')">ரத்து</button>
+        </div>`;
+    nsrOpenDynModal("qn-edit-modal", html, 460);
+};
+
+window.saveQuickNoteEditModal = function (id) {
+    const db = loadDB();
+    const n = (db.quickNotes || []).find(x => sid(x.id) === String(id));
+    if (!n) return;
+    n.title = ($("qn-ed-title")?.value || "").trim() || "குறிப்பு";
+    n.body = ($("qn-ed-body")?.value || "").trim();
+    n.updatedAt = Date.now();
+    saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
+    nsrRemoveDynModal("qn-edit-modal");
+    showToast("✅ குறிப்பு அப்டேட் செய்யப்பட்டது!");
+    renderEvents($("app-view"));
+};
+
+window.nsrCollectVillageStats = function (db) {
+    const map = {};
+    const addEntry = (rawPlace, kind, item) => {
+        const clean = String(rawPlace || "").trim();
+        if (!clean || /^[-–—.]+$/.test(clean)) return;
+        const key = clean.toLowerCase();
+        if (!map[key]) map[key] = { name: clean, bills: [], events: [], regular: [] };
+        map[key][kind].push(item);
+    };
+    (db.bills || []).forEach(b => {
+        if (b && !b.deleted) addEntry(b.place || b.customerPlace || "", "bills", b);
+    });
+    (db.events || []).forEach(e => {
+        if (e) addEntry(e.place || "", "events", e);
+    });
+    (db.regularFunctions || []).forEach(rf => {
+        if (rf) {
+            const p = rf.place || "";
+            if (p) addEntry(p, "regular", rf);
+        }
+    });
+    return Object.values(map).sort((a, b) => {
+        const ta = a.bills.length + a.events.length + a.regular.length;
+        const tb = b.bills.length + b.events.length + b.regular.length;
+        return tb - ta || a.name.localeCompare(b.name);
+    });
+};
+
+window.openVillageDetailModal = function (villageKey) {
+    const db = loadDB();
+    const list = nsrCollectVillageStats(db);
+    const v = list.find(x => x.name.toLowerCase() === String(villageKey || "").toLowerCase());
+    if (!v) return;
+    const adm = isAdmin();
+    const billsHtml = v.bills.length === 0 ? `<div class="muted" style="font-size:12px;">பில்கள் இல்லை.</div>` :
+        v.bills.slice().reverse().map(b => `
+            <div onclick="nsrRemoveDynModal('vil-modal');openBillDetailModal('${sid(b.id)}')" style="cursor:pointer;padding:7px 9px;background:#fff;border:1px solid var(--border-light);border-radius:8px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <div style="font-weight:800;font-size:12.5px;">🧾 ${esc(b.eventType || b.customerName || "நிகழ்ச்சி")}</div>
+                    <div class="muted" style="font-size:11px;">${esc(b.customerName || "-")} • ${esc(fmtD(b.givenDate || b.date || ""))}</div>
+                </div>
+                ${adm ? `<span style="font-weight:800;font-size:12px;color:var(--primary-dark);">₹${num(b.total, 0)}</span>` : `<span class="muted" style="font-size:11px;">👁️</span>`}
+            </div>`).join("");
+    const evHtml = v.events.length === 0 ? "" :
+        `<div style="font-size:12px;font-weight:800;margin:8px 0 4px;">📅 புக்கிங் (${v.events.length})</div>` +
+        v.events.slice().reverse().map(e => `<div style="padding:6px 9px;background:#fff;border:1px solid var(--border-light);border-radius:8px;margin-bottom:4px;font-size:12px;"><b>${esc(e.title)}</b> — ${esc(fmtD(e.date))} ${e.customerName ? `(${esc(e.customerName)})` : ""}</div>`).join("");
+    const rfHtml = v.regular.length === 0 ? "" :
+        `<div style="font-size:12px;font-weight:800;margin:8px 0 4px;">⭐ ரெகுலர் (${v.regular.length})</div>` +
+        v.regular.map(r => `<div onclick="nsrRemoveDynModal('vil-modal');openRegularViewModal('${sid(r.id)}')" style="cursor:pointer;padding:6px 9px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;margin-bottom:4px;font-size:12px;"><b>⭐ ${esc(r.title)}</b> ${r.month ? `• ${esc(r.month)}` : ""}</div>`).join("");
+
+    const total = v.bills.length + v.events.length + v.regular.length;
+    const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">🏘️ ${esc(v.name)} (${total})</strong>
+            <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('vil-modal')">✕</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <span style="background:#eef2ff;color:#3730a3;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">🧾 பில்: ${v.bills.length}</span>
+            <span style="background:#ecfdf5;color:#065f46;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">📅 புக்கிங்: ${v.events.length}</span>
+            <span style="background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">⭐ ரெகுலர்: ${v.regular.length}</span>
+        </div>
+        <div style="background:var(--bg-soft);border-radius:10px;padding:8px 10px;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:5px;">🧾 பில்கள் / கல்யாணம் &amp; நிகழ்ச்சிகள் (${v.bills.length})</div>
+            ${billsHtml}
+            ${evHtml}
+            ${rfHtml}
+        </div>`;
+    nsrOpenDynModal("vil-modal", html, 480);
 };
 
 function renderEvents(el) {
@@ -13517,22 +13917,71 @@ function renderEvents(el) {
     const tab = window.evPageTab || "bookings";
     const rfList = db.regularFunctions || [];
     const qNotes = db.quickNotes || [];
+    const vilStats = nsrCollectVillageStats(db);
     const tabBar = `
-        <div class="card nsr-no-wrap" style="padding:10px;">
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-                <button type="button" class="btn btn-sm ${tab === 'bookings' ? 'btn-primary' : 'btn-soft'}" onclick="setEvPageTab('bookings')">📅 புக்கிங் (${(db.events || []).length})</button>
-                <button type="button" class="btn btn-sm ${tab === 'regular' ? 'btn-primary' : 'btn-soft'}" onclick="setEvPageTab('regular')">⭐ ரெகுலர் (${rfList.length})</button>
-                <button type="button" class="btn btn-sm ${tab === 'notes' ? 'btn-primary' : 'btn-soft'}" onclick="setEvPageTab('notes')">📝 குறிப்பு (${qNotes.length})</button>
+        <div class="card nsr-no-wrap" style="padding:8px 10px;">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+                <button type="button" class="btn btn-sm ${tab === 'bookings' ? 'btn-primary' : 'btn-soft'}" style="padding:6px 4px;font-size:11.5px;" onclick="setEvPageTab('bookings')">📅 புக்கிங் (${(db.events || []).length})</button>
+                <button type="button" class="btn btn-sm ${tab === 'regular' ? 'btn-primary' : 'btn-soft'}" style="padding:6px 4px;font-size:11.5px;" onclick="setEvPageTab('regular')">⭐ ரெகுலர் (${rfList.length})</button>
+                <button type="button" class="btn btn-sm ${tab === 'villages' ? 'btn-primary' : 'btn-soft'}" style="padding:6px 4px;font-size:11.5px;" onclick="setEvPageTab('villages')">🏘️ ஊர் வைஸ் (${vilStats.length})</button>
+                <button type="button" class="btn btn-sm ${tab === 'notes' ? 'btn-primary' : 'btn-soft'}" style="padding:6px 4px;font-size:11.5px;" onclick="setEvPageTab('notes')">📝 குறிப்பு (${qNotes.length})</button>
             </div>
         </div>`;
+
+    if (tab === "villages") {
+        const q = (window.evVillageQuery || "").trim().toLowerCase();
+        const filtered = q ? vilStats.filter(v => v.name.toLowerCase().includes(q)) : vilStats;
+        el.innerHTML = tabBar + `
+            <div class="card">
+                <div class="card-title"><span>🏘️ ஊர் வாரியான நிகழ்ச்சிகள் (${filtered.length})</span></div>
+                <div class="muted" style="font-size:11.5px;margin-bottom:8px;">கல்யாணம், காதுகுத்து, திருவிழா உட்பட எல்லா பில் + புக்கிங் + ரெகுலர் நிகழ்ச்சிகளும் ஊர் வாரியாக எண்ணப்படும்.</div>
+                <div class="form-group" style="margin-bottom:10px;">
+                    <input type="text" id="vil-search-inp" class="form-input" value="${esc(window.evVillageQuery || "")}" oninput="window.evVillageQuery=this.value;renderEvents($('app-view'))" placeholder="🔍 ஊர் தேடு (உதா: முத்தனேந்தல், கொம்புக்காரனேந்தல்)...">
+                </div>
+                ${filtered.length === 0 ? '<div class="empty-state">ஊர் விவரங்கள் இல்லை. பில் அல்லது ரெகுலரில் இடம் (Place) சேர்த்தால் இங்கே காட்டும்.</div>' : filtered.map(v => {
+                    const tot = v.bills.length + v.events.length + v.regular.length;
+                    return `
+                    <div class="list-card" data-village="${esc(v.name)}" onclick="openVillageDetailModal(this.getAttribute('data-village'))" style="cursor:pointer;padding:10px 12px;border-left:4px solid var(--primary);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                            <div>
+                                <div style="font-weight:900;font-size:14px;">📍 ${esc(v.name)}</div>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11px;">
+                                    <span style="background:#eef2ff;color:#3730a3;padding:2px 7px;border-radius:999px;font-weight:700;">🧾 பில்: ${v.bills.length}</span>
+                                    <span style="background:#ecfdf5;color:#065f46;padding:2px 7px;border-radius:999px;font-weight:700;">📅 புக்கிங்: ${v.events.length}</span>
+                                    <span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-weight:700;">⭐ ரெகுலர்: ${v.regular.length}</span>
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <span style="background:var(--primary);color:#fff;padding:4px 10px;border-radius:999px;font-weight:900;font-size:12.5px;">${tot}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join("")}
+            </div>`;
+        setTimeout(() => {
+            const inp = $("vil-search-inp");
+            if (inp && document.activeElement !== inp && window.evVillageQuery) {
+                inp.focus();
+                inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+        }, 10);
+        return;
+    }
 
     if (tab === "regular") {
         el.innerHTML = tabBar + `
             <div class="card nsr-no-wrap">
-                <div class="card-title"><span>⭐ புதிய ரெகுலர் ஃபங்ஷன் (வருடாந்திரம்)</span></div>
-                <div class="muted" style="margin-bottom:8px;">வருஷா வருஷம் தேதி மாறி நடக்கும் கம்பல்சரி நிகழ்ச்சிகளின் தலைப்பு &amp; பொருட்கள் லிஸ்ட்டை சேமித்து வைக்கலாம்.</div>
+                <div class="card-title">
+                    <span>⭐ புதிய ரெகுலர் ஃபங்ஷன் (வருடாந்திரம்)</span>
+                    <button type="button" class="btn btn-sm" onclick="openRegularQuickPasteModal()" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:800;">📋 Quick Paste</button>
+                </div>
+                <div class="muted" style="margin-bottom:8px;">வருஷா வருஷம் நடக்கும் நிகழ்ச்சிகள். சாட்டில் நான் தரும் பார்மட்டை <b>📋 Quick Paste</b> சிப்பை தட்டி ஒரே தட்டுல சேர்க்கலாம்.</div>
                 <div class="form-grid-2">
-                    <div class="form-group"><label class="form-label">நிகழ்ச்சி தலைப்பு (Headline) *</label><input type="text" id="rf-title" class="form-input" placeholder="உதா: கொம்பு கரந்தல் முளப்பாரி"></div>
+                    <div class="form-group"><label class="form-label">நிகழ்ச்சி தலைப்பு (Headline) *</label><input type="text" id="rf-title" class="form-input" placeholder="உதா: கொம்புக்காரனேந்தல் முளைப்பாரி"></div>
+                    <div class="form-group"><label class="form-label">📍 ஊர் / இடம்</label><input type="text" id="rf-place" class="form-input" placeholder="உதா: கொம்புக்காரனேந்தல்"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">🗓️ மாதம் / தேதி</label><input type="text" id="rf-month" class="form-input" placeholder="உதா: ஆவணி 12 / ஜனவரி"></div>
                     <div class="form-group"><label class="form-label">நிகழ்ச்சி வகை</label><select id="rf-evtype" class="form-select"><option value="">-- தேர்வு (விருப்பம்) --</option>${(window.NSR_EVENT_TYPES || []).map(ev => `<option value="${esc(ev)}">${esc(ev)}</option>`).join("")}</select></div>
                 </div>
                 <div class="form-group">
@@ -13542,21 +13991,30 @@ function renderEvents(el) {
                     </div>
                     <textarea id="rf-items-txt" class="form-input" rows="3" placeholder="உதா:&#10;வட்டை - 3&#10;மூடி - 3&#10;சேர் 10, டேபிள் 2"></textarea>
                 </div>
-                <div class="form-group"><label class="form-label">📝 குறிப்பு (விருப்பம்)</label><input type="text" id="rf-note" class="form-input" placeholder="உதா: தாகியார் மணிமண்டபம் / மே மாதம்"></div>
+                <div class="form-group"><label class="form-label">📝 குறிப்பு (விருப்பம்)</label><input type="text" id="rf-note" class="form-input" placeholder="உதா: தாகியர் மணிமண்டபம் / 7 நாட்கள்"></div>
                 <button type="button" class="btn btn-primary btn-full" onclick="addRegularFunction()">⭐ ரெகுலர் ஃபங்ஷன் சேமி</button>
             </div>
             <div class="card">
-                <div class="card-title"><span>📋 ரெகுலர் ஃபங்ஷன் பட்டியல் (${rfList.length})</span></div>
-                ${rfList.length === 0 ? '<div class="empty-state">இன்னும் ரெகுலர் ஃபங்ஷன் சேர்க்கவில்லை (உதா: இடைக்காட்டூர் திருவிழா, முத்தையாண்டவர் திருவிழா).</div>' : rfList.map(rf => `
+                <div class="card-title">
+                    <span>📋 ரெகுலர் ஃபங்ஷன் பட்டியல் (${rfList.length})</span>
+                    <button type="button" class="btn btn-sm" onclick="openRegularQuickPasteModal()" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;">📋 Quick Paste</button>
+                </div>
+                ${rfList.length === 0 ? '<div class="empty-state">இன்னும் ரெகுலர் ஃபங்ஷன் சேர்க்கவில்லை. மேலே உள்ள <b>📋 Quick Paste</b> சிப்பை தட்டி உடனே சேர்க்கலாம்!</div>' : rfList.map(rf => `
                     <div class="list-card" style="padding:11px 12px;border-left:4px solid #f59e0b;">
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                             <div>
                                 <div style="font-weight:900;font-size:14px;">⭐ ${esc(rf.title)}</div>
-                                ${rf.eventType ? `<div class="muted" style="font-size:11px;">🎪 ${esc(rf.eventType)}</div>` : ""}
-                                ${rf.note ? `<div class="muted" style="font-size:11px;">📝 ${esc(rf.note)}</div>` : ""}
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;">
+                                    ${rf.place ? `<span style="background:#eef2ff;color:#3730a3;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">📍 ${esc(rf.place)}</span>` : ""}
+                                    ${rf.month ? `<span style="background:#fef3c7;color:#92400e;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">🗓️ ${esc(rf.month)}</span>` : ""}
+                                    ${rf.eventType ? `<span class="muted" style="font-size:11px;">🎪 ${esc(rf.eventType)}</span>` : ""}
+                                </div>
+                                ${rf.note ? `<div class="muted" style="font-size:11px;margin-top:3px;">📝 ${esc(rf.note)}</div>` : ""}
                             </div>
-                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                                <button type="button" class="btn btn-primary btn-sm" onclick="sendRegularFunctionToBill('${sid(rf.id)}')">🧾 பில்லுக்கு அனுப்பு</button>
+                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-soft btn-sm" onclick="openRegularViewModal('${sid(rf.id)}')" title="View">👁️</button>
+                                <button type="button" class="btn btn-soft btn-sm" onclick="openRegularEditModal('${sid(rf.id)}')" title="Edit">✏️</button>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="sendRegularFunctionToBill('${sid(rf.id)}')">🧾 பில்</button>
                                 ${isAdmin() ? `<button type="button" class="btn btn-red-soft btn-sm" onclick="delRegularFunction('${sid(rf.id)}')">🗑️</button>` : ""}
                             </div>
                         </div>
@@ -13596,9 +14054,13 @@ function renderEvents(el) {
                 <div class="card-title"><span>📋 சேமித்த குறிப்புகள் (${qNotes.length})</span></div>
                 ${qNotes.length === 0 ? '<div class="empty-state">குறிப்புகள் இல்லை.</div>' : qNotes.map(n => `
                     <div class="list-card" style="padding:10px 12px;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                             <b>📌 ${esc(n.title)}</b>
-                            <button type="button" class="btn btn-red-soft btn-sm" style="padding:2px 7px;font-size:11px;" onclick="delQuickNote('${sid(n.id)}')">🗑️</button>
+                            <div style="display:flex;gap:4px;">
+                                <button type="button" class="btn btn-soft btn-sm" style="padding:2px 7px;font-size:11px;" onclick="openQuickNoteViewModal('${sid(n.id)}')" title="View">👁️</button>
+                                <button type="button" class="btn btn-soft btn-sm" style="padding:2px 7px;font-size:11px;" onclick="openQuickNoteEditModal('${sid(n.id)}')" title="Edit">✏️</button>
+                                <button type="button" class="btn btn-red-soft btn-sm" style="padding:2px 7px;font-size:11px;" onclick="delQuickNote('${sid(n.id)}')">🗑️</button>
+                            </div>
                         </div>
                         <div style="white-space:pre-wrap;font-size:12.5px;color:var(--text-dark);">${esc(n.body)}</div>
                     </div>`).join("")}
