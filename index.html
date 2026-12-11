@@ -4043,7 +4043,7 @@ window.openNsrForgotModal = async function () {
     if (isWorker) {
         $("ddm-body").innerHTML = `
         <div class="muted" style="margin-bottom:8px;">உங்கள் போன் எண் மற்றும் புதிய PIN-ஐ உள்ளிட்டு Admin Approval-க்கு அனுப்பவும்:</div>
-        <div class="form-group"><label class="form-label">போன் எண் *</label><input type="tel" id="fp-phone" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc($("wl-phone")?.value || "")}" placeholder="9876543210"></div>
+        <div class="form-group"><label class="form-label">🏢 Work (முதன்மை எண்) *</label><input type="tel" id="fp-phone" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc($("wl-phone")?.value || "")}" placeholder="9876543210"></div>
         <div class="form-group"><label class="form-label">புதிய PIN (4+ இலக்கம்) *</label><div class="pw-eye-wrap"><input type="password" id="fp-newpin" class="form-input" autocomplete="new-password" placeholder="உதா: 1234"><button type="button" class="pw-eye-btn" onclick="toggleNsrPwEye('fp-newpin', this)">👁️</button></div></div>
         <button type="button" class="btn btn-primary btn-full" onclick="submitNsrWorkerPinReset()">📩 Admin Approval-க்கு அனுப்பு</button>`;
         $("day-details-modal").classList.add("open");
@@ -4971,6 +4971,25 @@ function getAllVendorNames(db) {
     (db.bills || []).forEach(b => (b.items || []).forEach(it => { if (it.isOutside) addV(it.outsideVendor); }));
     return out;
 }
+window.getVendorPhone = function (db, vendorName) {
+    if (!db) db = loadDB();
+    const target = String(vendorName || "").trim();
+    if (!target) return "";
+    const tLow = target.toLowerCase();
+    const tKey = (typeof nsrBillName === "function" ? nsrBillName(target) : target).toLowerCase();
+    const vp = (db.settings && db.settings.vendorPhones) || {};
+    if (vp[target]) return normPhone(vp[target]);
+    for (const k of Object.keys(vp)) {
+        if (vp[k] && (k.toLowerCase() === tLow || (typeof nsrBillName === "function" && nsrBillName(k).toLowerCase() === tKey))) {
+            return normPhone(vp[k]);
+        }
+    }
+    const om = (db.outsideMaterials || []).find(m => m && m.vendorPhone && String(m.vendorName || "").trim().toLowerCase() === tLow);
+    if (om) return normPhone(om.vendorPhone);
+    const ex = (db.exchanges || []).find(x => x && x.phone && String(x.shopName || "").trim().toLowerCase() === tLow);
+    if (ex) return normPhone(ex.phone);
+    return "";
+};
 function reservedQty(db, invId, start, end, excludeId) {
     let q = 0;
     db.bills.forEach(b => {
@@ -10849,40 +10868,233 @@ window.getWorkerEmpId = function (db, w) {
     return "NSR-TM-" + String(idx + 4).padStart(2, "0");
 };
 
+function nsrContactHeroHTML({ photo, name, color, badge, workPh, homePh, onPhotoClick }) {
+    const ph1 = normPhone(workPh || ""), ph2 = normPhone(homePh || "");
+    const mainPh = ph1 || ph2;
+    return `
+        <div style="text-align:center;padding:8px 6px 10px;">
+            <div style="display:inline-block;${onPhotoClick ? "cursor:pointer;" : ""}" ${onPhotoClick ? `onclick="${onPhotoClick}"` : ""}>${avatarHTML(photo || "", name, 68, color)}</div>
+            <div style="font-weight:900;font-size:17px;margin-top:6px;">${esc(name)}</div>
+            ${badge ? `<div style="margin-top:3px;">${badge}</div>` : ""}
+            ${mainPh ? `<div style="font-size:14px;font-weight:800;color:var(--primary);margin-top:4px;">${esc(mainPh)}</div>` : ""}
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+                ${mainPh ? `<a class="btn btn-soft btn-sm" style="min-width:74px;border-radius:16px;" href="tel:${esc(mainPh)}">📞 Call</a>` : ""}
+                ${mainPh ? `<a class="btn btn-soft btn-sm" style="min-width:74px;border-radius:16px;" href="sms:${esc(mainPh)}">💬 SMS</a>` : ""}
+                ${mainPh ? `<button type="button" class="btn btn-whatsapp btn-sm" style="min-width:74px;border-radius:16px;" onclick="window.open('https://wa.me/91${esc(mainPh)}','_blank')">📲 WA</button>` : ""}
+            </div>
+        </div>
+        ${(ph1 || ph2) ? `<div class="list-card" style="padding:8px 10px;margin-bottom:8px;font-size:12px;">
+            ${ph1 ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;">
+                <span>🏢 <b>Work:</b> ${phoneLink(ph1)}</span>
+                <span style="display:flex;gap:4px;"><a class="btn btn-soft btn-sm" style="padding:2px 7px;" href="tel:${esc(ph1)}">📞</a><a class="btn btn-soft btn-sm" style="padding:2px 7px;" href="sms:${esc(ph1)}">💬</a><button type="button" class="btn btn-whatsapp btn-sm" style="padding:2px 7px;" onclick="window.open('https://wa.me/91${esc(ph1)}','_blank')">📲</button></span>
+            </div>` : ""}
+            ${ph2 ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;${ph1 ? "border-top:1px dashed var(--border-light);margin-top:3px;padding-top:5px;" : ""}">
+                <span>🏠 <b>Home:</b> ${phoneLink(ph2)}</span>
+                <span style="display:flex;gap:4px;"><a class="btn btn-soft btn-sm" style="padding:2px 7px;" href="tel:${esc(ph2)}">📞</a><a class="btn btn-soft btn-sm" style="padding:2px 7px;" href="sms:${esc(ph2)}">💬</a><button type="button" class="btn btn-whatsapp btn-sm" style="padding:2px 7px;" onclick="window.open('https://wa.me/91${esc(ph2)}','_blank')">📲</button></span>
+            </div>` : ""}
+        </div>` : ""}`;
+}
+
+window.openContactEditModal = function (kind, key) {
+    const db = loadDB();
+    let nm = "", ph = "", hph = "", place = "", bday = "", note = "", photo = "", photoKind = kind, photoKey = key;
+    if (kind === "customer") {
+        const c = (db.customers || []).find(x => sid(x.id) === String(key)); if (!c) return;
+        nm = c.name || ""; ph = c.phone || ""; hph = c.altPhone || ""; place = c.place || ""; bday = c.dob || ""; note = c.note || ""; photo = c.photo || "";
+    } else if (kind === "worker") {
+        const w = (db.workers || []).find(x => sid(x.id) === String(key)); if (!w) return;
+        nm = w.name || ""; ph = w.phone || ""; hph = w.homePhone || ""; place = w.address || ""; bday = w.birthday || ""; note = w.bio || ""; photo = w.photo || "";
+    } else if (kind === "vendor") {
+        nm = String(key || "");
+        ph = (typeof getVendorPhone === "function" ? getVendorPhone(db, nm) : "") || "";
+        hph = ((db.settings && db.settings.vendorHomePhones && db.settings.vendorHomePhones[nm]) || "");
+        place = ((db.settings && db.settings.vendorPlaces && db.settings.vendorPlaces[nm]) || "");
+        note = ((db.settings && db.settings.vendorNotes && db.settings.vendorNotes[nm]) || "");
+        photo = ((db.settings && db.settings.vendorPhotos && db.settings.vendorPhotos[nm]) || "");
+    }
+    $("ddm-title").textContent = `✏️ ${nm} — Edit Contact`;
+    $("ddm-body").innerHTML = `
+        <div style="text-align:center;margin-bottom:10px;">
+            <div style="display:inline-block;">${avatarHTML(photo, nm, 60, kind === "customer" ? "#0284c7" : (kind === "vendor" ? "#d97706" : "#059669"))}</div>
+            <div style="margin-top:6px;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="pickEntityPhoto('${photoKind}','${esc(String(photoKey)).replace(/'/g, "\'")}')">📷 போட்டோ மாற்று</button>
+            </div>
+        </div>
+        <div class="form-group"><label class="form-label">பெயர் *</label><input type="text" id="ce-name" class="form-input" value="${esc(nm)}" ${kind === "vendor" ? "readonly" : ""}></div>
+        <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">🏢 Work (முதன்மை எண்)</label><input type="tel" id="ce-work" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc(ph)}"></div>
+            <div class="form-group"><label class="form-label">🏠 Home (வீட்டு எண்)</label><input type="tel" id="ce-home" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc(hph)}"></div>
+        </div>
+        <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">📍 ஊர் / முகவரி</label><input type="text" id="ce-place" class="form-input" value="${esc(place)}"></div>
+            ${kind !== "vendor" ? `<div class="form-group"><label class="form-label">🎂 பிறந்த தேதி</label><input type="date" id="ce-bday" class="form-input" value="${esc(bday)}"></div>` : `<div class="form-group"><label class="form-label">📝 குறிப்பு</label><input type="text" id="ce-note" class="form-input" value="${esc(note)}"></div>`}
+        </div>
+        ${kind !== "vendor" ? `<div class="form-group"><label class="form-label">📝 குறிப்பு</label><input type="text" id="ce-note" class="form-input" value="${esc(note)}"></div>` : ""}
+        <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveContactEditModal('${kind}','${esc(String(key)).replace(/'/g, "\'")}')">💾 சேமி</button>
+            <button type="button" class="btn btn-soft" onclick="closeModal('day-details-modal')">ரத்து</button>
+        </div>`;
+    $("day-details-modal").classList.add("open");
+};
+
+window.saveContactEditModal = function (kind, key) {
+    const db = loadDB();
+    const nm = ($("ce-name")?.value || "").trim();
+    const ph = normPhone($("ce-work")?.value || "");
+    const hph = normPhone($("ce-home")?.value || "");
+    const pl = ($("ce-place")?.value || "").trim();
+    const bd = ($("ce-bday")?.value || "").trim();
+    const nt = ($("ce-note")?.value || "").trim();
+    if (!nm) return showToast("⚠️ பெயர் தேவை!");
+    if (kind === "customer") {
+        const c = (db.customers || []).find(x => sid(x.id) === String(key)); if (!c) return;
+        c.name = nm; c.phone = ph; c.altPhone = hph; c.place = pl; c.dob = bd; c.note = nt; c.updatedAt = Date.now();
+        saveDB(db); if (typeof pushToCloudNow === "function") pushToCloudNow();
+        showToast("✅ Customer விவரம் சேமிக்கப்பட்டது!");
+        openCustomerDetailModal(key);
+    } else if (kind === "worker") {
+        const w = (db.workers || []).find(x => sid(x.id) === String(key)); if (!w) return;
+        w.name = nm; w.phone = ph; w.homePhone = hph; w.address = pl; w.birthday = bd; w.bio = nt; w.updatedAt = Date.now();
+        saveDB(db); if (typeof pushToCloudNow === "function") pushToCloudNow();
+        showToast("✅ Member விவரம் சேமிக்கப்பட்டது!");
+        openContactMemberModal(key, nm);
+    } else if (kind === "vendor") {
+        db.settings = db.settings || {};
+        db.settings.vendorPhones = db.settings.vendorPhones || {};
+        db.settings.vendorHomePhones = db.settings.vendorHomePhones || {};
+        db.settings.vendorPlaces = db.settings.vendorPlaces || {};
+        db.settings.vendorNotes = db.settings.vendorNotes || {};
+        if (ph) db.settings.vendorPhones[key] = ph; else delete db.settings.vendorPhones[key];
+        if (hph) db.settings.vendorHomePhones[key] = hph; else delete db.settings.vendorHomePhones[key];
+        if (pl) db.settings.vendorPlaces[key] = pl;
+        if (nt) db.settings.vendorNotes[key] = nt;
+        saveDB(db); if (typeof pushToCloudNow === "function") pushToCloudNow();
+        showToast("✅ Supplier விவரம் சேமிக்கப்பட்டது!");
+        openContactSupplierModal(key);
+    }
+    if (currentRoute === "customers") renderCustomers($("app-view"));
+};
+
+window.openContactSupplierModal = function (vendorName) {
+    const db = loadDB();
+    const v = String(vendorName || "").trim();
+    const adm = typeof isAdmin === "function" ? isAdmin() : true;
+    const ph = (typeof getVendorPhone === "function" ? getVendorPhone(db, v) : "") || "";
+    const hph = normPhone((db.settings && db.settings.vendorHomePhones && db.settings.vendorHomePhones[v]) || "");
+    const photo = (db.settings && db.settings.vendorPhotos && db.settings.vendorPhotos[v]) || "";
+    const place = (db.settings && db.settings.vendorPlaces && db.settings.vendorPlaces[v]) || "";
+    const note = (db.settings && db.settings.vendorNotes && db.settings.vendorNotes[v]) || "";
+    const vLow = v.toLowerCase();
+    const billUses = [];
+    let totalCost = 0, totalPaid = 0, totalPending = 0;
+    (db.bills || []).forEach(b => {
+        const matched = (b.items || []).filter(it => it.isOutside && String(it.outsideVendor || "").trim().toLowerCase() === vLow);
+        if (matched.length) {
+            let bCost = 0, bPaid = 0, bRem = 0;
+            matched.forEach(it => {
+                const c = Number(it.outsideCost) || 0;
+                const p = (it.outsidePay || "Pending") === "Pending" ? (Number(it.outsidePaid) || 0) : c;
+                const r = (it.outsidePay || "Pending") === "Pending" ? Math.max(0, c - p) : 0;
+                bCost += c; bPaid += p; bRem += r;
+            });
+            totalCost += bCost; totalPaid += bPaid; totalPending += bRem;
+            billUses.push({
+                billId: sid(b.id),
+                date: b.givenDate || "",
+                billNo: b.billNo || "Bill",
+                cost: bCost,
+                paid: bPaid,
+                pending: bRem,
+                isPaid: bRem <= 0 && (bCost > 0 || matched.every(it => (it.outsidePay || "Pending") !== "Pending"))
+            });
+        }
+    });
+    const exUses = (db.exchanges || []).filter(x => String(x.shopName || "").trim().toLowerCase() === vLow);
+    exUses.forEach(x => {
+        const c = Number(x.amount || x.total) || 0;
+        const isP = String(x.status || "").toLowerCase() === "settled" || String(x.status || "").toLowerCase() === "paid";
+        totalCost += c;
+        if (isP) totalPaid += c; else totalPending += c;
+    });
+    const totalTimes = billUses.length + exUses.length;
+    $("ddm-title").textContent = `🏪 ${v}`;
+    $("ddm-body").innerHTML = `
+        ${nsrContactHeroHTML({
+            photo, name: v, color: "#d97706",
+            badge: `<span class="badge" style="font-size:10.5px;">🏪 வெளி சப்ளையர்</span>`,
+            workPh: ph, homePh: hph,
+            onPhotoClick: photo ? `viewEntityPhoto('vendor','${esc(v).replace(/'/g, "\'")}')` : ""
+        })}
+        <div class="list-card" style="padding:9px 11px;margin-bottom:8px;font-size:12px;line-height:1.7;">
+            ${place ? `<div>📍 <b>இடம்:</b> ${esc(place)}</div>` : ""}
+            ${note ? `<div>📝 <b>குறிப்பு:</b> ${esc(note)}</div>` : ""}
+            <div>🔄 <b>எடுத்த தடவைகள்:</b> <b>${totalTimes}</b></div>
+            ${adm ? `<div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="badge" style="background:#f1f5f9;color:#0f172a;">மொத்தம்: ₹${totalCost}</span>
+                <span class="badge badge-green">✅ Paid: ₹${totalPaid}</span>
+                <span class="badge ${totalPending > 0 ? "badge-red" : "badge-green"}">⏳ Pending: ₹${totalPending}</span>
+            </div>` : ""}
+        </div>
+        <div class="list-card" style="padding:9px 11px;margin-bottom:8px;max-height:190px;overflow:auto;">
+            <div style="font-weight:800;font-size:12px;margin-bottom:6px;">🧾 எடுத்த பில் / Invoice ஹிஸ்டரி (${billUses.length})</div>
+            ${billUses.length === 0 ? `<div class="muted" style="font-size:11.5px;">இன்னும் இவரிடம் இருந்து மெட்டீரியல் எடுக்கவில்லை.</div>` : billUses.slice().reverse().map(u => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;padding:6px 6px;margin-bottom:4px;border-radius:8px;background:var(--bg-soft);cursor:pointer;" onclick="openBillDetailModal('${u.billId}')">
+                    <div>
+                        <div><b>🧾 ${esc(u.billNo)}</b> • ${fmtD(u.date)}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:5px;white-space:nowrap;">
+                        ${adm ? `<b>₹${u.cost}</b>` : ""}
+                        <span class="badge ${u.isPaid ? "badge-green" : "badge-red"}" style="font-size:10px;">${u.isPaid ? "✅ Paid" : "⏳ Pending"}</span>
+                    </div>
+                </div>`).join("")}
+        </div>
+        <div class="list-actions" style="flex-wrap:wrap;gap:6px;">
+            ${adm ? `<button type="button" class="btn btn-primary btn-sm" onclick="openContactEditModal('vendor','${esc(v).replace(/'/g, "\'")}')">✏️ Edit (போட்டோ / போன்)</button>` : ""}
+        </div>`;
+    $("day-details-modal").classList.add("open");
+};
+
 window.openContactMemberModal = function (wId, wName) {
     const db = loadDB();
     const w = (db.workers || []).find(x => sid(x.id) === String(wId) || (wName && String(x.name || "").trim().toLowerCase() === String(wName).trim().toLowerCase()))
         || (db.operators || []).find(x => sid(x.id) === String(wId) || (wName && String(x.name || "").trim().toLowerCase() === String(wName).trim().toLowerCase()));
     if (!w) return showToast("⚠️ மெம்பர் விவரம் கிடைக்கவில்லை!");
     const id = sid(w.id);
-    const ph = normPhone(w.phone || "");
-    const mAssigns = (typeof getWorkerAssignments === "function") ? getWorkerAssignments(db, w) : [];
+    const ph = normPhone(w.phone || ""), hph = normPhone(w.homePhone || "");
+    const wLow = String(w.name || "").trim().toLowerCase();
+    const mAssigns = (db.assignments || []).filter(a => a.workerId === w.id || String(a.workerName || "").trim().toLowerCase() === wLow);
     const pendBatta = mAssigns.filter(a => !a.paid).reduce((s, a) => s + (Number(a.batta) || 0), 0);
     const paidBatta = mAssigns.filter(a => a.paid).reduce((s, a) => s + (Number(a.batta) || 0), 0);
     const canSeeSalary = isAdmin() || id === String(currentUserId || "");
     const empId = getWorkerEmpId(db, w);
+    const age = nsrCalcAge(w.birthday);
     $("ddm-title").textContent = `👷 ${w.name}`;
     $("ddm-body").innerHTML = `
-        <div class="list-card" style="padding:10px 12px;margin-bottom:8px;">
-            <div style="display:flex;gap:10px;align-items:center;">
-                <div onclick="pickEntityPhoto('worker','${id}')" style="cursor:pointer;">${avatarHTML(w.photo || "", w.name, 52, "#059669")}</div>
-                <div class="muted" style="line-height:1.7;font-size:12px;">
-                    <div><b>${esc(w.role || "worker")}</b> • 🪪 ${esc(empId)}</div>
-                    ${ph ? `<div>📞 ${phoneLink(w.phone)}</div>` : ""}
-                    ${w.bloodGroup ? `<div>🩸 Blood: <b>${esc(w.bloodGroup)}</b></div>` : ""}
-                    ${w.address ? `<div>🏠 ${esc(w.address)}</div>` : ""}
-                    ${w.emergencyContact ? `<div>🚨 அவசர எண்: ${phoneLink(w.emergencyContact)}</div>` : ""}
-                    <div>🛠️ வேலைகள்: <b>${mAssigns.length}</b></div>
-                    ${canSeeSalary ? `<div>💰 நிலுவை பேட்டா: <b style="color:#d97706;">₹${pendBatta}</b> | கொடுத்தது: <b style="color:#059669;">₹${paidBatta}</b></div>` : ""}
-                </div>
-            </div>
+        ${nsrContactHeroHTML({
+            photo: w.photo || "", name: w.name, color: "#059669",
+            badge: `<span class="badge" style="font-size:10.5px;">${esc(w.role || "worker")}</span> <span class="badge" style="font-size:10.5px;background:#fef3c7;color:#92400e;">🪪 ${esc(empId)}</span>`,
+            workPh: ph, homePh: hph,
+            onPhotoClick: w.photo ? `viewEntityPhoto('worker','${id}')` : ""
+        })}
+        <div class="list-card" style="padding:9px 11px;margin-bottom:8px;font-size:12px;line-height:1.7;">
+            ${w.birthday ? `<div>🎂 <b>பிறந்த தேதி:</b> ${fmtD(w.birthday)}${age !== null ? ` (${age} வயது)` : ""}</div>` : ""}
+            ${w.bloodGroup ? `<div>🩸 <b>Blood:</b> ${esc(w.bloodGroup)}</div>` : ""}
+            ${w.address ? `<div>🏠 <b>முகவரி:</b> ${esc(w.address)}</div>` : ""}
+            ${w.emergencyContact ? `<div>🚨 <b>அவசர எண்:</b> ${phoneLink(w.emergencyContact)}</div>` : ""}
+            ${canSeeSalary ? `<div>💰 <b>நிலுவை பேட்டா:</b> <b style="color:#d97706;">₹${pendBatta}</b> | <b>கொடுத்தது:</b> <b style="color:#059669;">₹${paidBatta}</b></div>` : ""}
+        </div>
+        <div class="list-card" style="padding:9px 11px;margin-bottom:8px;max-height:160px;overflow:auto;">
+            <div style="font-weight:800;font-size:12px;margin-bottom:4px;">🛠️ ஒர்க் பண்ணிய இடங்கள் (${mAssigns.length})</div>
+            ${mAssigns.length === 0 ? `<div class="muted" style="font-size:11.5px;">இன்னும் ஒர்க் பதிவு இல்லை.</div>` : mAssigns.slice(-12).reverse().map(a => `
+                <div style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:3px 0;border-bottom:1px dashed var(--border-light);">
+                    <span><b>${fmtD(a.date)}</b> — ${esc(a.title || a.place || "வேலை")}</span>
+                    ${canSeeSalary ? `<span style="white-space:nowrap;color:${a.paid ? "#059669" : "#d97706"};font-weight:700;">₹${num(a.batta, 0)}</span>` : ""}
+                </div>`).join("")}
         </div>
         <div class="list-actions" style="flex-wrap:wrap;gap:6px;">
             <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('day-details-modal');shareWorkerIdCard('${id}')">🪪 ID Card</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('day-details-modal');openMemberChat('${id}')">👤 முழு Profile</button>
-            ${ph ? `<a class="btn btn-soft btn-sm" href="tel:${esc(ph)}">📞 Call</a>` : ""}
-            ${ph ? `<button type="button" class="btn btn-whatsapp btn-sm" onclick="window.open('https://wa.me/91${esc(ph)}','_blank')">💬 WA</button>` : ""}
-            ${(isAdmin() || id === String(currentUserId || "")) ? `<button type="button" class="btn btn-soft btn-sm" onclick="pickEntityPhoto('worker','${id}')">📷 போட்டோ</button>` : ""}
+            ${(isAdmin() || id === String(currentUserId || "")) ? `<button type="button" class="btn btn-soft btn-sm" onclick="openContactEditModal('worker','${id}')">✏️ Edit (போட்டோ / போன்)</button>` : ""}
         </div>`;
     $("day-details-modal").classList.add("open");
 };
@@ -10890,36 +11102,47 @@ window.openContactMemberModal = function (wId, wName) {
 window.openCustomerDetailModal = function (custId) {
     const db = loadDB(), c = (db.customers || []).find(x => sid(x.id) === String(custId));
     if (!c) return;
-    const ph = normPhone(c.phone);
+    const ph = normPhone(c.phone), hph = normPhone(c.altPhone || "");
     const cBills = (db.bills || []).filter(b => normPhone(b.phone) === ph);
     const cEvents = (db.events || []).filter(ev => normPhone(ev.phone) === ph || (ev.customerName && ev.customerName.toLowerCase() === c.name.toLowerCase()));
     const cTrips = getAkTrips().filter(t => normPhone(t.phone) === ph);
     const billDue = sumArr(cBills.filter(b => b.status !== "pre" && b.status !== "Cancelled"), b => balanceOf(b));
     const tripDue = sumArr(cTrips.filter(t => (t.payMethod || "Cash") === "Pending" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0)));
     const due = billDue + tripDue;
+    const age = nsrCalcAge(c.dob);
     $("ddm-title").textContent = `👤 ${c.name}`;
     $("ddm-body").innerHTML = `
-        <div class="list-card" style="padding:10px 12px;margin-bottom:8px;">
-            <div style="display:flex;gap:10px;align-items:center;">
-                <div onclick="pickEntityPhoto('customer','${sid(c.id)}')" style="cursor:pointer;">${avatarHTML(c.photo, c.name, 48, "#0284c7")}</div>
-                <div class="muted" style="line-height:1.7;">
-                    <div>📞 ${phoneLink(c.phone)} | 📍 ${esc(c.place || "-")}</div>
-                    ${c.idNo ? `<div>🪪 ${esc(c.idNo)}</div>` : ""}
-                    <div>🧾 பில்: ${cBills.length} | 📅 நிகழ்ச்சி: ${cEvents.length} | 🚚 டிரிப்: ${cTrips.length}</div>
-                    <div>${due > 0 ? `<b style="color:#dc2626;">பாக்கி: ₹${due}</b>` : `<b style="color:#059669;">பாக்கி இல்லை</b>`}</div>
-                </div>
-            </div>
+        ${nsrContactHeroHTML({
+            photo: c.photo || "", name: c.name, color: "#0284c7",
+            badge: `<span class="badge" style="font-size:10.5px;">👤 ${esc(c.type || "நேரடி")}</span> ${isAdmin() ? (due > 0 ? `<span class="badge badge-red" style="font-size:10.5px;">பாக்கி ₹${due}</span>` : `<span class="badge badge-green" style="font-size:10.5px;">பாக்கி இல்லை</span>`) : ""}`,
+            workPh: ph, homePh: hph,
+            onPhotoClick: c.photo ? `viewEntityPhoto('customer','${sid(c.id)}')` : ""
+        })}
+        <div class="list-card" style="padding:9px 11px;margin-bottom:8px;font-size:12px;line-height:1.7;">
+            ${c.place ? `<div>📍 <b>ஊர்:</b> ${esc(c.place)}</div>` : ""}
+            ${c.dob ? `<div>🎂 <b>பிறந்த தேதி:</b> ${fmtD(c.dob)}${age !== null ? ` (${age} வயது)` : ""}</div>` : ""}
+            ${c.note ? `<div>📝 <b>குறிப்பு:</b> ${esc(c.note)}</div>` : ""}
+            <div>🧾 <b>பில்:</b> ${cBills.length} | 📅 <b>நிகழ்ச்சி:</b> ${cEvents.length} | 🚚 <b>டிரிப்:</b> ${cTrips.length}</div>
+        </div>
+        <div class="list-card" style="padding:9px 11px;margin-bottom:8px;max-height:155px;overflow:auto;">
+            <div style="font-weight:800;font-size:12px;margin-bottom:4px;">📅 நிகழ்ச்சி &amp; பில் ஹிஸ்டரி (${cBills.length + cEvents.length})</div>
+            ${(cBills.length + cEvents.length) === 0 ? `<div class="muted" style="font-size:11.5px;">இன்னும் நிகழ்ச்சி / பில் பதிவு இல்லை.</div>` : [
+                ...cBills.slice(-8).reverse().map(b => `<div style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:3px 0;border-bottom:1px dashed var(--border-light);">
+                    <span><b>${fmtD(b.givenDate)}</b> • ${esc(b.eventType || b.billNo || "பில்")} (${esc(b.place || "-")})</span>
+                    ${isAdmin() ? `<span style="white-space:nowrap;font-weight:700;">₹${num(b.total || b.grandTotal, 0)}</span>` : ""}
+                </div>`),
+                ...cEvents.slice(-5).reverse().map(ev => `<div style="font-size:11.5px;padding:3px 0;border-bottom:1px dashed var(--border-light);">
+                    📅 <b>${fmtD(ev.date)}</b> — ${esc(ev.title || "")} (${esc(ev.place || "-")})
+                </div>`)
+            ].join("")}
         </div>
         <div class="list-actions" style="flex-wrap:wrap;gap:6px;">
             <button class="btn btn-primary btn-sm" onclick="openCustomerLedger('${esc(ph)}')">📜 வரலாறு</button>
             ${(due > 0 || cBills.some(b => b.status === "out")) ? `<button class="btn btn-whatsapp btn-sm" onclick="remindCustomer('${sid(c.id)}')">🔔 WA நினைவூட்டு</button>` : ""}
-            ${ph ? `<a class="btn btn-soft btn-sm" href="tel:${esc(ph)}">📞 Call</a>` : ""}
             ${c.place ? `<a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.place)}">🗺️ Maps</a>` : ""}
-            <button class="btn btn-soft btn-sm" onclick="pickEntityPhoto('customer','${sid(c.id)}')">📷 போட்டோ</button>
             ${(isAdmin() && (due > 0 || cTrips.length > 0)) ? `<button class="btn btn-soft btn-sm" onclick="openConsolidatedBill('${esc(ph)}')">📄 Merge பில்</button>` : ""}
             ${(isAdmin() && due > 0) ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');settleAllCustomerBills('${esc(ph)}')">💰 மொத்த வசூல்</button>` : ""}
-            ${isAdmin() ? `<button class="btn btn-soft btn-sm" onclick="closeModal('day-details-modal');openUniEdit('customer','${sid(c.id)}')">✏️ Edit</button>` : ""}
-            ${isAdmin() ? `<button class="btn btn-red-soft btn-sm" onclick="closeModal('day-details-modal');delCustomer('${sid(c.id)}')">🗑️ Delete</button>` : ""}
+            ${isAdmin() ? `<button type="button" class="btn btn-soft btn-sm" onclick="openContactEditModal('customer','${sid(c.id)}')">✏️ Edit (போட்டோ / போன்)</button>` : ""}
         </div>`;
     $("day-details-modal").classList.add("open");
 };
@@ -10933,6 +11156,7 @@ window.setCustBookTab = function (tab) {
 window.addContactSupplierQuick = function () {
     const nm = ($("cs-name")?.value || "").trim();
     const ph = normPhone($("cs-phone")?.value || "");
+    const hph = normPhone($("cs-home")?.value || "");
     if (!nm) return showToast("⚠️ சப்ளையர் பெயர் உள்ளிடவும்!");
     const db = loadDB();
     db.settings = db.settings || {};
@@ -10944,7 +11168,9 @@ window.addContactSupplierQuick = function () {
         db.settings.customVendors.push(canon);
     }
     if (ph) db.settings.vendorPhones[canon] = ph;
+    if (hph) { db.settings.vendorHomePhones = db.settings.vendorHomePhones || {}; db.settings.vendorHomePhones[canon] = hph; }
     saveDB(db);
+    if (typeof pushToCloudNow === "function") pushToCloudNow();
     showToast("✅ சப்ளையர் சேமிக்கப்பட்டது!");
     renderCustomers($("app-view"));
 };
@@ -10973,9 +11199,11 @@ function _getAllContactEntries(db) {
         subType: c.type || "நேரடி", note: c.note || ""
     }));
     const vPhotos = (db.settings && db.settings.vendorPhotos) || {};
+    const vHomePhones = (db.settings && db.settings.vendorHomePhones) || {};
     const sups = (typeof getAllVendorNames === "function" ? getAllVendorNames(db) : []).map(v => ({
         kind: "Supplier", name: v, phone: normPhone(typeof getVendorPhone === "function" ? getVendorPhone(db, v) : ""),
-        photo: vPhotos[v] || "", altPhone: "", detail: "வெளி சப்ளையர்", subType: "Supplier", note: ""
+        homePhone: normPhone(vHomePhones[v] || ""),
+        photo: vPhotos[v] || "", altPhone: normPhone(vHomePhones[v] || ""), detail: "வெளி சப்ளையர்", subType: "Supplier", note: ""
     }));
     const memSeen = new Set();
     const mems = [];
@@ -11187,9 +11415,10 @@ function renderCustomers(el) {
         el.innerHTML = toolbar + `
             <div class="card">
                 <div class="card-title"><span>➕ சப்ளையர் / போன் சேர்</span></div>
+                <div class="form-group"><label class="form-label">சப்ளையர் பெயர் *</label><input type="text" id="cs-name" class="form-input" placeholder="உதா: நியூ ஆர்த்தி சேர்லேண்ட்"></div>
                 <div class="form-grid-2">
-                    <div class="form-group"><label class="form-label">சப்ளையர் பெயர் *</label><input type="text" id="cs-name" class="form-input" placeholder="உதா: நியூ ஆர்த்தி சேர்லேண்ட்"></div>
-                    <div class="form-group"><label class="form-label">போன் எண்</label><div style="display:flex;gap:4px;"><input type="tel" id="cs-phone" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)"><button type="button" class="btn btn-soft btn-sm" onclick="pickPhoneContact('cs-phone','cs-name')" title="Contacts">📇</button></div></div>
+                    <div class="form-group"><label class="form-label">🏢 Work (கடை எண்)</label><div style="display:flex;gap:4px;"><input type="tel" id="cs-phone" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)"><button type="button" class="btn btn-soft btn-sm" onclick="pickPhoneContact('cs-phone','cs-name')" title="Contacts">📇</button></div></div>
+                    <div class="form-group"><label class="form-label">🏠 Home (வீட்டு எண்)</label><input type="tel" id="cs-home" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" placeholder="விருப்பம்"></div>
                 </div>
                 <button type="button" class="btn btn-primary btn-full" onclick="addContactSupplierQuick()">+ சப்ளையர் சேமி</button>
             </div>
@@ -11199,15 +11428,15 @@ function renderCustomers(el) {
                 ${sList.length === 0 ? '<div class="empty-state">சப்ளையர்கள் இல்லை.</div>' : sList.map(s => `
                     <div class="list-card" style="padding:10px 12px;">
                         <div class="list-top" style="align-items:center;">
-                            <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1;">
-                                <div style="cursor:pointer;" title="போட்டோ மாற்று / சேர்" onclick="pickEntityPhoto('vendor','${esc(s.name).replace(/'/g, "\'")}')">${avatarHTML(s.photo || "", s.name, 40, "#d97706")}</div>
+                            <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1;cursor:pointer;" onclick="openContactSupplierModal('${esc(s.name).replace(/'/g, "\'")}')">
+                                <div>${avatarHTML(s.photo || "", s.name, 40, "#d97706")}</div>
                                 <div style="min-width:0;flex:1;">
                                     <div style="font-weight:800;font-size:13.5px;">${esc(s.name)}</div>
-                                    <div class="muted">${s.phone ? `📞 ${phoneLink(s.phone)}` : '📞 போன் எண் சேர்க்கவில்லை'}</div>
+                                    <div class="muted">${s.phone ? `🏢 ${phoneLink(s.phone)}` : '📞 போன் எண் சேர்க்கவில்லை'}${s.homePhone ? ` | 🏠 ${phoneLink(s.homePhone)}` : ''}</div>
                                 </div>
                             </div>
-                            <div style="display:flex;gap:5px;">
-                                ${isAdmin() ? `<button type="button" class="btn btn-soft btn-sm" title="போட்டோ சேர்" onclick="pickEntityPhoto('vendor','${esc(s.name).replace(/'/g, "\'")}')">📷</button>` : ''}${s.phone ? `<a class="btn btn-soft btn-sm" href="tel:${esc(s.phone)}">📞</a><button type="button" class="btn btn-whatsapp btn-sm" onclick="window.open('https://wa.me/91${esc(s.phone)}','_blank')">💬</button>` : ''}
+                            <div style="display:flex;gap:5px;flex-shrink:0;">
+                                ${s.phone ? `<a class="btn btn-soft btn-sm" href="tel:${esc(s.phone)}">📞</a><button type="button" class="btn btn-whatsapp btn-sm" onclick="window.open('https://wa.me/91${esc(s.phone)}','_blank')">💬</button>` : ''}
                             </div>
                         </div>
                     </div>`).join("")}
@@ -11259,7 +11488,7 @@ function renderCustomers(el) {
             </div>
             <div class="form-grid-2">
                 <div class="form-group"><label class="form-label">📍 சொந்த ஊர் (Original Ooru)</label><div class="inp-pick-wrap"><input type="text" id="cu-place" class="form-input" oninput="showPlaceSuggest(this)" onblur="hidePlaceSuggest(this)" placeholder="உதா: முத்தனேந்தல்"><button type="button" class="inp-pick-btn" onclick="openSavedPicker('cu-place','place')">▾</button></div></div>
-                <div class="form-group"><label class="form-label">📞 மாற்று போன் (விருப்பம்)</label><input type="tel" id="cu-altphone" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" placeholder="மற்றொரு நம்பர்"></div>
+                <div class="form-group"><label class="form-label">🏠 Home (வீட்டு எண்)</label><input type="tel" id="cu-altphone" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" placeholder="மற்றொரு நம்பர்"></div>
             </div>
             <div class="form-grid-2">
                 <div class="form-group"><label class="form-label">🏷️ கஸ்டமர் வகை</label><select id="cu-type" class="form-select"><option value="நேரடி">👤 நேரடி கஸ்டமர்</option><option value="சக கடை">🏢 சக கடை (B2B)</option><option value="ரெகுலர்">⭐ ரெகுலர்</option></select></div>
@@ -11284,7 +11513,7 @@ function renderCustomers(el) {
                         <div style="min-width:0;flex:1;">
                             <div style="font-weight:800;font-size:13.5px;">${esc(c.name)} ${c.type && c.type !== 'நேரடி' ? `<span class="badge" style="font-size:10px;">${esc(c.type)}</span>` : ''}</div>
                             <div class="muted">📞 ${phoneLink(c.phone)} ${c.place ? `| 📍 ${esc(c.place)}` : ''}</div>
-                            <div class="muted" style="font-size:11px;">🧾 ${cBills.length} பில் | 📅 ${cEvents.length} | ${due > 0 ? `<b style="color:#dc2626;">பாக்கி ₹${due}</b>` : `<span style="color:#059669;">பாக்கி இல்லை</span>`}</div>
+                            <div class="muted" style="font-size:11px;">🧾 ${cBills.length} பில் | 📅 ${cEvents.length} | ${isAdmin() ? (due > 0 ? `<b style="color:#dc2626;">பாக்கி ₹${due}</b>` : `<span style="color:#059669;">பாக்கி இல்லை</span>`) : ""}</div>
                         </div>
                     </div>
                 </div></div>`;
