@@ -891,7 +891,7 @@ body.dark .ak-urgent-pill.soon { background: #451a03; color: #fbbf24; border-col
 
         #nsr-fab-layer { position: static !important; z-index: auto !important; }
         #nsr-fab-layer .fab-add { position: fixed !important; right: 16px; bottom: 72px; z-index: 97 !important; }
-        .add-sheet-backdrop { z-index: 99 !important; }
+        .add-sheet-backdrop { z-index: 10050 !important; }
         .modal-backdrop { z-index: 150 !important; }
         #cust-vattai-modal { z-index: 10200 !important; }
         @media (min-width: 1024px) { #nsr-fab-layer .fab-add { right: 36px; bottom: 32px; } }
@@ -1733,9 +1733,9 @@ img.emoji { height: 1.15em; width: 1.15em; margin: 0 0.08em; vertical-align: -0.
 .adm1-main { width: 100% !important; max-width: 100% !important; }
 .nsr-fixed-bottom-bar {
     position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
-    z-index: 95 !important; background: var(--card-bg) !important;
-    border-top: 1px solid var(--border-light) !important;
-    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.10) !important;
+    z-index: 95 !important; background: #ffffff !important;
+    border-top: 2px solid #cbd5e1 !important;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.15) !important;
     padding: 7px 8px !important; margin: 0 !important;
 }
 #app-view { padding-bottom: 84px !important; }
@@ -1744,7 +1744,7 @@ img.emoji { height: 1.15em; width: 1.15em; margin: 0 0.08em; vertical-align: -0.
     top: 50% !important; bottom: auto !important; right: 14px !important; left: auto !important;
     width: min(310px, 86vw) !important; max-height: 86vh !important;
     border-radius: 26px !important;
-    background: var(--card-bg) !important; color: var(--text-dark) !important;
+    background: #ffffff !important; color: #0f172a !important; z-index: 99995 !important;
     transform: translate(120%, -50%) !important;
     box-shadow: 0 20px 50px rgba(0,0,0,0.28) !important;
     padding: 16px 14px !important;
@@ -1798,6 +1798,11 @@ img.emoji { height: 1.15em; width: 1.15em; margin: 0 0.08em; vertical-align: -0.
 .cust-item-card.selected { background: #ecfdf5 !important; border-color: #059669 !important; }
 .cust-tick-box { border: 2px solid #64748b !important; background: #f8fafc !important; }
 .cust-item-card.selected .cust-tick-box { background: #059669 !important; border-color: #059669 !important; color: #ffffff !important; }
+
+body.dark .nsr-rsb { background: #1e293b !important; color: #f8fafc !important; }
+body.dark .nsr-rsb-pill-row { background: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+
+body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-color: #334155 !important; }
 </style>
 </head>
   <body>
@@ -3362,7 +3367,7 @@ function normBill(b) {
         pkgLines: arr(b.pkgLines).map(x => ({ label: String(x.label || "").trim(), amount: Math.max(0, num(x.amount, 0)) })).filter(x => x.label || x.amount > 0),
         total: num(b.total), discount: Math.max(0, num(b.discount, 0)), advance: num(b.advance),
         transportCharge: Math.max(0, num(b.transportCharge, 0)),
-        transportType: b.transportType === "outside" ? "outside" : "ak",
+        transportType: b.transportType === "outside" ? "outside" : (b.transportType === "self" ? "self" : "ak"),
         sourceTripId: b.sourceTripId ? String(b.sourceTripId) : "",
         payments: arr(b.payments).map(p => ({
             id: sid(p.id) || uid("p"), date: normalizeDate(p.date || ""), amount: num(p.amount),
@@ -4342,7 +4347,7 @@ const EN_DICT = [
 ["உரிமையாளர் மட்டும்","Owner only"],["உள்நுழைவு","Login"],["உள்நுழை","Login"],["வெளியேறு","Logout"],["போன் எண்","Phone"],["போன் நம்பர்","Phone Number"],["உங்களது PIN நம்பர்","Your PIN"],["திரும்பு","Back"],
 ["புதிய பில்","New Bill"],["வாடிக்கையாளர்கள்","Customers"],["பொருள் கணக்கு","Inventory"],["நிகழ்ச்சி விவரம்","Events"],["ஆப்பரேட்டர்கள்","Operators"],["ரிப்பேரிங்","Repairs"],
 ["புதிய கொள்முதல்","New Purchase"],["பில்கள்","Bills"],["பில் எண்","Bill No"],["திரும்ப வந்தது","Return"],["பணம் செலுத்தல்","Payment"],["சேமி","Save"],["நீக்கப்பட்டது","Deleted"],
-["மொத்தம்","Total"],["முன்பணம்","Advance"],["பாக்கி","Balance"],["வருமானம்","Income"],["செலவு","Expense"],["லாபம்","Profit"],["நிகர லாபம்","Net Profit"],["ரிப்போர்ட்","Report"],
+["மொத்தம்","Total"],["முன்பணம்","Advance"],["மானம்பாக்கி","Manambakki"],["மானம் பாக்கி","Manambakki"],["பாக்கி","Balance"],["வருமானம்","Income"],["செலவு","Expense"],["லாபம்","Profit"],["நிகர லாபம்","Net Profit"],["ரிப்போர்ட்","Report"],
 ["மாதம்","Month"],["வருடம்","Year"],["காலண்டர்","Calendar"],["செயல்பாடு பதிவு","Activity Log"],["குப்பைத் தொட்டி","Recycle Bin"],
 ["இன்று வெளியே போனவை","Out Today"],["இன்று திரும்ப வர வேண்டியவை","Due Today"],["தாமதமானவை","Overdue"],["மொத்த பாக்கி","Total Due"],["இன்றைய வசூல்","Collected Today"],
 ["நினைவூட்டல்கள்","Reminders"],["குறைந்த ஸ்டாக் எச்சரிக்கை","Low Stock Alert"],["வாடிக்கையாளர் பெயர்","Customer Name"],["இடம் / ஊர்","Place / Town"],
@@ -4565,7 +4570,14 @@ window.setLang = function setLang(l) {
         }, 30);
     }
 };
-window.toggleTheme = function () { prefs.dark = !prefs.dark; savePrefs(); applyTheme(); };
+window.toggleTheme = function () {
+    prefs.dark = !prefs.dark;
+    savePrefs();
+    applyTheme();
+    const st = document.getElementById('nsr-rsb-dark-state');
+    if (st) st.textContent = prefs.dark ? 'ON 🌙' : 'OFF ☀️';
+};
+window.toggleDarkMode = window.toggleTheme;
 window.toggleLang = function () { setLang(prefs.lang === "en" ? "ta" : "en"); };
 
 /* ==========================================================================
@@ -4776,6 +4788,16 @@ function startApp(sessMeta) {
     $("role-badge").textContent = isAdmin() ? ("👑 " + currentUserName + " (Admin)") : ("👤 Member: " + currentUserName);
     $("btn-settings").style.display = isAdmin() ? "inline-flex" : "none";
     homeMode = isAdmin1() ? "hub" : "nsr"; draftItems = []; billFilter = { q: "", status: "all", from: "", to: "" }; billLimit = 30; custQuery = "";
+    try {
+        const _ak = "nsr_last_open_log_" + (currentUserId || currentUserName || "u");
+        const _last = Number(sessionStorage.getItem(_ak) || 0);
+        if (Date.now() - _last > 300000) {
+            const _adb = loadDB();
+            logAct(_adb, "🔓 ஆப் ஓபன்", (currentUserName || "User") + " (" + (isAdmin() ? "Admin" : "Member") + ")");
+            saveDB(_adb);
+            sessionStorage.setItem(_ak, String(Date.now()));
+        }
+    } catch (e) {}
     const _stTab = (loadDB().settings && loadDB().settings.nsrStartTab) || "dashboard";
     navigateTo(_stTab, false);
     syncFromCloud(false, false);
@@ -4829,7 +4851,7 @@ function routeMap() {
 let histIdx = 0, modalPushed = false, ignorePop = false;
 
 function updateBackBtn() {
-    try { document.body.classList.toggle("adm1-modern-dash", typeof isAdmin1 === "function" && isAdmin1()); } catch (e) {}
+    try { document.body.classList.toggle("adm1-modern-dash", typeof isAdmin === "function" && isAdmin()); } catch (e) {}
     const show = currentRoute !== "dashboard" || (isAdmin1() && homeMode === "nsr");
     if ($("btn-back")) $("btn-back").classList.toggle("visible", show);
     if ($("btn-nsr-menu")) $("btn-nsr-menu").style.display = (typeof isAdmin1 === "function" && isAdmin1()) ? "" : "none";
@@ -4899,7 +4921,7 @@ window.goBottomNav = function (which) {
 
 window.navigateTo = function (route, pushHistory = true) {
 
-    try { document.body.classList.toggle("adm1-clay-home", route === "dashboard" && typeof isAdmin1 === "function" && isAdmin1()); if (route !== "operators") document.body.classList.remove("nsr-member-full"); } catch (e) {}
+    try { document.body.classList.toggle("adm1-clay-home", route === "dashboard" && typeof isAdmin === "function" && isAdmin()); if (route !== "operators") document.body.classList.remove("nsr-member-full"); } catch (e) {}
     if (route === "transport") window._lastAppScope = "ak";
     else if (route === "dashboard") window._lastAppScope = (isAdmin1() && homeMode === "hub") ? "all" : "nsr";
     else if (route !== "wa-hub" && route !== "settings" && route !== "reports") window._lastAppScope = "nsr";
@@ -4919,7 +4941,7 @@ window.navigateTo = function (route, pushHistory = true) {
     clearGlobalFab();
     (routeMap()[route] || renderDashboard)($("app-view"));
     try { applyNsrViewMode(); } catch (e) {}
-    const fabTitles = { "customers": "➕ புதிய வாடிக்கையாளர்", "events": "➕ புதிய நிகழ்ச்சி", "exchange": "➕ கொடுத்தல் வாங்கல்", "repairing": "➕ புதிய ரிப்பேர்", "purchases": "➕ புதிய கொள்முதல்" };
+    const fabTitles = { "events": "➕ புதிய நிகழ்ச்சி", "exchange": "➕ கொடுத்தல் வாங்கல்", "repairing": "➕ புதிய ரிப்பேர்", "purchases": "➕ புதிய கொள்முதல்" };
     if (fabTitles[route]) wrapListPageWithFab($("app-view"), fabTitles[route]);
     if (route === "new-bill") setTimeout(restoreNbDraftAuto, 30);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6488,7 +6510,13 @@ window.hapticTap = function (ms = 14) {
 window.openAddSheet = function () {
     hapticTap(15);
     const wrap = document.querySelector(".add-sheet-backdrop");
-    if (wrap) { wrap.classList.add("open"); }
+    if (wrap) {
+        wrap.classList.add("open");
+        setTimeout(() => {
+            const inp = wrap.querySelector("input:not([type='hidden']), textarea");
+            if (inp) inp.focus();
+        }, 80);
+    }
 };
 window.closeAddSheet = function () {
     const wrap = document.querySelector(".add-sheet-backdrop");
@@ -6800,6 +6828,16 @@ window.openMenuCardEdit = function(key) {
     $("uni-edit-modal").classList.add("open");
 };
 let invSubTab = "menu", invEditOrder = false;
+
+window.nsrRefreshInvResults = function () {
+    const resHost = document.getElementById("inv-search-results");
+    if (!resHost) { if (typeof renderInventory === "function") renderInventory($("app-view")); return; }
+    const tmp = document.createElement("div");
+    renderInventory(tmp);
+    const newRes = tmp.querySelector("#inv-search-results");
+    if (newRes) resHost.innerHTML = newRes.innerHTML;
+};
+
 window.setInvTab = function(tab) { invSubTab = tab; selectedOmVendor = ""; updateBackBtn(); const av = $("app-view"); renderInventory(av); if (av && invSubTab !== "menu" && invSubTab !== "purchases" && invSubTab !== "repairing" && !document.getElementById("inv-bottom-bar") && window._invBottomNavHTML) av.insertAdjacentHTML("beforeend", window._invBottomNavHTML); window.scrollTo({ top: 0, behavior: "smooth" }); };
 window.toggleInvOrderEdit = function() { invEditOrder = !invEditOrder; renderInventory($("app-view")); };
 window.moveMenuCard = function(which, key, dir) {
@@ -6968,8 +7006,8 @@ window.toggleAdm1Sidebar = function () {
     renderDashboard($("app-view"));
 };
 
-const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "exchange", "wa-hub", "settings"];
-const ADM1_DEFAULT_SIDE = ["purchases", "reports", "repairing", "activity", "operators", "developer-studio"];
+const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "calendar", "reports", "settings"];
+const ADM1_DEFAULT_SIDE = ["exchange", "wa-hub", "activity", "operators", "developer-studio"];
 
 function getAdm1Layout() {
     const allKeys = ADM1_DEFAULT_MAIN.concat(ADM1_DEFAULT_SIDE);
@@ -6977,8 +7015,17 @@ function getAdm1Layout() {
         const raw = JSON.parse(localStorage.getItem("nsr_adm1_layout") || "null");
         if (raw && Array.isArray(raw.main) && Array.isArray(raw.side)) {
             const seen = new Set();
-            const main = raw.main.map(k => k === "theme-manager" ? "settings" : k).filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
-            const side = raw.side.filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
+            const mapKey = k => k === "theme-manager" ? "settings" : (k === "purchases" ? "calendar" : (k === "repairing" ? "reports" : k));
+            const main = raw.main.map(mapKey).filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
+            const side = raw.side.map(mapKey).filter(k => allKeys.includes(k) && !seen.has(k) && seen.add(k));
+            ["calendar", "reports"].forEach(rk => {
+                if (!main.includes(rk)) {
+                    const si = side.indexOf(rk);
+                    if (si !== -1) side.splice(si, 1);
+                    main.push(rk);
+                    seen.add(rk);
+                }
+            });
             allKeys.forEach(k => { if (!seen.has(k)) { (ADM1_DEFAULT_MAIN.includes(k) ? main : side).push(k); } });
             return { main, side };
         }
@@ -7000,7 +7047,7 @@ function getAdm1MenuCatalog(db, nt, evCnt) {
         "wa-hub": { ico: "💬", lbl: "WA மெசேஜ்", sbLbl: "WA மெசேஜ்", cls: "adm1-c-mint", val: "மெசேஜ்" },
         "theme-manager": { ico: "🎨", lbl: "தீம் & ஐகான்", sbLbl: "தீம்", cls: "adm1-c-lav", val: "தீம்/SVG" },
         "transport": { ico: "🚚", lbl: "AK டிரான்ஸ்போர்ட்", sbLbl: "AK டிரான்ஸ்போர்ட்", cls: "adm1-c-gold", val: String(getAkTrips().length) },
-        "purchases": { ico: "🛒", lbl: "புதிய கொள்முதல்", sbLbl: "புதிய கொள்முதல்", cls: "adm1-c-lav", val: String((db.purchases || []).length) },
+        "calendar": { ico: "📅", lbl: "காலண்டர்", sbLbl: "காலண்டர்", cls: "adm1-c-lav", val: String((db.events || []).length) },
         "reports": { ico: "📊", lbl: "ரிப்போர்ட்", sbLbl: "ரிப்போர்ட்", cls: "adm1-c-ice", val: "PDF/CSV" },
         "repairing": { ico: "🔧", lbl: "ரிப்பேர்", sbLbl: "ரிப்பேர்", cls: "adm1-c-rose", val: String((db.repairs || []).length) },
         "activity": { ico: "🕵️", lbl: "செயல்பாடு", sbLbl: "செயல்பாடு", cls: "adm1-c-sky", val: String((db.activity || []).length) },
@@ -7256,7 +7303,7 @@ window.nsrUnifiedRemindersHeroHTML = function (db, S, tdStr) {
             </div>
             <div style="display:flex;gap:4px;">
                 <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:9.5px;border-radius:99px;" onclick="shareUnifiedReminders()">📤 Share</button>
-                <button type="button" class="btn btn-soft btn-sm" style="padding:3px 9px;font-size:9.5px;border-radius:99px;" onclick="navigateTo('calendar')">📅 காலண்டர்</button>
+                
             </div>
         </div>
         <div class="adm1-hero-sub" style="flex-wrap:wrap;">
@@ -7271,7 +7318,7 @@ window.nsrUnifiedRemindersHeroHTML = function (db, S, tdStr) {
 };
 
 function renderDashboard(el) {
-    try { document.body.classList.toggle("adm1-modern-dash", typeof isAdmin1 === "function" && isAdmin1()); } catch (e) {}
+    try { document.body.classList.toggle("adm1-modern-dash", typeof isAdmin === "function" && isAdmin()); } catch (e) {}
     const db = loadDB(), S = summaryData(db);
     const welcomePill = `<div class="dash-welcome-pill">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -7283,7 +7330,7 @@ function renderDashboard(el) {
         </div>
         <button type="button" id="btn-3d-toggle" class="badge badge-amber" style="font-size:10.5px;border:1px solid rgba(245,158,11,0.45);cursor:pointer;padding:5px 10px;" onclick="toggle3DMode()">${document.body.classList.contains("no-3d") ? "📄 3D: OFF" : "✨ 3D: ON"}</button>
     </div>`;
-    if (isAdmin1() && !window._hubChooserOpen && typeof renderAdm1ClayDashboard === "function") {
+    if (isAdmin() && !window._hubChooserOpen && typeof renderAdm1ClayDashboard === "function") {
         document.body.classList.add("adm1-clay-home");
         el.innerHTML = renderAdm1ClayDashboard(db, S);
         return;
@@ -7450,8 +7497,6 @@ function renderDashboard(el) {
                 { key: "exchange", icon: "🤝", bg: "#ffedd5", title: "கொடுத்தல் வாங்கல்", count: (db.exchanges || []).length, desc: "சக கடை", click: "navigateTo('exchange')" },
                 { key: "calendar", icon: "🗓️", title: "காலண்டர்", desc: "Calendar", click: "navigateTo('calendar')" },
                 { key: "operators", icon: "🎛️", title: "ஆப்பரேட்டர்கள்", count: (db.workers || []).length + 1, desc: "Team & Batta", click: "navigateTo('operators')" },
-                { key: "repairing", icon: "🛠️", bg: "#fee2e2", title: "ரிப்பேரிங்", count: (db.repairs || []).length, amount: money(sumArr(db.repairs || [], r => r.cost || 0)), click: "navigateTo('repairing')" },
-                { key: "purchases", icon: "🛒", bg: "#f3e8ff", title: "புதிய கொள்முதல்", count: (db.purchases || []).length, amount: money(sumArr(db.purchases || [], p => p.amount || 0)), click: "navigateTo('purchases')" },
                 { key: "theme-manager", icon: "🎨", bg: "#fae8ff", title: "தீம் & ஐகான்", desc: "Colors, என்எஸ்ஆர் குட்டி & SVG", click: "navigateTo('theme-manager')" },
                 
             ];
@@ -8543,6 +8588,47 @@ window.nsrSplitBi = function (txt) {
 window.nsrBillName = function (txt) {
     return window.nsrSplitBi(txt).ta;
 };
+
+window.NSR_SEARCH_ALIASES = [
+    ["chair", "சேர்", "நாற்காலி"],
+    ["table", "டேபிள்", "மேசை"],
+    ["stool", "ஸ்டூல்"],
+    ["speaker", "ஸ்பீக்கர்"],
+    ["mic", "மைக்", "cordless"],
+    ["light", "லைட்", "focus", "ஃபோகஸ்", "serial", "சீரியல்"],
+    ["fan", "ஃபேன்", "மின்விசிறி"],
+    ["bucket", "வாளி", "வாலி"],
+    ["vattai", "வட்டை", "வட்டம்"],
+    ["moodi", "மூடி"],
+    ["basin", "பேசன்", "பேஷன்", "பேசின்"],
+    ["mixie", "mixer", "மிக்ஸி"],
+    ["grinder", "கிரைண்டர்"],
+    ["generator", "ஜெனரேட்டர்", "gen"],
+    ["wire", "வயர்", "cable"],
+    ["amplifier", "amp", "ஆம்ப்ளிஃபையர்"],
+    ["smps", "power", "பவர்"],
+    ["karandi", "கரண்டி", "சின்ன கரண்டி", "சின்னகரண்டி", "அன்ன கரண்டி", "அன்னகரண்டி", "அரி கரண்டி"],
+    ["kadai", "vadaichatti", "வடச்சட்டி", "இரும்பு சட்டி", "இரும்புசட்டி"],
+    ["idli", "இட்லி சட்டி"],
+    ["stove", "அடுப்பு"],
+    ["cylinder", "சிலிண்டர்"],
+    ["drum", "ட்ரம்", "டிரம்"],
+    ["unit", "horn", "யூனிட்", "ஹார்ன்"],
+    ["vessel", "paathiram", "பாத்திரம்"]
+];
+window.nsrSearchMatch = function (text, q) {
+    const t = String(text || "").toLowerCase();
+    const nq = String(q || "").trim().toLowerCase();
+    if (!nq) return true;
+    if (t.includes(nq)) return true;
+    for (const grp of window.NSR_SEARCH_ALIASES) {
+        if (grp.some(w => w.includes(nq) || nq.includes(w))) {
+            if (grp.some(w => t.includes(w))) return true;
+        }
+    }
+    return false;
+};
+
 window.nsrDisplayName = function (txt) {
     const p = window.nsrSplitBi(txt);
     return (typeof prefs !== "undefined" && prefs && prefs.lang === "en") ? p.en : p.ta;
@@ -8701,17 +8787,68 @@ window.openNb3dPicker = function () {
     renderNb3dPicker();
     openModal("universal-pdf-modal");
 };
+
+window.nsrRefresh3dResults = function () {
+    const res = document.getElementById("nb-3d-results");
+    if (!res) { renderNb3dPicker(); return; }
+    const origBody = $("universal-pdf-body");
+    const tmp = document.createElement("div");
+    tmp.id = "universal-pdf-body";
+    // Temporarily swap or render via renderNb3dPicker? Cleaner: render into tmp by temporarily pointing
+    const db = loadDB(), inv = db.inventory || [];
+    const _q3d = (window._nb3dSearch || "").trim().toLowerCase();
+    if (_q3d) {
+        const matched3d = sortItemsByPreset(inv.filter(i => nsrSearchMatch(String(i.name || "") + " " + String(i.category || "") + " " + String(i.folder || "") + " " + String(i.code || ""), _q3d)));
+        res.innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--primary-deep);margin-bottom:6px;">🔍 தேடல் முடிவுகள் (${matched3d.length})</div>
+        <div class="cust-item-grid">${matched3d.map(it => {
+            const q = window._nbPickCart[it.id] || 0;
+            return `<div class="cust-item-card ${q > 0 ? "selected" : ""}" onclick="nbPickTapItem('${sid(it.id)}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <b style="font-size:12px;">${esc(nsrDisplayName(it.name))}</b>
+                    <span class="badge badge-blue" style="font-size:10px;">₹${it.rate || 0}</span>
+                </div>
+                <div class="muted" style="font-size:10px;">${esc(it.folder || "")} • இருப்பு: ${Math.max(0,(it.total||0)-(it.out||0))}</div>
+                ${q > 0 ? `<div style="margin-top:4px;display:flex;gap:4px;align-items:center;" onclick="event.stopPropagation()">
+                    <input type="number" class="form-input" style="padding:3px 6px;font-size:12px;width:68px;" min="0" value="${q}" onchange="nbPickSetQty('${sid(it.id)}',this.value)">
+                </div>` : ""}
+            </div>`;
+        }).join("") || '<div class="empty-state">பொருள் கிடைக்கவில்லை.</div>'}</div>`;
+    } else {
+        renderNb3dPicker();
+    }
+};
+
 window.renderNb3dPicker = function () {
     const db = loadDB(), inv = db.inventory || [];
     const hdr = $("updf-header-title"), body = $("universal-pdf-body");
     if (hdr) hdr.textContent = "🛒 3D பொருட்கள் தேர்வு (New Bill)";
     if (!body) return;
+    const _q3d = (window._nb3dSearch || "").trim().toLowerCase();
+    const searchBar3d = `<div style="margin-bottom:8px;">
+        <input type="text" id="nb-3d-search-inp" class="form-input" value="${esc(window._nb3dSearch || "")}" placeholder="🔍 பொருள் தேடு (உதா: Chair, Speaker)..." oninput="window._nb3dSearch=this.value;window.nsrRefresh3dResults();">
+    </div>`;
     const folders = Array.from(new Set(inv.map(i => i.folder || "மற்றவை")));
     const pickedCnt = Object.keys(window._nbPickCart).length;
     let gridHtml = "";
     const folderItems = window._nbPickFolder ? inv.filter(i => (i.folder || "மற்றவை") === window._nbPickFolder) : [];
     const catsInFolder = window._nbPickFolder ? Array.from(new Set(folderItems.map(i => i.category || "பொது"))) : [];
-    if (!window._nbPickFolder) {
+    if (_q3d) {
+        const matched3d = sortItemsByPreset(inv.filter(i => nsrSearchMatch(String(i.name || "") + " " + String(i.category || "") + " " + String(i.folder || "") + " " + String(i.code || ""), _q3d)));
+        gridHtml = `<div style="font-size:12px;font-weight:800;color:var(--primary-deep);margin-bottom:6px;">🔍 தேடல் முடிவுகள் (${matched3d.length})</div>
+        <div class="cust-item-grid">${matched3d.map(it => {
+            const q = window._nbPickCart[it.id] || 0;
+            return `<div class="cust-item-card ${q > 0 ? "selected" : ""}" onclick="nbPickTapItem('${sid(it.id)}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <b style="font-size:12px;">${esc(nsrDisplayName(it.name))}</b>
+                    <span class="badge badge-blue" style="font-size:10px;">₹${it.rate || 0}</span>
+                </div>
+                <div class="muted" style="font-size:10px;">${esc(it.folder || "")} • இருப்பு: ${Math.max(0,(it.total||0)-(it.out||0))}</div>
+                ${q > 0 ? `<div style="margin-top:4px;display:flex;gap:4px;align-items:center;" onclick="event.stopPropagation()">
+                    <input type="number" class="form-input" style="padding:3px 6px;font-size:12px;width:68px;" min="0" value="${q}" onchange="nbPickSetQty('${sid(it.id)}',this.value)">
+                </div>` : ""}
+            </div>`;
+        }).join("") || '<div class="empty-state">பொருள் கிடைக்கவில்லை.</div>'}</div>`;
+    } else if (!window._nbPickFolder) {
         gridHtml = `<div class="cust-3d-grid">${folders.map((fn, fi) => {
             const cnt = inv.filter(i => (i.folder || "மற்றவை") === fn).length;
             return `<div class="cust-3d-card nsr-3d-clay-${fi % 6}" onclick="window._nbPickFolder='${esc(fn).replace(/'/g,"\\'")}';window._nbPickCat=null;renderNb3dPicker()">
@@ -8787,6 +8924,7 @@ window.applyNb3dPicker = function () {
             ex.qty = q;
             if (szObj && szObj.sizeNote) { ex.datesNote = szObj.sizeNote; ex.sizeMap = szObj.sizeMap; }
         } else {
+            const _isEb = window._nb3dTarget === "eb";
             const isB2bP = !!($("nb-b2b-mode") && $("nb-b2b-mode").checked);
             (_isEb ? editBillItems : draftItems).push({ invId: it.id, name: it.name, qty: q, rate: resolveAutoItemRate(loadDB(), it.name, it.rate, isB2bP), itemDays: Number($("nb-days")?.value || 1) || 1, datesNote: (szObj && szObj.sizeNote) || "", sizeMap: (szObj && szObj.sizeMap) || {} });
         }
@@ -8795,6 +8933,81 @@ window.applyNb3dPicker = function () {
     closeModal("universal-pdf-modal");
     if (typeof renderDraft === "function") renderDraft();
     showToast("✅ தேர்ந்தெடுத்த பொருட்கள் பில்லில் சேர்க்கப்பட்டன!");
+};
+
+
+window.onNbTrTypeChange = function (val) {
+    if (val === "self") {
+        if ($("nb-trips")) $("nb-trips").value = 0;
+        if ($("nb-trip-rate")) $("nb-trip-rate").value = 0;
+        if ($("nb-transport")) $("nb-transport").value = 0;
+        if (typeof calcTotals === "function") calcTotals();
+    }
+};
+window.minimizeNewBill = function () {
+    window._nbMinDraft = {
+        no: $("nb-no") ? $("nb-no").value : "",
+        name: $("nb-name") ? $("nb-name").value : "",
+        phone: $("nb-phone") ? $("nb-phone").value : "",
+        place: $("nb-place") ? $("nb-place").value : "",
+        given: $("nb-given") ? $("nb-given").value : "",
+        expected: $("nb-expected") ? $("nb-expected").value : "",
+        days: $("nb-days") ? $("nb-days").value : "1",
+        trType: $("nb-tr-type") ? $("nb-tr-type").value : "ak",
+        transport: $("nb-transport") ? $("nb-transport").value : "0",
+        advance: $("nb-advance") ? $("nb-advance").value : "0",
+        step: window.nbStep || 1,
+        mode: window.nbBillMode || "sound"
+    };
+    window._preserveDraftOnNav = true;
+    renderNbMinPill();
+    navigateTo("dashboard");
+};
+window.restoreMinimizedBill = function () {
+    const d = window._nbMinDraft;
+    window._preserveDraftOnNav = true;
+    const pill = document.getElementById("nsr-nb-min-pill");
+    if (pill) pill.remove();
+    if (d && d.step) window.nbStep = d.step;
+    if (d && d.mode) window.nbBillMode = d.mode;
+    navigateTo("new-bill");
+    setTimeout(() => {
+        if (!d) return;
+        if ($("nb-no") && d.no) $("nb-no").value = d.no;
+        if ($("nb-name")) $("nb-name").value = d.name || "";
+        if ($("nb-phone")) $("nb-phone").value = d.phone || "";
+        if ($("nb-place")) $("nb-place").value = d.place || "";
+        if ($("nb-given") && d.given) $("nb-given").value = d.given;
+        if ($("nb-expected") && d.expected) $("nb-expected").value = d.expected;
+        if ($("nb-days") && d.days) $("nb-days").value = d.days;
+        if ($("nb-tr-type") && d.trType) $("nb-tr-type").value = d.trType;
+        if ($("nb-transport") && d.transport) $("nb-transport").value = d.transport;
+        if ($("nb-advance") && d.advance) $("nb-advance").value = d.advance;
+        if (typeof renderDraft === "function") renderDraft();
+        if (typeof renderNbPkgLines === "function") renderNbPkgLines();
+        if (typeof calcTotals === "function") calcTotals();
+        window._nbMinDraft = null;
+    }, 30);
+};
+window.discardMinimizedBill = function () {
+    window._nbMinDraft = null;
+    draftItems = []; draftOperatorLogs = []; window.draftPkgLines = [];
+    const pill = document.getElementById("nsr-nb-min-pill");
+    if (pill) pill.remove();
+};
+window.renderNbMinPill = function () {
+    let p = document.getElementById("nsr-nb-min-pill");
+    if (!window._nbMinDraft) { if (p) p.remove(); return; }
+    if (!p) {
+        p = document.createElement("div");
+        p.id = "nsr-nb-min-pill";
+        p.style.cssText = "position:fixed;left:12px;right:12px;bottom:74px;z-index:9950;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-radius:999px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 8px 24px rgba(15,23,42,0.35);font-size:12.5px;font-weight:800;";
+        document.body.appendChild(p);
+    }
+    const nm = (window._nbMinDraft.name || "புதிய பில்").trim();
+    const cnt = (draftItems || []).length;
+    p.innerHTML = `<span style="cursor:pointer;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" onclick="restoreMinimizedBill()">🧾 பில் டிராஃப்ட்: ${esc(nm)} (${cnt} பொருள்) — ↗️ திற</span>
+        <button type="button" style="border:none;background:rgba(255,255,255,0.2);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-weight:900;" onclick="discardMinimizedBill()">✕</button>`;
 };
 
 window.nbStep = window.nbStep || 1;
@@ -8859,6 +9072,9 @@ function renderNewBill(el) {
     const presetVessels = ["வட்டம்", "மூடி", "வாலி", "வாலிக்கான கரண்டி", "அருவாமனை", "தேங்காய் திருவி"];
     const step = window.nbStep || 1;
     el.innerHTML = `
+        <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+            <button type="button" class="btn btn-soft btn-sm" style="border-radius:999px;font-weight:800;" onclick="minimizeNewBill()">➖ சுருக்கு (Minimize)</button>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
             <button type="button" class="btn ${!isVessels ? "btn-primary" : "btn-soft"}" style="padding:9px 6px;font-size:12.5px;" onclick="setNbBillMode('sound')" class="notranslate">🔊 ${(typeof prefs !== "undefined" && prefs.lang === "en") ? "Bill 1: Mic &amp; Light" : "பில் 1: மைக் &amp; லைட்"}</button>
             <button type="button" class="btn ${isVessels ? "btn-primary" : "btn-soft"}" style="padding:9px 6px;font-size:12.5px;" onclick="setNbBillMode('vessels')" class="notranslate">🍲 ${(typeof prefs !== "undefined" && prefs.lang === "en") ? "Bill 2: Utensils" : "பில் 2: பாத்திரம்"}</button>
@@ -8949,7 +9165,7 @@ function renderNewBill(el) {
                 <div class="card-title"><span class="notranslate">📋 2. ஆர்டர் &amp; வாடிக்கையாளர் விவரம்</span><span class="badge badge-blue">${esc(nextNo)}</span></div>
                 <div class="form-grid-2">
                     <div class="form-group"><label class="form-label">பில் எண்</label><input type="text" id="nb-no" class="form-input" value="${esc(nextNo)}"></div>
-                    <div class="form-group"><label class="form-label">போன் எண் * (10 இலக்கம்)</label><div style="display:flex;gap:4px;"><input type="tel" id="nb-phone" class="form-input" placeholder="9876543210" maxlength="20" oninput="cleanPhoneInput(this);autoFillCustomer(this.value)"><button type="button" class="btn btn-soft btn-sm" onclick="pickPhoneContact('nb-phone','nb-name')" title="Contacts">📇</button></div></div>
+                    <div class="form-group"><label class="form-label">போன் எண் (விருப்பம்)</label><div style="display:flex;gap:4px;"><input type="tel" id="nb-phone" class="form-input" placeholder="9876543210" maxlength="20" oninput="cleanPhoneInput(this);autoFillCustomer(this.value)"><button type="button" class="btn btn-soft btn-sm" onclick="pickPhoneContact('nb-phone','nb-name')" title="Contacts">📇</button></div></div>
                 </div>
                 <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;padding:7px 10px;border-radius:9px;margin-bottom:8px;cursor:pointer;border:1px solid #fed7aa;">
                     <input type="checkbox" id="nb-b2b-mode" onchange="toggleNbB2bMode(this.checked)"> 🏢 சக கடை / சப்ளையர் பில் (கம்பெனி ரேட்)
@@ -8969,8 +9185,8 @@ function renderNewBill(el) {
                                 return all.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("") + `<option value="__NEW__">➕ புதிய நிகழ்ச்சி சேர்...</option>`;
                             })()}
                         </select>
-                        <div id="nb-event-new-wrap" class="hidden" style="display:flex;gap:4px;margin-top:5px;">
-                            <input type="text" id="nb-event-type-new" class="form-input" placeholder="உதா: வீடு பிரதோஷம்">
+                        <div id="nb-event-new-wrap" class="hidden" style="display:none;gap:6px;margin-top:6px;">
+                            <input type="text" id="nb-event-type-new" class="form-input" style="flex:1;min-width:0;" placeholder="புதிய நிகழ்ச்சி பெயர் (உதா: வீடு பிரதோஷம்)">
                             <button type="button" class="btn btn-primary btn-sm" onclick="addCustomNbEventType()">+ சேர்</button>
                         </div>
                     </div>
@@ -8988,7 +9204,7 @@ function renderNewBill(el) {
                 <div class="form-grid-3" style="margin-top:6px;">
                     <div class="form-group"><label class="form-label">🚚 ட்ரிப் எண்ணிக்கை</label><input type="number" id="nb-trips" class="form-input" value="1" min="0" oninput="calcNbTripsRent()"></div>
                     <div class="form-group" style="${isAdmin() ? '' : 'display:none;'}"><label class="form-label">1 ட்ரிப் ரேட் (₹)</label><input type="number" id="nb-trip-rate" class="form-input" value="0" min="0" oninput="calcNbTripsRent()"></div>
-                    <div class="form-group"><label class="form-label">வண்டி வகை</label><select id="nb-tr-type" class="form-select"><option value="ak">🚚 நமது AK வண்டி</option><option value="outside">🚕 ஹையர் வண்டி</option></select></div>
+                    <div class="form-group"><label class="form-label">வண்டி வகை</label><select id="nb-tr-type" class="form-select" onchange="onNbTrTypeChange(this.value)"><option value="ak">🚚 நமது AK வண்டி</option><option value="outside">🚕 ஹையர் வண்டி</option><option value="self">🏍️ வண்டி இல்லை / கஸ்டமர் சொந்த வாகனம் (₹0)</option></select></div>
                 </div>
                 <div class="form-grid-2">
                     <div class="form-group" style="${isAdmin() ? '' : 'display:none;'}"><label class="form-label">🚚 மொத்த வண்டி வாடகை (₹)</label><input type="number" id="nb-transport" class="form-input" value="0" min="0" oninput="calcTotals()"></div>
@@ -9265,12 +9481,12 @@ window.showOutsideMatSuggest = function (inp) {
     const db = loadDB(), invRows = [], outRows = [];
     (db.inventory || []).forEach(it => {
         const cd = String(it.code || "").toLowerCase(), cdNum = String(parseInt(cd || "0", 10));
-        if (it.name.toLowerCase().includes(q) || cd.includes(q) || (cdNum !== "0" && cdNum === q)) {
-            invRows.push({ kind: "inv", name: it.name, vendor: "", id: it.id, avail: Math.max(0, (it.total || 0) - (it.out || 0)), rate: it.rate || 0, code: it.code || "" });
+        if (nsrSearchMatch(it.name + " " + (it.category || "") + " " + (it.folder || ""), q) || cd.includes(q) || (cdNum !== "0" && cdNum === q)) {
+            invRows.push({ kind: "inv", name: it.name, vendor: "", id: it.id, avail: Math.max(0, (it.total || 0) - (it.out || 0)), rate: (typeof resolveAutoItemRate === "function" ? resolveAutoItemRate(db, it.name, it.rate, !!($("nb-b2b-mode") && $("nb-b2b-mode").checked)) : (it.rate || 0)), code: it.code || "" });
         }
     });
     (db.outsideMaterials || []).forEach(m => {
-        if ((m.name + " " + m.vendorName + " " + m.category).toLowerCase().includes(q)) {
+        if (nsrSearchMatch(m.name + " " + m.vendorName + " " + m.category, q)) {
             outRows.push({ kind: "out", name: m.name, vendor: m.vendorName, id: "", rate: m.customerRate || 0, sRate: m.supplierRate || 0, code: "" });
         }
     });
@@ -9323,13 +9539,15 @@ window.pickOutsideMatSuggest = function (el, kind, name, vendor, rate, sRate) {
             sel.value = vendor;
             if ($("custom-outside-vendor-new")) $("custom-outside-vendor-new").classList.add("hidden");
         }
-        if ($("custom-item-rate") && rate > 0) $("custom-item-rate").value = rate;
+        const _rAuto = (typeof resolveAutoItemRate === "function") ? resolveAutoItemRate(loadDB(), name, rate, !!($("nb-b2b-mode") && $("nb-b2b-mode").checked)) : rate;
+        if ($("custom-item-rate") && _rAuto > 0) $("custom-item-rate").value = _rAuto;
         if ($("custom-outside-cost") && (sRate || 0) > 0) $("custom-outside-cost").value = sRate;
         if ($("custom-outside-cost")) $("custom-outside-cost").focus();
     } else {
         if ($("custom-item-outside")) $("custom-item-outside").checked = false;
         if ($("custom-outside-wrap")) $("custom-outside-wrap").classList.add("hidden");
-        if ($("custom-item-rate") && rate > 0) $("custom-item-rate").value = rate;
+        const _rAuto = (typeof resolveAutoItemRate === "function") ? resolveAutoItemRate(loadDB(), name, rate, !!($("nb-b2b-mode") && $("nb-b2b-mode").checked)) : rate;
+        if ($("custom-item-rate") && _rAuto > 0) $("custom-item-rate").value = _rAuto;
     }
     if (el.parentElement) el.parentElement.remove();
 };
@@ -9428,9 +9646,10 @@ function groupIndexedItems(itemsArr) {
 }
 window.toggleEditBillGrp = function (k) { openEditBillGroups[k] = (openEditBillGroups[k] === false); renderEditBillItems(); };
 window.toggleDraftGrp = function (k) { openDraftGroups[k] = (openDraftGroups[k] === false); renderDraft(); };
-function syncPairedItem(itemsArr, db, triggerRe, excludeRe, targetName, ratio, flagKey) {
+function syncPairedItem(itemsArr, db, triggerRe, excludeRe, targetName, ratio, flagKey, targetMatchRe) {
+    const tRe = targetMatchRe || new RegExp(targetName.replace(/\s+/g, "\\s*"), "i");
     const trigQty = itemsArr.reduce((s, it) => s + (triggerRe.test(String(it.name || "")) && !excludeRe.test(String(it.name || "")) ? (it.qty || 1) : 0), 0);
-    const manualQty = itemsArr.reduce((s, it) => s + (!it[flagKey] && new RegExp(targetName, "i").test(String(it.name || "")) ? (it.qty || 1) : 0), 0);
+    const manualQty = itemsArr.reduce((s, it) => s + (!it[flagKey] && tRe.test(String(it.name || "")) ? (it.qty || 1) : 0), 0);
     for (let k = itemsArr.length - 1; k >= 0; k--) {
         if (itemsArr[k][flagKey] && k !== itemsArr.findIndex(x => x[flagKey])) itemsArr.splice(k, 1);
     }
@@ -9439,8 +9658,8 @@ function syncPairedItem(itemsArr, db, triggerRe, excludeRe, targetName, ratio, f
     if (needed > 0) {
         if (idx !== -1) { itemsArr[idx].qty = needed; }
         else {
-            const inv = typeof findInvMatch === "function" ? findInvMatch(db, targetName) : null;
-            const om = (db.outsideMaterials || []).find(m => m.name.toLowerCase().includes(targetName.toLowerCase()));
+            const inv = (typeof findInvMatch === "function" ? findInvMatch(db, targetName) : null) || (db.inventory || []).find(x => tRe.test(String(x.name || "")));
+            const om = (db.outsideMaterials || []).find(m => tRe.test(String(m.name || "")));
             const obj = { name: inv ? inv.name : (om ? om.name : targetName), qty: needed, rate: 0, invId: inv ? inv.id : "", itemDays: 0, datesNote: "" };
             obj[flagKey] = true;
             if (!inv && om) { obj.isOutside = true; obj.outsideVendor = om.vendorName; obj.unitSupplierRate = om.supplierRate || 0; obj.outsideCost = (om.supplierRate || 0) * needed; obj.outsidePay = "Pending"; obj.outsideReturned = false; }
@@ -9474,9 +9693,10 @@ function syncTableStools(itemsArr, db) {
     } else if (stoolIdx !== -1) {
         itemsArr.splice(stoolIdx, 1);
     }
-    syncPairedItem(itemsArr, db, /வாளி|வாலி/i, /இலை\s*வாளி|இலை\s*வாலி|சின்னகரண்டி|கரண்டி/i, "சின்னகரண்டி", 1, "autoKarandi");
-    syncPairedItem(itemsArr, db, /வட்டை|வட்டம்/i, /மூடி/i, "மூடி", 1, "autoMoodi");
-    syncPairedItem(itemsArr, db, /பேசன்|basin/i, /அன்ன\s*க்கரண்டி|அன்ன\s*கரண்டி/i, "அன்னக்கரண்டி", 1, "autoAnnaKarandi");
+    syncPairedItem(itemsArr, db, /வாளி|வாலி/i, /இலை\s*வாளி|இலை\s*வாலி|சின்ன\s*கரண்டி|கரண்டி/i, "சின்ன கரண்டி", 1, "autoKarandi", /சின்ன\s*கரண்டி/i);
+    syncPairedItem(itemsArr, db, /வட்டை|வட்டம்/i, /மூடி/i, "மூடி", 1, "autoMoodi", /மூடி/i);
+    syncPairedItem(itemsArr, db, /பேசன்|பேஷன்|பேசின்|basin/i, /அன்ன\s*க்?கரண்டி/i, "அன்ன கரண்டி", 1, "autoAnnaKarandi", /அன்ன\s*க்?கரண்டி|அன்னக்கை/i);
+    syncPairedItem(itemsArr, db, /இரும்பு\s*சட்டி|வடை?ச்?சட்டி|கடாய்/i, /அரி\s*கரண்டி/i, "அரி கரண்டி", 1, "autoAriKarandi", /அரி\s*கரண்டி/i);
 }
 window.addCustomItem = function () {
     const name = $("custom-item-name").value.trim(), rate = Math.max(0, Number($("custom-item-rate").value) || 0);
@@ -9743,22 +9963,57 @@ function renderAvail() {
 }
 
 window.draftPkgLines = window.draftPkgLines || [];
+window.isNbPkgUnitLabel = function (lbl) {
+    return /சேர்|chair|டேபிள்|table|மிக்ஸி|mixie|mixer/i.test(String(lbl || ""));
+};
+window.updateNbPkgLineCalc = function (idx) {
+    const pl = (window.draftPkgLines || [])[idx];
+    if (!pl) return;
+    if (pl.isUnit) {
+        pl.amount = Math.max(0, (Number(pl.qty) || 0) * (Number(pl.unitRate) || 0));
+        const totEl = document.getElementById("nb-pkg-amt-" + idx);
+        if (totEl) totEl.textContent = "₹" + pl.amount;
+    }
+    calcTotals();
+};
 window.renderNbPkgLines = function () {
     const box = $("nb-pkg-lines-box"); if (!box) return;
     if (!window.draftPkgLines.length) {
-        box.innerHTML = `<div class="muted" style="font-size:11px;">பொருட்கள் ₹0-ஆ இருந்தால் மேலே உள்ள பட்டன்களைத் தட்டி மொத்த வாடகை (உதா: பாத்திரம் வாடகை ₹1500, மைக் செட் ₹5000) சேர்க்கலாம்.</div>`;
+        box.innerHTML = `<div class="muted" style="font-size:11px;">மைக் செட் / பாத்திரம்: மொத்த ₹ தொகை; சேர் / டேபிள் / மிக்ஸி: எண்ணிக்கை × ரேட் கணக்கில் சேர்க்கலாம்.</div>`;
         return;
     }
-    box.innerHTML = window.draftPkgLines.map((pl, idx) => `
-        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+    box.innerHTML = window.draftPkgLines.map((pl, idx) => {
+        if (pl.isUnit || isNbPkgUnitLabel(pl.label)) {
+            pl.isUnit = true;
+            return `<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
+                <input type="text" class="form-input" style="flex:1.2;min-width:95px;padding:6px 7px;font-size:12px;" value="${esc(pl.label)}" placeholder="பிரிவு" oninput="window.draftPkgLines[${idx}].label=this.value">
+                <input type="number" class="form-input" style="width:62px;padding:6px 6px;font-size:12px;" min="0" value="${pl.qty || ""}" placeholder="Qty" oninput="window.draftPkgLines[${idx}].qty=Math.max(0,Number(this.value)||0);updateNbPkgLineCalc(${idx});">
+                <span style="font-size:11px;font-weight:800;">×</span>
+                <input type="number" class="form-input" style="width:74px;padding:6px 6px;font-size:12px;" min="0" value="${pl.unitRate || ""}" placeholder="₹ ரேட்" oninput="window.draftPkgLines[${idx}].unitRate=Math.max(0,Number(this.value)||0);updateNbPkgLineCalc(${idx});">
+                <b id="nb-pkg-amt-${idx}" style="font-size:12px;color:var(--primary-deep);min-width:48px;text-align:right;">₹${pl.amount || 0}</b>
+                <button type="button" class="btn btn-red-soft btn-sm" onclick="window.draftPkgLines.splice(${idx},1);renderNbPkgLines();calcTotals();">✕</button>
+            </div>`;
+        }
+        return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
             <input type="text" class="form-input" style="flex:1.4;padding:6px 8px;font-size:12.5px;" value="${esc(pl.label)}" placeholder="பிரிவு பெயர் (உதா: பாத்திரம் வாடகை)" oninput="window.draftPkgLines[${idx}].label=this.value">
             <input type="number" class="form-input" style="flex:1;padding:6px 8px;font-size:12.5px;" min="0" value="${pl.amount || ""}" placeholder="₹ தொகை" oninput="window.draftPkgLines[${idx}].amount=Math.max(0,Number(this.value)||0);calcTotals();">
             <button type="button" class="btn btn-red-soft btn-sm" onclick="window.draftPkgLines.splice(${idx},1);renderNbPkgLines();calcTotals();">✕</button>
-        </div>`).join("");
+        </div>`;
+    }).join("");
 };
 window.addNbPkgLine = function (lbl) {
     window.draftPkgLines = window.draftPkgLines || [];
-    window.draftPkgLines.push({ label: lbl || "", amount: 0 });
+    const isUnit = isNbPkgUnitLabel(lbl);
+    let qty = 0, unitRate = 0;
+    if (isUnit) {
+        const db = loadDB();
+        const isB2b = !!($("nb-b2b-mode") && $("nb-b2b-mode").checked);
+        const re = /சேர்|chair/i.test(lbl) ? /சேர்|chair/i : (/டேபிள்|table/i.test(lbl) ? /டேபிள்|table/i : /மிக்ஸி|mixie|mixer/i);
+        qty = (draftItems || []).reduce((s, it) => s + (re.test(String(it.name || "")) ? (Number(it.qty) || 0) : 0), 0);
+        const inv = (db.inventory || []).find(i => re.test(String(i.name || "")));
+        if (inv && typeof resolveAutoItemRate === "function") unitRate = resolveAutoItemRate(db, inv.name, inv.rate, isB2b);
+    }
+    window.draftPkgLines.push({ label: lbl || "", isUnit, qty, unitRate, amount: qty * unitRate });
     renderNbPkgLines();
     calcTotals();
 };
@@ -9801,10 +10056,11 @@ window.saveBill = function (wa) {
     const isPre = (payMethod === "Pre-Booking");
 
     if (!name) return showToast("வாடிக்கையாளர் பெயர் தேவை!");
-    if (!validPhone(phone)) return showToast("சரியான 10 இலக்க போன் எண் தேவை!");
+    if (phone && !validPhone(phone)) return showToast("சரியான 10 இலக்க போன் எண் தேவை!");
     if (!billNo) return showToast("பில் எண் தேவை!");
     if (db.bills.some(b => b.billNo.toLowerCase() === billNo.toLowerCase())) return showToast("இந்த பில் எண் ஏற்கனவே உள்ளது!");
-    if (draftItems.length === 0) return showToast("பொருட்கள் தேவை!");
+    const _hasPkg = (window.draftPkgLines || []).some(x => (String(x.label || "").trim()) || (Number(x.amount) || 0) > 0);
+    if (draftItems.length === 0 && !_hasPkg) return showToast("பொருட்கள் தேவை!");
     if (isDate(given) && isDate(expected) && expected < given) return showToast("திரும்ப வேண்டிய தேதி, கொடுத்த தேதிக்கு முன் இருக்க முடியாது!");
 
     const short = draftShortages(db).filter(r => r.need > r.avail);
@@ -9842,7 +10098,7 @@ window.saveBill = function (wa) {
         draftItems.forEach(it => { if (it.invId) need[it.invId] = (need[it.invId] || 0) + it.qty; });
         Object.keys(need).forEach(id => { const inv = db.inventory.find(x => x.id === id); if (inv) inv.out = Math.min(inv.total, inv.out + need[id]); });
     }
-    if (!db.customers.some(c => normPhone(c.phone) === phone)) db.customers.push({ id: "cust_" + Date.now(), name, phone, place, idType: "", idNo: "" });
+    if (validPhone(phone) && !db.customers.some(c => normPhone(c.phone) === phone)) db.customers.push({ id: "cust_" + Date.now(), name, phone, place, idType: "", idNo: "" });
     db.bills.push(bill);
     db.billCounter = Math.max(db.billCounter + 1, 1);
     if (Array.isArray(db.events) && db.events.length) {
@@ -10499,7 +10755,7 @@ window.viewBill = function (id, mode = "full") {
     if (!canSeeBillAmt) mode = "pkg";
     const st = db.settings || {}, bal = balanceOf(b);
     const isPkg = (mode === "pkg"), isNsr = (mode === "nsr");
-    const qrImg = bal > 0 ? buildPayHTML(bal) : `<div style="text-align:center;margin-top:10px;padding:7px;background:#ecfdf5;border:1.5px solid #34d399;border-radius:8px;color:#065f46;font-weight:900;font-size:13px;">✅ PAID (முழு தொகையும் பெறப்பட்டது)</div>`;
+    const qrImg = bal > 0 ? buildPayHTML(bal) : `<div style="text-align:center;margin-top:10px;padding:7px;background:#ecfdf5;border:1.5px solid #34d399;border-radius:8px;color:#065f46;font-weight:900;font-size:13px;"><span style="display:inline-flex;align-items:center;gap:5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#059669"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5 5.5-5.5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> PAID (முழு தொகையும் பெறப்பட்டது)</span></div>`;
     const shopPh = st.shopPhone || "9944085697";
     const sortedItems = sortItemsByPreset(b.items || []);
     const custItems = isNsr ? sortedItems : mergeCustomerBillItems(b.items || [], b.days, isPkg);
@@ -10570,11 +10826,16 @@ window.viewBill = function (id, mode = "full") {
     const htmlContent = `${toggleBar}
         <div style="background:${(isPkg && canSeeBillAmt) ? "linear-gradient(180deg,#fef9c3 0%,#fef08a 100%)" : "#ffffff"};color:#0f172a;border:2px solid ${(isPkg && canSeeBillAmt) ? "#a16207" : "#0284c7"};border-radius:12px;padding:14px;font-size:12px;">
             <div style="text-align:center;border-bottom:2px solid #0284c7;padding-bottom:8px;margin-bottom:8px;">
-                <div style="font-size:9.5px;font-weight:800;color:#475569;line-height:1.1;">உ</div>
-                <div style="font-size:10.5px;font-weight:700;color:#475569;">ஸ்ரீ ஆதினமிளகி அய்யனார் துணை</div>
-                <div style="font-size:17px;font-weight:900;color:#0369a1;margin-top:2px;">நியூ செல்வம் சவுண்டு சர்வீஸ்</div>
-                <div style="font-size:11px;color:#475569;">முத்தனேந்தல், சிவகங்கை மாவட்டம்</div>
-                <div style="font-size:11px;font-weight:700;color:#0f172a;margin-top:2px;">உரிமையாளர் : A. மாரியப்பன் &amp; சன்ஸ் • செல் : ${esc(shopPh)}</div>
+                <div style="font-size:8.5px;font-weight:800;color:#475569;line-height:1.05;">உ</div>
+                <div style="font-size:9.5px;font-weight:700;color:#475569;line-height:1.15;margin-bottom:5px;">ஸ்ரீ ஆதினமிளகி அய்யனார் துணை</div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+                  <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(3,105,161,0.18);">${typeof getLogoHTML==='function'?getLogoHTML():'🔊'}</div>
+                  <div style="text-align:left;">
+                    <div style="font-size:19.5px;font-weight:900;color:#0369a1;line-height:1.15;">நியூ செல்வம் சவுண்டு சர்வீஸ்</div>
+                    <div style="font-size:11px;color:#475569;">முத்தனேந்தல், சிவகங்கை மாவட்டம்</div>
+                  </div>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:#0f172a;margin-top:4px;">உரிமையாளர் : A. மாரியப்பன் &amp; சன்ஸ் • செல் : ${esc(shopPh)}</div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:11.5px;line-height:1.65;margin-bottom:8px;background:#f0f9ff;padding:8px 10px;border-radius:8px;border-left:4px solid #0284c7;">
                 <div style="flex:1;min-width:0;">
@@ -10844,7 +11105,8 @@ window.openUniEdit = function (type, id) {
         $("ue-title").textContent = "✏️ வேலை ஒதுக்கீடு / பேட்டா திருத்து";
         html = `<div class="form-group"><label class="form-label">தேதி</label><input type="date" id="ue-f1" class="form-input" value="${esc(a.date)}"></div>
                 <div class="form-group"><label class="form-label">வேலை விவரம்</label><input id="ue-f2" class="form-input" value="${esc(a.title)}"></div>
-                <div class="form-group"><label class="form-label">பேட்டா (₹)</label><input type="number" id="ue-f3" class="form-input" value="${a.batta}"></div>`;
+                <div class="form-group"><label class="form-label">பேட்டா (₹)</label><input type="number" id="ue-f3" class="form-input" value="${a.batta}"></div>
+                <div class="form-group"><label class="form-label">பேமெண்ட் நிலை</label><select id="ue-f4" class="form-select"><option value="0" ${!a.paid ? "selected" : ""}>⏳ நிலுவை (Unpaid)</option><option value="1" ${a.paid ? "selected" : ""}>✅ Paid (செலுத்தப்பட்டது)</option></select></div>`;
     } else if (type === "outside_mat") {
         const m = (db.outsideMaterials || []).find(x => x.id === id); if (!m) return;
         $("ue-title").textContent = "✏️ ரெகுலர் வெளிப் பொருள் திருத்து";
@@ -10974,7 +11236,7 @@ window.saveUniEdit = function () {
         try { localStorage.setItem('ak_trips', JSON.stringify(db.akTrips)); } catch (e) {}
     } else if (type === "assignment") {
         const a = (db.assignments || []).find(x => x.id === id); if (!a) return;
-        a.date = normalizeDate($("ue-f1").value || a.date); a.title = $("ue-f2").value.trim() || a.title; a.batta = Number($("ue-f3").value) || 0;
+        a.date = normalizeDate($("ue-f1").value || a.date); a.title = $("ue-f2").value.trim() || a.title; a.batta = Number($("ue-f3").value) || 0; if ($("ue-f4")) { const _pd = $("ue-f4").value === "1"; a.paid = _pd; a.paidDate = _pd ? (a.paidDate || today()) : ""; if (!_pd) a.payMode = ""; }
     } else if (type === "menu_card") {
         db.settings.customMenus = db.settings.customMenus || {};
         const ic = $("ue-f1").value.trim(), tt = $("ue-f2").value.trim(), ds = $("ue-f3").value.trim();
@@ -11170,7 +11432,21 @@ window.openContactEditModal = function (kind, key) {
             <div class="form-group"><label class="form-label">🏠 Home (வீட்டு எண்)</label><input type="tel" id="ce-home" class="form-input" maxlength="20" oninput="cleanPhoneInput(this)" value="${esc(hph)}"></div>
         </div>
         <div class="form-grid-2">
-            <div class="form-group"><label class="form-label">📍 ஊர் / முகவரி</label><input type="text" id="ce-place" class="form-input" value="${esc(place)}"></div>
+            <div class="card" style="padding:10px;margin-bottom:8px;background:var(--bg-soft);">
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">🏷️ Nickname</label><input type="text" id="ce-nick" class="form-input" value="${esc((kind==='customer'&&cObj?cObj.nickname:'')||'')}" placeholder="விருப்பம்"></div>
+                <div class="form-group"><label class="form-label">🩸 Blood Group</label><input type="text" id="ce-blood" class="form-input" value="${esc((kind==='customer'&&cObj?cObj.bloodGroup:'')||'')}" placeholder="உதா: O+"></div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">🏢 Company</label><input type="text" id="ce-company" class="form-input" value="${esc((kind==='customer'&&cObj?cObj.company:'')||'')}" placeholder="கம்பெனி பெயர்"></div>
+                <div class="form-group"><label class="form-label">💼 Title / பதவி</label><input type="text" id="ce-title" class="form-input" value="${esc((kind==='customer'&&cObj?cObj.title:'')||'')}" placeholder="பதவி"></div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">✉️ Email</label><input type="email" id="ce-email" class="form-input" value="${esc((kind==='customer'&&cObj?cObj.email:'')||'')}" placeholder="Email"></div>
+                <div class="form-group"><label class="form-label">📸 Instagram ID</label><input type="text" id="ce-insta" class="form-input" value="${esc((kind==='customer'&&cObj?cObj.instagram:'')||'')}" placeholder="@id"></div>
+            </div>
+        </div>
+        <div class="form-group"><label class="form-label">📍 ஊர் / முகவரி</label><input type="text" id="ce-place" class="form-input" value="${esc(place)}"></div>
             ${kind !== "vendor" ? `<div class="form-group"><label class="form-label">🎂 பிறந்த தேதி</label><input type="date" id="ce-bday" class="form-input" value="${esc(bday)}"></div>` : `<div class="form-group"><label class="form-label">📝 குறிப்பு</label><input type="text" id="ce-note" class="form-input" value="${esc(note)}"></div>`}
         </div>
         ${kind !== "vendor" ? `<div class="form-group"><label class="form-label">📝 குறிப்பு</label><input type="text" id="ce-note" class="form-input" value="${esc(note)}"></div>` : ""}
@@ -11278,7 +11554,7 @@ window.saveContactEditModal = function (kind, key) {
     if (!nm) return showToast("⚠️ பெயர் தேவை!");
     if (kind === "customer") {
         const c = (db.customers || []).find(x => sid(x.id) === String(key)); if (!c) return;
-        c.name = nm; c.phone = ph; c.altPhone = hph; c.place = pl; c.dob = bd; c.note = nt; c.updatedAt = Date.now();
+        c.name = nm; c.phone = ph; c.altPhone = hph; c.place = pl; c.dob = bd; c.note = nt; c.nickname = ($("ce-nick")?.value || "").trim(); c.bloodGroup = ($("ce-blood")?.value || "").trim(); c.company = ($("ce-company")?.value || "").trim(); c.title = ($("ce-title")?.value || "").trim(); c.email = ($("ce-email")?.value || "").trim(); c.instagram = ($("ce-insta")?.value || "").trim(); c.updatedAt = Date.now();
         saveDB(db); if (typeof pushToCloudNow === "function") pushToCloudNow();
         showToast("✅ Customer விவரம் சேமிக்கப்பட்டது!");
         openCustomerDetailModal(key);
@@ -11538,6 +11814,18 @@ function _getAllContactEntries(db) {
         homePhone: normPhone(vHomePhones[v] || ""),
         photo: vPhotos[v] || "", altPhone: normPhone(vHomePhones[v] || ""), detail: "வெளி சப்ளையர்", subType: "Supplier", note: ""
     }));
+    const supSeen = new Set(sups.map(x => String(x.name || "").trim().toLowerCase()));
+    const _hidSup = new Set(((db.settings && db.settings.hiddenVendors) || []).map(x => String(x || "").trim().toLowerCase()));
+    (db.repairs || []).forEach(r => {
+        const sn = String(r.shopName || "").trim();
+        const low = sn.toLowerCase();
+        if (!sn || supSeen.has(low) || _hidSup.has(low) || /சொந்தக்?கடை|own\s*shop|self/i.test(sn)) return;
+        supSeen.add(low);
+        sups.push({
+            kind: "Supplier", name: sn, phone: normPhone(r.shopPhone || ""),
+            homePhone: "", photo: "", altPhone: "", detail: "சர்வீஸ் சென்டர்", subType: "Service", note: ""
+        });
+    });
     const memSeen = new Set();
     const mems = [];
     [...nsrSortWorkersByIdOrder(db.workers || []).map(w => ({ ...w, _kind: w.role || "பணியாளர்" })),
@@ -11769,6 +12057,108 @@ window.openContactAddModal = function (tabKind) {
     nsrOpenDynModal("c-add-modal", html, 460);
 };
 
+
+window.nsrGetContactPrefs = function () {
+    try {
+        const d = JSON.parse(localStorage.getItem("nsr_contact_prefs") || "{}");
+        return {
+            showPhoto: d.showPhoto !== false,
+            showNumber: d.showNumber !== false,
+            showCompany: d.showCompany !== false,
+            numbersOnly: !!d.numbersOnly,
+            sortBy: d.sortBy || "first"
+        };
+    } catch (e) {
+        return { showPhoto: true, showNumber: true, showCompany: true, numbersOnly: false, sortBy: "first" };
+    }
+};
+window.nsrSetContactPref = function (k, v) {
+    const p = nsrGetContactPrefs();
+    p[k] = v;
+    try { localStorage.setItem("nsr_contact_prefs", JSON.stringify(p)); } catch (e) {}
+    if (currentRoute === "customers") renderCustomers($("app-view"));
+};
+window.nsrMergeDuplicateContacts = function () {
+    const db = loadDB();
+    const byPh = new Map(), kept = [];
+    let merged = 0;
+    (db.customers || []).forEach(c => {
+        const ph = normPhone(c.phone);
+        if (!ph) { kept.push(c); return; }
+        if (!byPh.has(ph)) { byPh.set(ph, c); kept.push(c); }
+        else {
+            const ex = byPh.get(ph);
+            if (!ex.place && c.place) ex.place = c.place;
+            if (!ex.company && c.company) ex.company = c.company;
+            if (!ex.title && c.title) ex.title = c.title;
+            if (!ex.altPhone && c.altPhone) ex.altPhone = c.altPhone;
+            if (!ex.email && c.email) ex.email = c.email;
+            if (!ex.bloodGroup && c.bloodGroup) ex.bloodGroup = c.bloodGroup;
+            if (!ex.instagram && c.instagram) ex.instagram = c.instagram;
+            merged++;
+        }
+    });
+    db.customers = kept;
+    saveDB(db);
+    showToast(merged ? `✅ ${merged} இரட்டை தொடர்புகள் இணைக்கப்பட்டன!` : "✅ இரட்டை தொடர்புகள் இல்லை.");
+    if (currentRoute === "customers") renderCustomers($("app-view"));
+};
+window.nsrRestoreDeletedContact = function (key) {
+    const db = loadDB();
+    if (db.settings && Array.isArray(db.settings.deletedCustomerKeys)) {
+        db.settings.deletedCustomerKeys = db.settings.deletedCustomerKeys.filter(k => k !== key);
+        saveDB(db);
+        showToast("♻️ தொடர்பு மீட்கப்பட்டது!");
+    }
+    openRecentlyDeletedContacts();
+    if (currentRoute === "customers") renderCustomers($("app-view"));
+};
+window.openRecentlyDeletedContacts = function () {
+    const db = loadDB();
+    const keys = (db.settings && Array.isArray(db.settings.deletedCustomerKeys)) ? db.settings.deletedCustomerKeys : [];
+    const html = `<div style="display:flex;flex-direction:column;gap:8px;">
+        ${keys.length === 0 ? '<div class="empty-state">சமீபத்தில் நீக்கிய தொடர்புகள் இல்லை.</div>' : keys.map(k => `
+            <div class="list-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px;">
+                <b style="font-size:13px;">${esc(k.replace(/^name:/, ""))}</b>
+                <button type="button" class="btn btn-green btn-sm" onclick="nsrRestoreDeletedContact('${esc(k).replace(/'/g,"\'")}')">♻️ மீட்டெடு</button>
+            </div>`).join("")}
+    </div>`;
+    $("ddm-title").textContent = "🗑️ Recently Deleted";
+    $("ddm-body").innerHTML = html;
+    $("day-details-modal").classList.add("open");
+};
+window.openContactsSettingsModal = function () {
+    const p = nsrGetContactPrefs();
+    const sw = (k, lbl) => `<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line-soft);cursor:pointer;">
+        <span style="font-weight:700;font-size:13px;">${lbl}</span>
+        <input type="checkbox" ${p[k] ? "checked" : ""} onchange="nsrSetContactPref('${k}',this.checked);openContactsSettingsModal()">
+    </label>`;
+    const html = `
+        <div class="card" style="padding:10px 12px;margin-bottom:10px;">
+            <div style="font-size:11.5px;font-weight:900;color:var(--primary);margin-bottom:4px;">Display</div>
+            ${sw("showPhoto", "Display profile picture")}
+            ${sw("showNumber", "Display number")}
+            ${sw("showCompany", "Display company and title")}
+            ${sw("numbersOnly", "Show contacts with numbers only")}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px 4px;">
+                <span style="font-weight:700;font-size:13px;">Sort by</span>
+                <select class="form-select" style="width:auto;padding:4px 10px;font-size:12.5px;" onchange="nsrSetContactPref('sortBy',this.value);openContactsSettingsModal()">
+                    <option value="first" ${p.sortBy === "first" ? "selected" : ""}>First name</option>
+                    <option value="place" ${p.sortBy === "place" ? "selected" : ""}>ஊர் / Place</option>
+                    <option value="recent" ${p.sortBy === "recent" ? "selected" : ""}>Recent</option>
+                </select>
+            </div>
+        </div>
+        <div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11.5px;font-weight:900;color:var(--primary);margin-bottom:2px;">Management</div>
+            <button type="button" class="btn btn-soft btn-sm" style="justify-content:flex-start;" onclick="nsrMergeDuplicateContacts()">🔗 Merge duplicate contacts</button>
+            <button type="button" class="btn btn-soft btn-sm" style="justify-content:flex-start;" onclick="openRecentlyDeletedContacts()">🗑️ Recently deleted (Restore)</button>
+        </div>`;
+    $("ddm-title").textContent = "⚙️ Contacts settings";
+    $("ddm-body").innerHTML = html;
+    $("day-details-modal").classList.add("open");
+};
+
 window.toggleContactsDotsMenu = function () {
     const m = $("contacts-dots-menu");
     if (m) m.classList.toggle("hidden");
@@ -11793,6 +12183,7 @@ function renderCustomers(el) {
             </div>
             ${isAdmin() ? `
             <div id="contacts-dots-menu" class="hidden" style="position:absolute;right:12px;top:48px;z-index:50;background:var(--white);border:1px solid var(--border-light);border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,0.18);padding:6px;min-width:175px;display:flex;flex-direction:column;gap:4px;">
+                <button type="button" class="btn btn-primary btn-sm" style="justify-content:flex-start;" onclick="toggleContactsDotsMenu();openContactsSettingsModal()">⚙️ Contacts settings</button>
                 <button type="button" class="btn btn-soft btn-sm" style="justify-content:flex-start;" onclick="toggleContactsDotsMenu();exportAllContactsCSV()">📤 CSV Export</button>
                 <label class="btn btn-soft btn-sm" style="justify-content:flex-start;cursor:pointer;margin:0;">📥 CSV Import<input type="file" accept=".csv" style="display:none;" onchange="toggleContactsDotsMenu();importAllContactsFile(this,'csv')"></label>
                 <button type="button" class="btn btn-soft btn-sm" style="justify-content:flex-start;" onclick="toggleContactsDotsMenu();exportAllContactsVCF()">📱 VCF Export</button>
@@ -11864,13 +12255,13 @@ function renderCustomers(el) {
     } else {
         const cList = db.customers.filter(c => !custQuery || (c.name + " " + c.phone + " " + c.place).toLowerCase().includes(q));
         listHtml = renderAlphaGroups(cList, c => c.name, c => `
-            <div data-lp-type="customer" data-lp-id="${sid(c.id)}" onclick="openCustomerDetailModal('${sid(c.id)}')" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line-soft);">
-                <div>${avatarHTML(c.photo, c.name, 40, "#0284c7")}</div>
+            ${(() => { const _cp = nsrGetContactPrefs(); if (_cp.numbersOnly && !c.phone) return ''; const _sub = [_cp.showNumber ? (c.phone || '') : '', _cp.showCompany ? (c.company || c.title || c.place || '') : (c.place || '')].filter(Boolean).join(' • '); return `<div data-lp-type="customer" data-lp-id="${sid(c.id)}" onclick="openCustomerDetailModal('${sid(c.id)}')" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line-soft);">
+                ${_cp.showPhoto ? `<div>${avatarHTML(c.photo, c.name, 40, "#0284c7")}</div>` : ''}
                 <div style="min-width:0;flex:1;">
                     <div style="font-weight:800;font-size:14px;">${esc(c.name)} ${c.type && c.type !== 'நேரடி' ? `<span class="badge" style="font-size:9.5px;">${esc(c.type)}</span>` : ''}</div>
-                    <div class="muted" style="font-size:11.5px;">${esc(c.phone || "")}${c.place ? ` • ${esc(c.place)}` : ""}</div>
+                    ${_sub ? `<div class="muted" style="font-size:11.5px;">${esc(_sub)}</div>` : ''}
                 </div>
-            </div>`);
+            </div>`; })()}`);
     }
 
     el.innerHTML = headerHtml + `<div class="card" style="padding:8px 12px;">${listHtml}</div>` + bottomNavHtml;
@@ -11885,12 +12276,13 @@ function renderCustomers(el) {
 
 window.exportCustomersPDF = function () {
     const db = loadDB();
-    const rows = db.customers.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.place || "-")}</td></tr>`).join("");
+    const nw = 'white-space:nowrap;word-break:normal;overflow-wrap:normal;';
+    const rows = db.customers.map((c, i) => `<tr><td style="${nw}">${i + 1}</td><td>${esc(c.name)}</td><td style="${nw}">${esc(c.phone)}</td><td>${esc(c.place || "-")}</td></tr>`).join("");
     const waTxt = `*👥 வாடிக்கையாளர் பட்டியல் (${db.customers.length})*\n\n` + db.customers.slice(0, 30).map((c, i) => `${i + 1}. ${c.name} - ${c.phone} (${c.place || "-"})`).join("\n");
     CommonShare.openPDFModal({
         docTitle: "Customer_Directory",
         subTitle: `வாடிக்கையாளர் பட்டியல் (${db.customers.length})`,
-        htmlContent: `<table class="invoice-table"><thead><tr><th>#</th><th>பெயர்</th><th>போன்</th><th>ஊர்</th></tr></thead><tbody>${rows}</tbody></table>`,
+        htmlContent: `<table class="invoice-table"><thead><tr><th style="${nw}">#</th><th>பெயர்</th><th style="${nw}">போன்</th><th>ஊர்</th></tr></thead><tbody>${rows}</tbody></table>`,
         whatsappText: waTxt
     });
 };
@@ -12264,7 +12656,7 @@ function renderInventory(el) {
 
         const rows = sortItemsByPreset(Array.from(unifiedMap.values()).filter(r => {
             if (rateSrc !== "ALL" && !r.sources.has(rateSrc)) return false;
-            if (rateQ && !r.name.toLowerCase().includes(rateQ) && !r.category.toLowerCase().includes(rateQ)) return false;
+            if (rateQ && !nsrSearchMatch(r.name + " " + r.category + " " + (r.folder || ""), rateQ)) return false;
             return true;
         }));
         const catMap = new Map();
@@ -12346,13 +12738,16 @@ function renderInventory(el) {
                     const cnt = omList.filter(m => (m.vendorName || "").toLowerCase() === vn.toLowerCase()).length;
                     const safeV = esc(vn).replace(/'/g, "\\'");
                     const vPhoto = (db.settings.vendorPhotos || {})[vn] || "";
-                    return `<div class="list-card" style="padding:10px 12px;margin-bottom:8px;cursor:pointer;border-left:4px solid #ea580c;" onclick="openSupplierDetailModal('${safeV}')">
+                    return `<div class="list-card" style="padding:10px 12px;margin-bottom:8px;cursor:pointer;border-left:4px solid #ea580c;" onclick="openOmVendor('${safeV}')">
                         <div class="list-top" style="align-items:center;">
                             <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1;">
                                 <div>${avatarHTML(vPhoto, vn, 40, "#ea580c")}</div>
                                 <div style="min-width:0;flex:1;"><b style="font-size:14px;">${esc(vn)}</b><div class="muted">📦 ${cnt} பொருட்கள்</div></div>
                             </div>
-                            <span class="badge badge-amber" style="font-size:10.5px;">திற ▸</span>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span class="badge badge-amber" style="font-size:10.5px;">திற ▸</span>
+                                <button type="button" class="btn btn-soft btn-sm" style="padding:4px 9px;font-size:16px;font-weight:900;border-radius:10px;" onclick="event.stopPropagation();openSupplierDetailModal('${safeV}')" title="விருப்பங்கள்">⋮</button>
+                            </div>
                         </div>
                     </div>`;
                 }).join("")}
@@ -12367,16 +12762,31 @@ function renderInventory(el) {
         vItems.forEach(m => { const c = (m.category || "பொது").trim() || "பொது"; if (!vByCat[c]) vByCat[c] = []; vByCat[c].push(m); });
         const safeCurV = esc(selectedOmVendor).replace(/'/g, "\\'");
 
-        el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-            <b style="font-size:13.5px;">🏪 ${esc(selectedOmVendor)}</b>
-            <div class="nsr-dots-wrap">
-                <button type="button" class="btn btn-soft btn-sm" style="padding:4px 11px;font-size:16px;font-weight:900;border-radius:10px;" onclick="nsrToggleDotsPopup('om-vendor-dots', event)">⋮</button>
-                <div id="om-vendor-dots" class="nsr-dots-menu">
-                    ${isAdmin() ? `<button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');openOmAddModal('${safeCurV}',window._omSelCat||'')">➕ பொருள் சேர்</button>` : ""}
-                    <button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');exportVendorPriceListPDF('${safeCurV}',false)">📄 Price List PDF</button>
-                    ${isAdmin() ? `<button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');openVendorWaPasteModal('${safeCurV}')">📥 WA லிஸ்ட் Paste</button>` : ""}
-                    <button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');openVendorHistoryModal('${safeCurV}')">📜 ${esc(selectedOmVendor)} கணக்கு</button>
+        const curVPhoto = (db.settings && db.settings.vendorPhotos && db.settings.vendorPhotos[selectedOmVendor]) || "";
+        el.innerHTML = `<div class="card nsr-no-wrap" style="padding:12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1;">
+                    <div style="cursor:pointer;flex-shrink:0;" onclick="pickEntityPhoto('vendor','${safeCurV}')">${avatarHTML(curVPhoto, selectedOmVendor, 46, "#ea580c")}</div>
+                    <div style="min-width:0;flex:1;">
+                        <b style="font-size:14.5px;display:block;line-height:1.25;">🏪 ${esc(selectedOmVendor)}</b>
+                        <div class="muted" style="font-size:11.5px;">📦 ${vItems.length} பொருட்கள்</div>
+                    </div>
                 </div>
+                <div class="nsr-dots-wrap">
+                    <button type="button" class="btn btn-soft btn-sm" style="padding:4px 11px;font-size:16px;font-weight:900;border-radius:10px;" onclick="nsrToggleDotsPopup('om-vendor-dots', event)">⋮</button>
+                    <div id="om-vendor-dots" class="nsr-dots-menu">
+                        ${isAdmin() ? `<button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');openOmAddModal('${safeCurV}',window._omSelCat||'')">➕ பொருள் சேர்</button>` : ""}
+                        <button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');exportVendorPriceListPDF('${safeCurV}',false)">📄 Price List PDF</button>
+                        ${isAdmin() ? `<button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');openVendorWaPasteModal('${safeCurV}')">📥 WA லிஸ்ட் Paste</button>` : ""}
+                        <button type="button" onclick="document.getElementById('om-vendor-dots').classList.remove('open');openVendorHistoryModal('${safeCurV}')">📜 ${esc(selectedOmVendor)} கணக்கு</button>
+                    </div>
+                </div>
+            </div>
+            <div class="list-actions" style="flex-wrap:wrap;gap:6px;margin-top:10px;">
+                <button type="button" class="btn btn-whatsapp btn-sm" onclick="openVendorHistoryModal('${safeCurV}')">📜 கணக்கு</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="pickEntityPhoto('vendor','${safeCurV}')">📷 லோகோ</button>
+                ${isAdmin() ? `<button type="button" class="btn btn-soft btn-sm" onclick="renameOmVendor('${safeCurV}')">✏️ பெயர்</button>` : ""}
+                ${isAdmin() ? `<button type="button" class="btn btn-red-soft btn-sm" onclick="deleteOmVendor('${safeCurV}')">🗑️ Delete</button>` : ""}
             </div>
         </div>
         <div class="card">
@@ -12473,7 +12883,7 @@ function renderInventory(el) {
     </div>`;
 
     const searchCard = `<div class="card" style="padding:10px 12px;margin-bottom:10px;">
-        <input type="text" class="form-input" placeholder="🔍 பொருள் / Category / Code தேடு..." value="${esc(window._invSearch || "")}" oninput="window._invSearch=this.value;renderInventory();">
+        <input type="text" class="form-input" placeholder="🔍 பொருள் / Category / Code தேடு..." value="${esc(window._invSearch || "")}" id="inv-search-inp" oninput="window._invSearch=this.value;window.nsrRefreshInvResults();">
     </div>`;
 
     const renderItemCard = (i) => {
@@ -12515,11 +12925,11 @@ function renderInventory(el) {
             (i.folder || "").toLowerCase().includes(qInv) ||
             (i.code || "").toLowerCase().includes(qInv)
         ));
-        el.innerHTML = `${bcHtml}${searchCard}
+        el.innerHTML = `${bcHtml}${searchCard}<div id="inv-search-results">
             <div class="card">
                 <div class="card-title"><span>🔍 தேடல் முடிவுகள் (${hits.length})</span></div>
                 ${hits.length === 0 ? `<div class="empty-state">பொருட்கள் எதுவும் இல்லை.</div>` : hits.map(renderItemCard).join("")}
-            </div>`;
+            </div></div>`;
         if (isAdmin()) mountGlobalFab("➕ புது பொருள் சேர்", () => openOmAddModal(selectedOmVendor, window._omSelCat || ""));
         updateBackBtn();
         return;
@@ -12641,7 +13051,7 @@ function renderInventory(el) {
     }
 
     const shownCatItems = curSC ? catItems.filter(x => (String(x.subCat || "").trim() || inferInvSubCat(x.name, curC)) === curSC) : catItems;
-    el.innerHTML = `${bcHtml}${searchCard}
+    el.innerHTML = `${bcHtml}${searchCard}<div id="inv-search-results">
         <div class="card">
             <div class="card-title" style="flex-wrap:wrap;gap:6px;">
                 <span style="display:inline-flex;align-items:center;gap:8px;">${getInvCatIcon(curC, 30)} <span class="notranslate">${esc(curC)}${curSC ? " ➔ " + esc(curSC) : ""}</span> (${shownCatItems.length})</span>
@@ -12652,7 +13062,7 @@ function renderInventory(el) {
             </div>
             <div class="muted" style="margin-bottom:8px;">💡 தேவைப்பட்டால் Sub-Category சேர்க்கலாம், அல்லது நேரடியாகப் பொருள் சேர்க்கலாம்.</div>
             ${shownCatItems.length === 0 ? `<div class="empty-state">இந்தப் பிரிவில் பொருட்கள் இல்லை.</div>` : shownCatItems.map(renderItemCard).join("")}
-        </div>`;
+        </div></div>`;
     if (isAdmin()) mountGlobalFab("➕ புதிய பொருள் சேர்", () => openInvAddModal(curF, curC, curSC)); else clearGlobalFab();
     updateBackBtn();
 }
@@ -14351,6 +14761,16 @@ window.openVillageDetailModal = function (villageKey) {
     nsrOpenDynModal("vil-modal", html, 480);
 };
 
+
+window.nsrRefreshVilResults = function () {
+    const res = document.getElementById("vil-search-results");
+    if (!res) { renderEvents($("app-view")); return; }
+    const tmp = document.createElement("div");
+    renderEvents(tmp);
+    const nr = tmp.querySelector("#vil-search-results");
+    if (nr) res.innerHTML = nr.innerHTML;
+};
+
 function renderEvents(el) {
     const db = loadDB();
     const tab = window.evPageTab || "bookings";
@@ -14375,9 +14795,9 @@ function renderEvents(el) {
                 <div class="card-title"><span>🏘️ ஊர் வாரியான நிகழ்ச்சிகள் (${filtered.length})</span></div>
                 <div class="muted" style="font-size:11.5px;margin-bottom:8px;">கல்யாணம், காதுகுத்து, திருவிழா உட்பட எல்லா பில் + புக்கிங் + ரெகுலர் நிகழ்ச்சிகளும் ஊர் வாரியாக எண்ணப்படும்.</div>
                 <div class="form-group" style="margin-bottom:10px;">
-                    <input type="text" id="vil-search-inp" class="form-input" value="${esc(window.evVillageQuery || "")}" oninput="window.evVillageQuery=this.value;renderEvents($('app-view'))" placeholder="🔍 ஊர் தேடு (உதா: முத்தனேந்தல், கொம்புக்காரனேந்தல்)...">
+                    <input type="text" id="vil-search-inp" class="form-input" value="${esc(window.evVillageQuery || "")}" oninput="window.evVillageQuery=this.value;window.nsrRefreshVilResults();" placeholder="🔍 ஊர் தேடு (உதா: முத்தனேந்தல், கொம்புக்காரனேந்தல்)...">
                 </div>
-                ${filtered.length === 0 ? '<div class="empty-state">ஊர் விவரங்கள் இல்லை.</div>' : filtered.map(v => {
+                <div id="vil-search-results">${filtered.length === 0 ? '<div class="empty-state">ஊர் விவரங்கள் இல்லை.</div>' : filtered.map(v => {
                     const tot = v.bills.length + v.events.length + v.regular.length;
                     return `
                     <div class="list-card" data-village="${esc(v.name)}" onclick="openVillageDetailModal(this.getAttribute('data-village'))" style="cursor:pointer;padding:10px 12px;border-left:4px solid var(--primary);">
@@ -14393,7 +14813,7 @@ function renderEvents(el) {
                             <span style="background:var(--primary);color:#fff;padding:4px 10px;border-radius:999px;font-weight:900;font-size:12.5px;">${tot}</span>
                         </div>
                     </div>`;
-                }).join("")}
+                }).join("")}</div>
             </div>`;
         setTimeout(() => {
             const inp = $("vil-search-inp");
@@ -15677,7 +16097,7 @@ window.renderThemeManager = function (el) {
             </div>
             <div class="card">
                 <div class="card-title"><span>🧩 ஆப்-ன் அனைத்து SVG சின்னங்கள் (${typeof NSR_ICONS !== "undefined" ? Object.keys(NSR_ICONS).length : 0})</span></div>
-                <input type="text" class="form-input" style="margin-bottom:8px;" placeholder="🔍 SVG தேடு (உதா: speaker, mic, thatti)..." value="${esc(window._tmSvgQ || "")}" oninput="window._tmSvgQ=this.value;renderThemeManager($('app-view'))">
+                <input type="text" class="form-input" style="margin-bottom:8px;" placeholder="🔍 SVG தேடு (உதா: speaker, mic, thatti)..." value="${esc(window._tmSvgQ || "")}" id="tm-svg-inp" oninput="window._tmSvgQ=this.value;renderThemeManager($('app-view'));setTimeout(()=>{const _s=document.getElementById('tm-svg-inp');if(_s){_s.focus();_s.setSelectionRange(_s.value.length,_s.value.length);}},0);">
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;">
                     ${(typeof NSR_ICONS !== "undefined" ? Object.entries(NSR_ICONS) : []).filter(([k, v]) => {
                         const q = (window._tmSvgQ || "").trim().toLowerCase();
@@ -16042,7 +16462,7 @@ window.openAssignDetailModal = function (id) {
             <div class="muted">📅 ${fmtD(a.date)}${canSeeSalary ? ` | பேட்டா: <b>₹${a.batta}</b> | ${a.paid ? "✅ செலுத்தியது" : "⏳ நிலுவை"}` : ""}</div>
         </div>
         <div class="list-actions" style="flex-wrap:wrap;gap:6px;">
-            ${isAdmin() && !a.paid ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');payBatta('${sid(a.id)}')">💸 செலுத்து</button>` : ""}
+            ${isAdmin() && !a.paid ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');openOperatorPayModal('${sid(a.id)}')">💸 செலுத்து</button>` : ""}
             ${isAdmin() ? `<button class="btn btn-soft btn-sm" onclick="closeModal('day-details-modal');openUniEdit('assignment','${sid(a.id)}')">✏️ Edit</button>` : ""}
             ${isAdmin() ? `<button class="btn btn-red-soft btn-sm" onclick="closeModal('day-details-modal');delAssignment('${sid(a.id)}')">🗑️ Delete</button>` : ""}
         </div>`;
@@ -16287,12 +16707,35 @@ window.delAssignment = function (id) {
     db.assignments.splice(idx, 1);
     saveDB(db); showToast("🗑️ குப்பைத் தொட்டிக்கு மாற்றப்பட்டது"); refresh();
 };
-window.payBatta = function (id) {
+window.openOperatorPayModal = function (id, mode) {
+    if (!isAdmin()) return;
+    const db = loadDB(), a = (db.assignments || []).find(x => x.id === id);
+    if (!a) return;
+    const w = (db.workers || []).find(x => x.id === a.workerId) || { name: a.workerName || "Operator", upi: "", phone: "" };
+    const amt = Number(a.batta) || 0;
+    const pa = (w.upi || "").trim() || (w.phone ? w.phone.replace(/\D/g, "").slice(-10) + "@okaxis" : "");
+    const upiUrl = pa ? `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(w.name)}&am=${encodeURIComponent(amt)}&tn=${encodeURIComponent("NSR Batta")}&cu=INR` : "";
+    $("ddm-title").textContent = `💸 பேட்டா செலுத்து — ${w.name}`;
+    $("ddm-body").innerHTML = `
+        <div class="card" style="background:var(--bg-soft);margin-bottom:10px;text-align:center;">
+            <div style="font-size:12px;color:var(--text-muted);font-weight:700;">${esc(a.title || "பணி")} • ${fmtD(a.date)}</div>
+            <div style="font-size:24px;font-weight:900;color:var(--primary-deep);margin:4px 0;">${money(amt)}</div>
+            <div style="font-size:12px;font-weight:800;color:var(--primary);">${pa ? `UPI: ${esc(pa)}` : "⚠️ UPI ID சேர்க்கப்படவில்லை"}</div>
+        </div>
+        ${upiUrl ? `<a href="${upiUrl}" class="btn btn-primary btn-full" style="text-decoration:none;text-align:center;margin-bottom:8px;">📲 GPay / UPI App திறந்து செலுத்து</a>` : ""}
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button type="button" class="btn btn-green" style="flex:1;" onclick="$('day-details-modal').classList.remove('open');payBatta('${sid(a.id)}','Cash');">💵 Cash கொடுத்தாச்சு (Paid)</button>
+            <button type="button" class="btn btn-soft" style="flex:1;" onclick="$('day-details-modal').classList.remove('open');payBatta('${sid(a.id)}','UPI');">✅ UPI Paid எனப் பதிவிடு</button>
+        </div>
+        ${pa ? `<button type="button" class="btn btn-soft btn-full" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(pa)}');showToast('📋 UPI ID காப்பி ஆனது!');">📋 Copy UPI ID</button>` : ""}`;
+    $("day-details-modal").classList.add("open");
+};
+window.payBatta = function (id, payMode) {
     if (!isAdmin()) return;
     const db = loadDB(), a = db.assignments.find(x => x.id === id);
     if (!a) return;
-    a.paid = true; a.paidDate = today();
-    logAct(db, "பேட்டா வழங்கப்பட்டது", a.workerName + " - ₹" + a.batta);
+    a.paid = true; a.paidDate = today(); if (payMode) a.payMode = payMode;
+    logAct(db, "பேட்டா வழங்கப்பட்டது" + (payMode ? " (" + payMode + ")" : ""), a.workerName + " - ₹" + a.batta);
     saveDB(db); showToast("✅ பேட்டா செலுத்தப்பட்டது!"); refresh();
 };
 
@@ -17920,7 +18363,7 @@ function renderCalendar(el) {
                 ${shortDays.map((day, idx) => `<div style="color: ${idx === 0 ? '#c62828' : 'var(--text-dark)'};">${day}</div>`).join("")}
             </div>
             <div style="display: grid; grid-template-columns: repeat(7, 1fr); background: var(--white);">
-                ${gridHtml}
+                ${searchBar3d}<div id="nb-3d-results">${gridHtml}</div>
             </div>
         </div>
         ${getMonthTamilHolidaysHtml(yearMonthPrefix)}
@@ -21063,110 +21506,177 @@ window.applyIconOverridesToDOM = applyIconOverridesToDOM;
     <div style="width:38px;height:4px;border-radius:99px;background:var(--border-light);margin:0 auto 12px;"></div>
     <div style="text-align:center;margin-bottom:14px;">
       <label id="nsr-rsb-avatar" style="width:68px;height:68px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--bg-soft);border:2px solid var(--primary);cursor:pointer;position:relative;overflow:hidden;font-weight:900;">
-        <span id="nsr-rsb-avatar-inner">NSR</span>
+        <span id="nsr-rsb-avatar-inner" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">NSR</span>
         <input type="file" accept="image/*" style="display:none;" onchange="nsrUploadProfilePhoto(this)">
       </label>
       <div id="nsr-rsb-name" style="font-size:16px;font-weight:900;margin-top:6px;">Arunkumar</div>
-      <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">👑 நிர்வாகி • NEW SELVAM RADIOS</div>
+      <div id="nsr-rsb-role" style="font-size:11.5px;color:var(--text-muted);font-weight:700;">👑 நிர்வாகி • NEW SELVAM RADIOS</div>
     </div>
 
-    <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();if(typeof openProfileModal==='function')openProfileModal();else navigateTo('settings');">
+    <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();window._nsrSetSection='account';navigateTo('settings');">
       <span>👤 Profile / கணக்கு விவரம்</span><span>›</span>
     </button>
-    <label class="nsr-rsb-pill-row" style="cursor:pointer;margin-bottom:8px;">
-      <span>🖼️ NSR லோகோ அப்லோட்</span><span>📷</span>
-      <input type="file" accept="image/*" style="display:none;" onchange="handleLogoUpload(this);closeNsrRightSidebar();">
-    </label>
-    <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();navigateTo('theme-manager')">
-      <span>🎨 Theme, Font, Icons &amp; Toast</span><span>›</span>
-    </button>
+    <div class="nsr-rsb-pill-row" style="cursor:pointer;" onclick="if(typeof toggleTheme==='function')toggleTheme();setTimeout(nsrSyncRsbState,30);">
+      <span>🌙 Dark Mode</span><span id="nsr-rsb-dark-state" style="font-size:11px;font-weight:800;">OFF ☀️</span>
+    </div>
+    <div class="nsr-rsb-pill-row" style="cursor:pointer;" onclick="if(typeof toggleLang==='function')toggleLang();setTimeout(nsrSyncRsbState,30);">
+      <span>🌐 மொழி (தமிழ் / EN)</span><span id="nsr-rsb-lang-state" style="font-size:11px;font-weight:800;">தமிழ் / EN</span>
+    </div>
+
     <div class="nsr-rsb-full-only">
+      <label class="nsr-rsb-pill-row" style="cursor:pointer;margin-bottom:8px;">
+        <span>🖼️ NSR லோகோ அப்லோட்</span><span>📷</span>
+        <input type="file" accept="image/*" style="display:none;" onchange="handleLogoUpload(this);closeNsrRightSidebar();">
+      </label>
+      <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();navigateTo('theme-manager')">
+        <span>🎨 Theme, Font, Icons &amp; Toast</span><span>›</span>
+      </button>
       <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();navigateTo('operators')">
         <span>👥 Team Manager (டீம் &amp; பேட்டா)</span><span>›</span>
-      </button>
-      <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();navigateTo('reports')">
-        <span>📊 Report (அறிக்கை)</span><span>›</span>
       </button>
       <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();navigateTo('activity')">
         <span>🕵️ Activity (செயல்பாடு)</span><span>›</span>
       </button>
-      <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();if(typeof toggleDevMode==='function')toggleDevMode();">
+      <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();navigateTo('developer-studio')">
         <span>🛠️ Developer Mode</span><span>›</span>
       </button>
-      <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();navigateTo('settings')">
+      <button type="button" class="nsr-rsb-pill-row" onclick="closeNsrRightSidebar();window._nsrSetSection=null;navigateTo('settings')">
         <span>⚙️ அமைப்புகள் (Settings)</span><span>›</span>
       </button>
-    </div>
-    <div class="nsr-rsb-pill-row" onclick="if(typeof pushToCloudNow==='function')pushToCloudNow()">
-      <span>☁️ Google Sheet Live Sync</span><span style="font-size:11px;color:var(--text-muted);">Sync</span>
-    </div>
-    <div class="nsr-rsb-pill-row" onclick="if(typeof toggleDarkMode==='function')toggleDarkMode()">
-      <span>🌙 Dark Mode</span><span style="font-size:11px;font-weight:800;">ON/OFF</span>
-    </div>
-    <div class="nsr-rsb-full-only">
-      <div class="nsr-rsb-pill-row" onclick="if(typeof toggleLang==='function')toggleLang()">
-        <span>🌐 மொழி (தமிழ் / EN)</span><span style="font-size:11px;font-weight:800;">தமிழ் / EN</span>
+      <div class="nsr-rsb-pill-row" style="cursor:pointer;" onclick="if(typeof syncAllToCloud==='function')syncAllToCloud()">
+        <span>☁️ Google Sheet Live Sync</span><span style="font-size:11px;color:var(--text-muted);">Sync</span>
       </div>
     </div>
 
-    <button type="button" class="btn btn-primary btn-full nsr-rsb-expand-btn" style="border-radius:999px;margin-top:6px;" onclick="document.getElementById('nsr-right-sidebar').classList.add('expanded')">↗️ முழு Sidebar திற</button>
+    <button type="button" class="btn btn-primary btn-full nsr-rsb-expand-btn" style="border-radius:999px;margin-top:6px;" onclick="document.getElementById('nsr-right-sidebar').classList.add('expanded')">↗️ மேலும்</button>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid var(--border-light);">
       <span style="font-size:11px;color:var(--text-muted);font-weight:800;">NSR • MUTHANENTHAL</span>
-      <button type="button" class="btn btn-sm" style="background:#ef4444;color:#fff;border-radius:50%;width:34px;height:34px;padding:0;" onclick="closeNsrRightSidebar();if(typeof logout==='function')logout();">⏻</button>
+      <button type="button" class="btn btn-sm" style="background:#ef4444;color:#fff;border-radius:50%;width:34px;height:34px;padding:0;" onclick="closeNsrRightSidebar();if(typeof logoutApp==='function')logoutApp();">⏻</button>
     </div>
   </aside>
   <script>
+  window.nsrSyncRsbState = function(){
+    try {
+      const darkEl = document.getElementById('nsr-rsb-dark-state');
+      if (darkEl) darkEl.textContent = document.body.classList.contains('dark-mode') ? 'ON 🌙' : 'OFF ☀️';
+      const langEl = document.getElementById('nsr-rsb-lang-state');
+      if (langEl && typeof prefs !== 'undefined') langEl.textContent = prefs.lang === 'en' ? 'EN' : 'தமிழ்';
+      const db = (typeof loadDB === 'function') ? loadDB() : {};
+      const st = (db && db.settings) ? db.settings : {};
+      const uidKey = (typeof currentUserId !== 'undefined' && currentUserId) ? String(currentUserId) : 'adm1';
+      const myProf = (st.userProfiles && st.userProfiles[uidKey]) || {};
+      const dispName = (myProf.name && myProf.name.trim()) || ((typeof currentUserName !== 'undefined' && currentUserName) ? currentUserName : 'Admin');
+      const nameEl = document.getElementById('nsr-rsb-name');
+      if (nameEl) nameEl.textContent = dispName;
+      const roleEl = document.getElementById('nsr-rsb-role');
+      if (roleEl && typeof currentUserRole !== 'undefined') {
+        roleEl.textContent = (typeof isAdmin === 'function' && isAdmin()) ? '👑 நிர்வாகி • NEW SELVAM RADIOS' : '👤 Member • NEW SELVAM RADIOS';
+      }
+      const avInner = document.getElementById('nsr-rsb-avatar-inner');
+      if (avInner) {
+        let photo = myProf.photo || '';
+        if (!photo && typeof isAdmin1 === 'function' && isAdmin1()) {
+          photo = st.nsrAdminPhoto || localStorage.getItem('NSR_ADMIN_PHOTO_V1') || '';
+        }
+        if (!photo && db && Array.isArray(db.workers)) {
+          const w = db.workers.find(x => x && x.photo && ((typeof currentUserId !== 'undefined' && x.id === currentUserId) || (dispName && (x.name || '').trim().toLowerCase() === dispName.trim().toLowerCase())));
+          if (w && w.photo) photo = w.photo;
+        }
+        if (photo) {
+          avInner.innerHTML = '<img src="' + photo + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;">';
+        } else {
+          avInner.textContent = (dispName || 'NSR').slice(0, 2).toUpperCase();
+        }
+      }
+    } catch (e) {}
+  };
   window.openNsrSwipeSidebar = function(expanded){
-    if (typeof window.isAdmin1 === 'function' && !window.isAdmin1()) return;
+    if (typeof window.isAdmin === 'function' ? !window.isAdmin() : (typeof window.isAdmin1 === 'function' && !window.isAdmin1())) return;
     const rsb = document.getElementById('nsr-right-sidebar');
     const bd = document.getElementById('nsr-right-sidebar-bd');
     if (rsb && bd) {
+      window.nsrSyncRsbState();
       if (expanded) rsb.classList.add('expanded'); else rsb.classList.remove('expanded');
       rsb.classList.add('open'); bd.classList.add('open');
     }
   };
+  window.closeNsrRightSidebar = function(){
+    const rsb = document.getElementById('nsr-right-sidebar');
+    const bd = document.getElementById('nsr-right-sidebar-bd');
+    if (rsb) rsb.classList.remove('open','expanded');
+    if (bd) bd.classList.remove('open');
+  };
   (function(){
-    let sx = 0, sy = 0;
+    let sx = 0, sy = 0, tracking = false;
     document.addEventListener('touchstart', function(e){
       if (!e.touches || !e.touches[0]) return;
+      if (typeof window.isAdmin === 'function' ? !window.isAdmin() : (typeof window.isAdmin1 === 'function' && !window.isAdmin1())) return;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      tracking = (window.innerWidth - sx) < 42;
     }, { passive: true });
     document.addEventListener('touchend', function(e){
-      if (!e.changedTouches || !e.changedTouches[0]) return;
-      if (typeof window.isAdmin1 === 'function' && !window.isAdmin1()) return;
-      const dx = e.changedTouches[0].clientX - sx;
-      const dy = Math.abs(e.changedTouches[0].clientY - sy);
-      if (sx >= window.innerWidth * 0.50 && dx < -48 && dy < 70) {
+      if (!tracking || !e.changedTouches || !e.changedTouches[0]) return;
+      tracking = false;
+      const dx = sx - e.changedTouches[0].clientX;
+      const dy = Math.abs(sy - e.changedTouches[0].clientY);
+      if (dx > 45 && dy < 70) {
         if (typeof window.openNsrSwipeSidebar === 'function') window.openNsrSwipeSidebar(false);
       }
     }, { passive: true });
-    let mx = 0, my = 0, md = false;
-    document.addEventListener('mousedown', function(e){ mx = e.clientX; my = e.clientY; md = true; });
-    document.addEventListener('mouseup', function(e){
-      if (!md) return; md = false;
-      if (typeof window.isAdmin1 === 'function' && !window.isAdmin1()) return;
-      const dx = e.clientX - mx, dy = Math.abs(e.clientY - my);
-      if (mx >= window.innerWidth * 0.55 && dx < -48 && dy < 70) {
-        if (typeof window.openNsrSwipeSidebar === 'function') window.openNsrSwipeSidebar(false);
-      }
-    });
     function ensureEdgePill(){
       let p = document.getElementById('nsr-rsb-edge-pill');
-      const show = (typeof window.isAdmin1 === 'function' && window.isAdmin1()) && document.getElementById('login-screen')?.style.display === 'none';
+      const ls = document.getElementById('login-screen');
+      const isAdm = (typeof window.isAdmin === 'function') ? window.isAdmin() : (typeof window.isAdmin1 === 'function' && window.isAdmin1());
+      const show = isAdm && (!ls || ls.classList.contains('hidden'));
       if (!p) {
         p = document.createElement('button');
         p.id = 'nsr-rsb-edge-pill';
         p.type = 'button';
-        p.title = 'AK / Admin Menu';
+        p.title = 'Admin Quick Menu';
         p.innerHTML = '‹';
-        p.style.cssText = 'position:fixed;right:0;top:46%;transform:translateY(-50%);z-index:9980;width:22px;height:54px;border:none;border-radius:14px 0 0 14px;background:linear-gradient(180deg,#0f172a,#1e293b);color:#fde047;font-size:18px;font-weight:900;box-shadow:-3px 4px 12px rgba(15,23,42,0.28);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;';
-        p.onclick = function(){ if (typeof window.openNsrSwipeSidebar === 'function') window.openNsrSwipeSidebar(true); };
+        p.style.cssText = 'position:fixed;right:0;top:46%;transform:translateY(-50%);z-index:9980;width:22px;height:54px;border:none;border-radius:14px 0 0 14px;background:rgba(15,23,42,0.55);color:#fff;font-size:18px;font-weight:900;cursor:pointer;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:-2px 4px 12px rgba(0,0,0,0.2);';
+        p.onclick = function(){ window.openNsrSwipeSidebar(false); };
         document.body.appendChild(p);
       }
       p.style.display = show ? 'flex' : 'none';
     }
     setInterval(ensureEdgePill, 900);
+    setTimeout(ensureEdgePill, 200);
+
+  // Horizontal Tab Swipe for Events (4 tabs) & Contacts (3 tabs)
+  (function(){
+    let tx = 0, ty = 0, active = false;
+    document.addEventListener('touchstart', function(e){
+      if (!e.touches || !e.touches[0]) return;
+      const sx = e.touches[0].clientX, sy = e.touches[0].clientY;
+      // Reserve right 42px edge for Sidebar swipe
+      if ((window.innerWidth - sx) < 42) { active = false; return; }
+      const tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest('input,textarea,select,.modal-backdrop.open,.add-sheet-backdrop.open,#nsr-right-sidebar.open')) { active = false; return; }
+      tx = sx; ty = sy; active = true;
+    }, { passive: true });
+    document.addEventListener('touchend', function(e){
+      if (!active || !e.changedTouches || !e.changedTouches[0]) return;
+      active = false;
+      const dx = tx - e.changedTouches[0].clientX;
+      const dy = Math.abs(ty - e.changedTouches[0].clientY);
+      if (Math.abs(dx) < 65 || dy > 55) return;
+      const dir = dx > 0 ? 1 : -1; // swipe left -> next tab, swipe right -> prev tab
+      if (typeof currentRoute !== 'undefined' && currentRoute === 'events' && typeof setEvPageTab === 'function') {
+        const tabs = ['bookings', 'regular', 'villages', 'notes'];
+        const cur = tabs.indexOf(window.evPageTab || 'bookings');
+        const nxt = Math.max(0, Math.min(tabs.length - 1, (cur === -1 ? 0 : cur) + dir));
+        if (nxt !== cur) setEvPageTab(tabs[nxt]);
+      } else if (typeof currentRoute !== 'undefined' && currentRoute === 'customers' && typeof setCustBookTab === 'function') {
+        const tabs = ['customers', 'members', 'suppliers'];
+        const cur = tabs.indexOf(window.custBookTab || 'customers');
+        const nxt = Math.max(0, Math.min(tabs.length - 1, (cur === -1 ? 0 : cur) + dir));
+        if (nxt !== cur) setCustBookTab(tabs[nxt]);
+      }
+    }, { passive: true });
+  })();
+
   })();
   </script>
 
