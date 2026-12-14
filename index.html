@@ -3982,9 +3982,9 @@ async function _doPushToCloud(db) {
     if (statusEl) statusEl.textContent = "☁️ Google Sheet-ல் சேமிக்கப்படுகிறது...";
     try {
         const stoken = getSessionToken();
-        if (!stoken) {
+        if (!stoken || String(stoken).startsWith("offline_")) {
             try { bumpPendingSync(); } catch (e) {}
-            if (statusEl) statusEl.textContent = "⚠️ Session தேவை (மீண்டும் Login செய்க)";
+            if (statusEl) statusEl.textContent = "⚠️ ஆஃப்லைன் செஷன் (Cloud Sync-க்கு மீண்டும் Login செய்க)";
             return;
         }
         const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_db", sessionToken: stoken, data: db }) });
@@ -4831,29 +4831,20 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const phone = normPhone($("wl-phone").value), pin = $("wl-pin").value;
         $("wl-pin").value = "";
-        const db = loadDB();
-        let worker = (db.workers || []).find(w => normPhone(w.phone) === phone);
-        let ok = false;
-        if (worker) {
-            try { ok = (await hashSecret(pin, worker.salt, worker.alg) === worker.pinHash); } catch (err) { ok = false; }
-        }
-        if (ok) {
-            try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
-            currentUserRole = "worker";
-            currentUserName = worker.name; currentUserId = worker.id;
-            if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
-            return;
-        }
         const url = getCloudCfg().url;
+        let serverFailed = false;
         if (url && !url.includes("000000") && navigator.onLine !== false) {
             loginMsg("☁️ சர்வரில் போன் & PIN சரிபார்க்கப்படுகிறது...");
             try {
+                const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+                const tm = ac ? setTimeout(() => ac.abort(), 6000) : null;
                 const res = await fetch(url, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({ action: "login_worker", phone, pin })
+                    body: JSON.stringify({ action: "login_worker", phone, pin }),
+                    signal: ac ? ac.signal : undefined
                 });
+                if (tm) clearTimeout(tm);
                 const srv = await res.json();
                 if (srv && srv.ok && srv.sessionToken) {
                     try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
@@ -4872,7 +4863,23 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (window.boyReact) window.boyReact("no");
                     return loginMsg("❌ " + srv.error);
                 }
-            } catch (err) {}
+                serverFailed = true;
+            } catch (err) { serverFailed = true; }
+        } else { serverFailed = true; }
+
+        const db = loadDB();
+        let worker = (db.workers || []).find(w => normPhone(w.phone) === phone);
+        let ok = false;
+        if (worker) {
+            try { ok = (await hashSecret(pin, worker.salt, worker.alg) === worker.pinHash); } catch (err) { ok = false; }
+        }
+        if (ok && serverFailed) {
+            try { localStorage.removeItem(WLOCK_KEY); } catch (err) {}
+            currentUserRole = "worker";
+            currentUserName = worker.name; currentUserId = worker.id;
+            if (window.boyReact) window.boyReact("happy");
+            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
+            return;
         }
         if (!worker) { if (window.boyReact) window.boyReact("no"); return loginMsg("❌ இந்த போன் எண் Admin-ஆல் பதிவு செய்யப்படவில்லை!"); }
         const tries = (wl.tries || 0) + 1;
