@@ -24313,6 +24313,46 @@ document.addEventListener("DOMContentLoaded", function() {
   };
   const NSR_FCM_VAPID_KEY = "BMn-PiA3EqoPlqWMblNMYMKcc_wnfMG2IeOy8OsGcvaMqxzw-tKcxKCor5q7GWoxmOpKqw-RUIPn3QNMjy_C0dU";
   const NSR_FCM_TOKEN_KEY = "NSR_FCM_TOKEN_V1";
+  const NSR_FALLBACK_GAS_URL = "https://script.google.com/macros/s/AKfycbzsIHm-77E5mWubLqhUsT68MUmHx6rtk0GzL6CIS_7dub1T3avW_3aUCrVXQVUoEKhH/exec";
+  function nsrGetGasUrl() {
+    try {
+      if (typeof getCloudCfg === "function") {
+        const c = getCloudCfg();
+        if (c && c.url && !c.url.includes("000000")) return c.url;
+      }
+      const dbRaw = localStorage.getItem("NSR_SECURE_CLOUD_DB_V21");
+      if (dbRaw) {
+        const db = JSON.parse(dbRaw);
+        const cu = db && db.settings && db.settings.customGasUrl;
+        if (cu && cu.trim()) return cu.trim();
+      }
+    } catch (e) {}
+    return NSR_FALLBACK_GAS_URL;
+  }
+  function nsrGetSessionTok() {
+    try {
+      if (typeof getSessionToken === "function") {
+        const t = getSessionToken();
+        if (t) return t;
+      }
+      const s = JSON.parse(localStorage.getItem("NSR_SESSION_V1") || "null");
+      if (s && s.sessionToken && (!s.expiresAt || s.expiresAt > Date.now())) return String(s.sessionToken);
+    } catch (e) {}
+    return "";
+  }
+  function nsrGetUserMeta() {
+    let name = "User", role = "member";
+    try {
+      if (typeof currentUserName !== "undefined" && currentUserName) name = currentUserName;
+      if (typeof currentUserRole !== "undefined" && currentUserRole) role = currentUserRole;
+      if (name === "User") {
+        const s = JSON.parse(localStorage.getItem("NSR_SESSION_V1") || "null");
+        if (s && s.user) name = String(s.user);
+        if (s && s.role) role = String(s.role);
+      }
+    } catch (e) {}
+    return { name, role };
+  }
 
   function nsrInitFcm() {
     try {
@@ -24347,7 +24387,7 @@ document.addEventListener("DOMContentLoaded", function() {
         return "";
       }
       try { localStorage.setItem(NSR_FCM_TOKEN_KEY, token); } catch (e) {}
-      const url = (typeof getCloudCfg === "function") ? getCloudCfg().url : "";
+      const url = nsrGetGasUrl();
       if (url && !url.includes("000000") && navigator.onLine !== false) {
         await fetch(url, {
           method: "POST",
@@ -24355,8 +24395,8 @@ document.addEventListener("DOMContentLoaded", function() {
           body: JSON.stringify({
             action: "save_fcm_token",
             token: token,
-            name: (typeof currentUserName !== "undefined" ? currentUserName : "") || "User",
-            role: (typeof currentUserRole !== "undefined" ? currentUserRole : "") || "member",
+            name: nsrGetUserMeta().name,
+            role: nsrGetUserMeta().role,
             device: (navigator.userAgent || "").slice(0, 60)
           })
         }).catch(() => {});
@@ -24376,8 +24416,8 @@ document.addEventListener("DOMContentLoaded", function() {
   
   window.nsrRunAutoAlertsNow = async function () {
     const statusEl = document.getElementById("nsr-push-status");
-    const url = (typeof getCloudCfg === "function") ? getCloudCfg().url : "";
-    const stoken = (typeof getSessionToken === "function") ? getSessionToken() : "";
+    const url = nsrGetGasUrl();
+    const stoken = nsrGetSessionTok();
     if (!url || !stoken) return showToast("⚠️ முதலில் Admin-ஆக Online-ல் Login செய்!");
     if (statusEl) statusEl.textContent = "⏰ Pending Reminders செக் பண்ணுது...";
     try {
@@ -24404,8 +24444,8 @@ document.addEventListener("DOMContentLoaded", function() {
   };
   window.nsrSendAutoEventPush = function (title, body, targetName) {
     try {
-      const url = (typeof getCloudCfg === "function") ? getCloudCfg().url : "";
-      const stoken = (typeof getSessionToken === "function") ? getSessionToken() : "";
+      const url = nsrGetGasUrl();
+      const stoken = nsrGetSessionTok();
       if (!url || !stoken || navigator.onLine === false) return;
       fetch(url, {
         method: "POST",
@@ -24422,8 +24462,8 @@ document.addEventListener("DOMContentLoaded", function() {
     const title = (titleEl && titleEl.value.trim()) || "NEW SELVAM RADIOS";
     const body = (bodyEl && bodyEl.value.trim()) || "";
     if (!body) return showToast("⚠️ அனுப்ப வேண்டிய மெசேஜை டைப் செய்!");
-    const url = (typeof getCloudCfg === "function") ? getCloudCfg().url : "";
-    const stoken = (typeof getSessionToken === "function") ? getSessionToken() : "";
+    const url = nsrGetGasUrl();
+    const stoken = nsrGetSessionTok();
     if (!url || !stoken) return showToast("⚠️ முதலில் Admin-ஆக Online-ல் Login செய்!");
     if (statusEl) statusEl.textContent = "📤 எல்லா போனுக்கும் அனுப்பப்படுகிறது...";
     try {
