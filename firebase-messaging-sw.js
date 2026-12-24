@@ -1,4 +1,4 @@
-/* NEW SELVAM RADIOS - Firebase Background Push Service Worker */
+/* NEW SELVAM RADIOS - Firebase Background Push Service Worker v27 */
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
 
@@ -21,7 +21,7 @@ messaging.onBackgroundMessage(function (payload) {
   const options = {
     body: body,
     vibrate: [200, 100, 200],
-    tag: d.tag || "nsr-push-update",
+    tag: d.tag || ("nsr-push-" + Date.now()),
     renotify: true,
     data: { url: d.url || "./" }
   };
@@ -30,14 +30,27 @@ messaging.onBackgroundMessage(function (payload) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+  const rawUrl = (event.notification.data && event.notification.data.url) || "./";
+  let fullUrl = self.registration.scope;
+  let tab = "";
+  try {
+    const resolved = new URL(rawUrl, self.registration.scope);
+    fullUrl = resolved.href;
+    tab = resolved.searchParams.get("tab") || "";
+  } catch (e) {
+    fullUrl = self.registration.scope;
+  }
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
       for (let i = 0; i < clientList.length; i++) {
         const c = clientList[i];
-        if ("focus" in c) return c.focus();
+        if ("focus" in c) {
+          c.focus();
+          try { c.postMessage({ type: "NSR_OPEN_TAB", tab: tab, url: fullUrl }); } catch (e) {}
+          return;
+        }
       }
-      if (clients.openWindow) return clients.openWindow(targetUrl);
+      if (clients.openWindow) return clients.openWindow(fullUrl);
     })
   );
 });

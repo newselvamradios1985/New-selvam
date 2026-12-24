@@ -1734,7 +1734,7 @@ body:has(#login-screen:not(.hidden)) #nsr-helper-asst {
 
 /* === NSR V2 UPGRADES: TIMELINE, 5-STEP, V2 BOARDS, RIGHT SIDEBAR, CONFIRM & UNDO === */
 .ak-tl-scroll { position: relative; padding: 2px 0 6px; }
-.ak-tl-row { display: grid; grid-template-columns: 52px 16px 1fr; gap: 6px; align-items: stretch; margin-bottom: 9px; }
+.ak-tl-row { display: grid; grid-template-columns: 52px 16px minmax(0, 1fr); gap: 6px; align-items: stretch; margin-bottom: 9px; width: 100%; box-sizing: border-box; }
 .ak-tl-side { text-align: right; font-size: 11px; font-weight: 800; color: var(--text-muted); padding-top: 10px; line-height: 1.2; }
 .ak-tl-side b { display: block; font-size: 14px; color: var(--primary-deep); }
 .ak-tl-axis { position: relative; display: flex; justify-content: center; }
@@ -1743,7 +1743,7 @@ body:has(#login-screen:not(.hidden)) #nsr-helper-asst {
 .ak-tl-dot.paid { background: #16a34a; box-shadow: 0 0 0 2px #86efac; }
 .ak-tl-dot.warn { background: #d97706; box-shadow: 0 0 0 2px #fcd34d; }
 .ak-tl-dot.late { background: #dc2626; box-shadow: 0 0 0 2px #fca5a5; }
-.ak-tl-card { background: var(--white); border: 1px solid var(--border-light); border-radius: 14px; padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: transform .12s ease; }
+.ak-tl-card { background: var(--white); border: 1px solid var(--border-light); border-radius: 14px; padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; max-width: 100%; overflow: hidden; box-sizing: border-box; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: transform .12s ease; }
 .ak-tl-card:active { transform: scale(0.985); }
 body.dark .ak-tl-axis::before { background: #334155; }
 body.dark .ak-tl-card { background: #1e293b; border-color: #334155; }
@@ -2028,7 +2028,8 @@ body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-col
       <button type="button" class="bn-item bn-desktop-only" onclick="navigateTo('customers')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></span><span>வாடிக்கையாளர்</span></button>
       <button type="button" class="bn-item bn-desktop-only" onclick="navigateTo('inventory')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/></svg></span><span>பொருட்கள்</span></button>
       <button type="button" class="bn-item bn-desktop-only" onclick="navigateTo('events')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>நிகழ்ச்சி</span></button>
-      <button type="button" class="bn-item" data-bn="wa" onclick="goBottomNav('wa')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>WA Format</span></button>
+      <button type="button" class="bn-item" data-bn="chat" onclick="navigateTo('chat')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span>Chat</span></button>
+      <button type="button" class="bn-item bn-desktop-only" data-bn="wa" onclick="goBottomNav('wa')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>WA Format</span></button>
       <button type="button" class="bn-item" data-bn="settings" onclick="goBottomNav('settings')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>அமைப்புகள்</span></button>
     </nav>
   </div>
@@ -3014,7 +3015,7 @@ function normalizeDate(dStr) {
 const chargesOf = b => sumArr(b.charges || [], c => c.amount);
 const paidOf = b => (b.advance || 0) + (b.transportAdvance || 0) + sumArr(b.payments || [], p => p.amount);
 const grandOf = b => Math.max(0, b.total + chargesOf(b) + (b.transportCharge || 0) + (b.dieselTotal || 0) + (b.operatorCustCharge || 0) - (b.discount || 0));
-const balanceOf = b => (b.payMethod === "Own Use" || b.status === "Cancelled") ? 0 : Math.max(0, grandOf(b) - paidOf(b));
+const balanceOf = b => (b.payMethod === "Own Use" || b.status === "Cancelled" || (typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b))) ? 0 : Math.max(0, grandOf(b) - paidOf(b));
 const creatorLabel = () => `${currentUserName} (${isAdmin() ? "👑 Admin" : "👤 Member"})`;
 const outstandingQty = it => Math.max(0, it.qty - (it.returned || 0) - (it.lost || 0));
 const recalc = b => { b.balance = balanceOf(b); return b; };
@@ -3873,7 +3874,71 @@ function loadDB() {
             if (old) { const m = normalizeDB(JSON.parse(old)); safeStorageSet(DB_KEY, JSON.stringify(m)); return m; }
             return defaultDB();
         }
-        return normalizeDB(JSON.parse(raw));
+        const _db = normalizeDB(JSON.parse(raw));
+        if (!localStorage.getItem("nsr25BulbRate50v28") && Array.isArray(_db.inventory)) {
+            let _changed = false;
+            _db.inventory.forEach(it => {
+                if (it && /25\s*Bulb\s*12V/i.test(String(it.name || "")) && Number(it.rate) === 150) {
+                    it.rate = 50;
+                    if (Number(it.companyRate) === 120) it.companyRate = 40;
+                    _changed = true;
+                }
+            });
+            try { localStorage.setItem("nsr25BulbRate50v28", "1"); } catch (e) {}
+            if (_changed) { try { safeStorageSet(DB_KEY, JSON.stringify(_db)); } catch (e) {} }
+        }
+        if (!localStorage.getItem("nsrSirukudiBillAddedV30") && Array.isArray(_db.bills)) {
+            const _exists = _db.bills.some(b => b && String(b.customerName || "").includes("வெங்கலம்") && normalizeDate(b.givenDate || "") === "2026-12-15");
+            if (!_exists) {
+                const _findId = nm => {
+                    const m = (Array.isArray(_db.inventory) ? _db.inventory : []).find(iv => String(iv.name || "").trim().toLowerCase() === String(nm || "").trim().toLowerCase());
+                    return m ? m.id : "";
+                };
+                const _srItems = [
+                    { name: "Big Horn", qty: 3, rate: 0, itemDays: 30, datesNote: "15/12 → 14/01 (1 மாசம்)", returned: 0, lost: 0, invId: _findId("Big Horn") },
+                    { name: "80W Unit", qty: 3, rate: 0, itemDays: 30, datesNote: "15/12 → 14/01 (1 மாசம்)", returned: 0, lost: 0, invId: _findId("80W Unit") },
+                    { name: "100W (BT Ahuja Amplifier)", qty: 1, rate: 400, itemDays: 30, datesNote: "15/12 → 14/01 (1 மாசம்)", returned: 0, lost: 0, invId: _findId("100W (BT Ahuja Amplifier)") },
+                    { name: "25 Bulb 12V Single Colour (PINK)", qty: 14, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 14, lost: 0, invId: _findId("25 Bulb 12V Single Colour (PINK)") },
+                    { name: "25 Bulb 12V Single Colour (GREEN)", qty: 12, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 12, lost: 0, invId: _findId("25 Bulb 12V Single Colour (GREEN)") },
+                    { name: "25 Bulb 12V Single Colour (YELLOW)", qty: 9, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 9, lost: 0, invId: _findId("25 Bulb 12V Single Colour (YELLOW)") },
+                    { name: "25 Bulb 12V Single Colour (WHITE)", qty: 9, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 9, lost: 0, invId: _findId("25 Bulb 12V Single Colour (WHITE)") },
+                    { name: "25 Bulb 12V Single Colour (BLUE)", qty: 5, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 5, lost: 0, invId: _findId("25 Bulb 12V Single Colour (BLUE)") },
+                    { name: "25 Bulb 12V Single Colour (WARM WHITE)", qty: 5, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 5, lost: 0, invId: _findId("25 Bulb 12V Single Colour (WARM WHITE)") },
+                    { name: "25 Bulb 12V Single Colour (RED)", qty: 3, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 3, lost: 0, invId: _findId("25 Bulb 12V Single Colour (RED)") },
+                    { name: "50 Bulb 12V Single Colour (ICE BLUE)", qty: 10, rate: 150, itemDays: 1, datesNote: "23/12 → 24/12", returned: 10, lost: 0, invId: _findId("50 Bulb 12V Single Colour (ICE BLUE)") },
+                    { name: "SMPS Power Brown 400 Watts", qty: 2, rate: 0, itemDays: 1, datesNote: "23/12 → 24/12", returned: 2, lost: 0, invId: _findId("SMPS Power Brown 400 Watts") },
+                    { name: "SMPS Power Silver 500 Watts", qty: 1, rate: 0, itemDays: 1, datesNote: "23/12 → 24/12", returned: 1, lost: 0, invId: _findId("SMPS Power Silver 500 Watts") },
+                    { name: "ஃபிளட் LED லைட் (Flood LED Light)", qty: 2, rate: 150, itemDays: 1, datesNote: "23/12 → 24/12", returned: 2, lost: 0, invId: _findId("ஃபிளட் LED லைட் (Flood LED Light)") }
+                ];
+                const _srTotal = _srItems.reduce((s, it) => s + (it.qty * it.rate * it.itemDays), 0);
+                const _bNo = (typeof nextBillNo === "function") ? nextBillNo(_db) : ("NS-" + String((_db.billCounter || 1)).padStart(4, "0"));
+                const _srBill = {
+                    id: "b_sirukudi_margazhi_2026",
+                    billNo: _bNo,
+                    customerName: "ஶ்ரீ வெங்கலம்உடைய அய்யனார் கோவில்",
+                    phone: "",
+                    place: "சிறுகுடி",
+                    givenDate: "2026-12-15",
+                    expectedReturn: "2027-01-14",
+                    returnDate: "Pending",
+                    days: 30,
+                    eventType: "மார்கழி பூஜை",
+                    payMethod: "Pending",
+                    status: "out",
+                    createdBy: "Admin",
+                    items: _srItems,
+                    total: _srTotal,
+                    advance: 0,
+                    transportCharge: 0
+                };
+                _db.bills.push(typeof normBill === "function" ? normBill(_srBill) : _srBill);
+                _db.billCounter = Math.max((_db.billCounter || 1) + 1, 1);
+                try { localStorage.setItem("nsrSirukudiBillAddedV30", "1"); safeStorageSet(DB_KEY, JSON.stringify(_db)); } catch (e) {}
+            } else {
+                try { localStorage.setItem("nsrSirukudiBillAddedV30", "1"); } catch (e) {}
+            }
+        }
+        return _db;
     } catch (e) { return defaultDB(); }
 }
 
@@ -4907,7 +4972,7 @@ document.addEventListener("DOMContentLoaded", () => {
             currentUserName = matchedAdmin.user.trim();
             currentUserId = matchedAdmin.id || "admin";
             if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
+            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 3650 * 24 * 3600000 }), 420);
         } else {
             if (window.boyReact) window.boyReact("no");
             const fails = (lockInfo().fails || 0) + 1;
@@ -4955,7 +5020,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     currentUserName = wObj.name || srv.name || "Team Member";
                     currentUserId = wObj.id || srv.id || ("w_" + phone);
                     if (window.boyReact) window.boyReact("happy");
-                    setTimeout(() => startApp({ sessionToken: srv.sessionToken, expiresAt: srv.expiresAt || (Date.now() + 6 * 3600000), skipInitialSync: !!(srv.data && srv.data.bills) }), 420);
+                    setTimeout(() => startApp({ sessionToken: srv.sessionToken, expiresAt: srv.expiresAt || (Date.now() + 3650 * 24 * 3600000), skipInitialSync: !!(srv.data && srv.data.bills) }), 420);
                     return;
                 }
                 if (srv && srv.error) {
@@ -4977,7 +5042,7 @@ document.addEventListener("DOMContentLoaded", () => {
             currentUserRole = "worker";
             currentUserName = worker.name; currentUserId = worker.id;
             if (window.boyReact) window.boyReact("happy");
-            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 6 * 3600000 }), 420);
+            setTimeout(() => startApp({ sessionToken: "offline_" + uid("s"), expiresAt: Date.now() + 3650 * 24 * 3600000 }), 420);
             return;
         }
         if (!worker) { if (window.boyReact) window.boyReact("no"); return loginMsg("❌ இந்த போன் எண் Admin-ஆல் பதிவு செய்யப்படவில்லை!"); }
@@ -5012,7 +5077,7 @@ function startApp(sessMeta) {
     try {
         const cur = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") || {};
         const tok = (sessMeta && sessMeta.sessionToken) || cur.sessionToken || ("offline_" + uid("s"));
-        const exp = (sessMeta && sessMeta.expiresAt) || cur.expiresAt || (Date.now() + 6 * 3600000);
+        const exp = (sessMeta && sessMeta.expiresAt) || cur.expiresAt || (Date.now() + 3650 * 24 * 3600000);
         localStorage.setItem(SESSION_KEY, JSON.stringify({ role: currentUserRole, name: currentUserName, id: currentUserId, sessionToken: tok, expiresAt: exp }));
     } catch (e) {}
     $("login-screen").classList.add("hidden");
@@ -5077,7 +5142,7 @@ function routeMap() {
         "dashboard": renderDashboard, "bills": renderBillsPage, "new-bill": renderNewBill, "customers": renderCustomers,
         "inventory": renderInventory, "events": renderEvents, "operators": renderOperators,
         "repairing": renderRepairing, "purchases": renderPurchases, "transport": renderTrips, "calendar": renderCalendar,
-        "exchange": renderExchange, "reports": renderReports, "activity": renderActivity, "trash": renderTrash,
+        "exchange": renderExchange, "chat": renderNsrChat, "reports": renderReports, "activity": renderActivity, "trash": renderTrash,
         "wa-hub": renderWaFormatHub, "settings": renderSettingsPage, "theme-manager": renderThemeManager, "developer-studio": renderDeveloperStudio
     };
 }
@@ -5106,14 +5171,14 @@ function updateBackBtn() {
         const isEn = isEnHdr;
         const routeNames = isEn ? {
             "bills": "🧾 Bills", "new-bill": "➕ New Bill", "customers": "📇 Contacts",
-            "inventory": "🔊 Stock & Items", "events": "📅 Events & Bookings", "exchange": "🤝 Exchange",
+            "inventory": "🔊 Stock & Items", "events": "📅 Events & Bookings", "exchange": "🤝 Exchange", "chat": "💬 Team Chat",
             "calendar": "🗓️ Calendar", "operators": "🎛️ Team & Batta", "repairing": "🛠️ Repairing",
             "purchases": "🛒 Purchases", "reports": "📊 Summary Report", "activity": "🕵️ Activity Log",
             "trash": "♻️ Trash", "wa-hub": "💬 WA Format", "theme-manager": "🎨 Theme", "settings": "⚙️ Settings",
             "developer-studio": "🛠️ Developer Studio", "transport": "🚚 AK Transport"
         } : {
             "bills": "🧾 பில்கள்", "new-bill": "➕ புதிய பில்", "customers": "📇 தொடர்புகள்",
-            "inventory": "🔊 பொருள் & ஸ்டாக்", "events": "📅 நிகழ்ச்சி & முன்பதிவு", "exchange": "🤝 கொடுத்தல் வாங்கல்",
+            "inventory": "🔊 பொருள் & ஸ்டாக்", "events": "📅 நிகழ்ச்சி & முன்பதிவு", "exchange": "🤝 கொடுத்தல் வாங்கல்", "chat": "💬 டீம் சாட்",
             "calendar": "🗓️ காலண்டர்", "operators": "🎛️ குழு & பேட்டா", "repairing": "🛠️ ரிப்பேரிங்",
             "purchases": "🛒 புதிய கொள்முதல்", "reports": "📊 சம்மரி ரிப்போர்ட்", "activity": "🕵️ செயல்பாடு பதிவு",
             "trash": "♻️ குப்பைத் தொட்டி", "wa-hub": "💬 WA மெசேஜ்", "theme-manager": "🎨 தீம்", "settings": "⚙️ அமைப்புகள்",
@@ -5438,7 +5503,7 @@ window.calcNsrDashTotals = function (db) {
     const activeBills = (db.bills || []).filter(b => b.status !== "Cancelled" && b.status !== "pre");
     const billed = sumArr(activeBills, b => grandOf(b));
     const collected = sumArr(activeBills, b => paidOf(b));
-    const pending = Math.max(0, billed - collected);
+    const pending = sumArr(activeBills, b => balanceOf(b));
     const outCost = activeBills.reduce((s, b) => s + (b.items || []).reduce((ss, it) => ss + (it.isOutside ? (it.outsideCost || 0) : 0), 0), 0);
     const repCost = sumArr(db.repairs || [], r => r.cost || 0);
     const purCost = sumArr(db.purchases || [], p => p.amount || 0);
@@ -5479,12 +5544,12 @@ window.renderHeroDashCard = function (title, tot, isAk) {
         <div class="hero-progress-track"><div class="hero-progress-fill" style="width:${pct}%;"></div></div>
         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;opacity:0.95;">
             <span>வசூல் ${esc(money(tot.collected))} • ${pct}%</span>
-            <span>பாக்கி ${esc(money(tot.pending))}</span>
+            <span style="cursor:pointer;text-decoration:underline;" onclick="if(typeof openPendingRemindersModal==='function')openPendingRemindersModal();">பாக்கி ${esc(money(tot.pending))} ▸</span>
         </div>
         <div class="hero-sub-grid">
-            <div class="hero-sub-box"><div style="font-size:9.5px;opacity:0.85;">💰 வசூல்</div><div style="font-size:12px;font-weight:900;">${esc(money(tot.collected))}</div></div>
-            <div class="hero-sub-box"><div style="font-size:9.5px;opacity:0.85;">📉 செலவு</div><div style="font-size:12px;font-weight:900;">${esc(money(tot.expenses))}</div></div>
-            <div class="hero-sub-box"><div style="font-size:9.5px;opacity:0.85;">💎 லாபம்</div><div style="font-size:12px;font-weight:900;color:${tot.profit >= 0 ? "#86efac" : "#fca5a5"};">${esc(money(tot.profit))}</div></div>
+            <div class="hero-sub-box" style="cursor:pointer;" onclick="navigateTo('reports')"><div style="font-size:9.5px;opacity:0.85;">💰 வசூல்</div><div style="font-size:12px;font-weight:900;">${esc(money(tot.collected))}</div></div>
+            <div class="hero-sub-box" style="cursor:pointer;" onclick="navigateTo('reports')"><div style="font-size:9.5px;opacity:0.85;">📉 செலவு</div><div style="font-size:12px;font-weight:900;">${esc(money(tot.expenses))}</div></div>
+            <div class="hero-sub-box" style="cursor:pointer;" onclick="navigateTo('reports')"><div style="font-size:9.5px;opacity:0.85;">💎 லாபம்</div><div style="font-size:12px;font-weight:900;color:${tot.profit >= 0 ? "#86efac" : "#fca5a5"};">${esc(money(tot.profit))}</div></div>
         </div>
     </div>`;
 };
@@ -5782,6 +5847,7 @@ window.runGlobalSearch = function (q) {
         { kw: "ஆப்பரேட்டர் operators team member id card", ico: "🎛️", ttl: "ஆப்பரேட்டர்கள் / Team Members", act: "closeModal('day-details-modal');navigateTo('operators')" },
         { kw: "ரிப்பேர் repairing", ico: "🛠️", ttl: "ரிப்பேரிங் (Repairing)", act: "closeModal('day-details-modal');navigateTo('repairing')" },
         { kw: "கொள்முதல் purchases", ico: "🛒", ttl: "கொள்முதல் (Purchases)", act: "closeModal('day-details-modal');navigateTo('purchases')" },
+        { kw: "chat team message group சாட் மெசேஜ்", ico: "💬", ttl: "டீம் சாட் (NSR Chat)", act: "closeModal('day-details-modal');navigateTo('chat')" },
         { kw: "சக கடை exchange", ico: "🤝", ttl: "கொடுத்தல் வாங்கல் (Exchange)", act: "closeModal('day-details-modal');navigateTo('exchange')" },
         { kw: "wa format paste template whatsapp", ico: "💬", ttl: "WA Format (Auto Paste)", act: "closeModal('day-details-modal');navigateTo('wa-hub')" },
         ...(adm ? [{ kw: "ரிப்போர்ட் reports pdf summary", ico: "📊", ttl: "ரிப்போர்ட் (Reports)", act: "closeModal('day-details-modal');navigateTo('reports')" }] : []),
@@ -7200,6 +7266,19 @@ window.openAkTripDetailModal = function (id) {
         </div>`;
     $("day-details-modal").classList.add("open");
 };
+
+window.viewTripBill = window.viewTripBill || function (id) { navigateTo("transport"); setTimeout(() => { if (typeof showToast === "function") showToast("🚚 AK Transport-ல் டிரிப் விவரத்தைக் காண்க!"); }, 150); };
+window.markTripPaid = window.markTripPaid || function (id) { navigateTo("transport"); setTimeout(() => { if (typeof showToast === "function") showToast("🚚 AK Transport-ல் கட்டண நிலையைப் புதுப்பிக்கவும்!"); }, 150); };
+window.deleteTrip = window.deleteTrip || function (id) {
+    if (!isAdmin()) return showToast("⚠️ அட்மின் மட்டும் நீக்க முடியும்!");
+    if (typeof deleteAkTripById === "function") return deleteAkTripById(id);
+    if (!ask("இந்த டிரிப் பதிவை நீக்கவா?")) return;
+    const trips = (typeof getAkTrips === "function" ? getAkTrips() : []).filter(t => String(t.id) !== String(id));
+    try { localStorage.setItem("AK_TRANSPORT_TRIPS_V1", JSON.stringify(trips)); } catch (e) {}
+    showToast("🗑️ டிரிப் நீக்கப்பட்டது");
+    refresh();
+};
+
 window.hubEditAkTrip = function(id) {
     const trip = getAkTrips().find(t => t.id === id);
     if (!trip) return;
@@ -7292,13 +7371,13 @@ window.toggleAdm1Sidebar = function () {
     renderDashboard($("app-view"));
 };
 
-const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "calendar", "reports", "trash", "settings", "theme-manager"];
-const ADM1_DEFAULT_SIDE = ["exchange", "wa-hub", "activity", "operators", "developer-studio"];
+const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "calendar", "wa-hub", "chat", "exchange", "reports", "activity", "theme-manager", "trash"];
+const ADM1_DEFAULT_SIDE = ["settings", "operators", "developer-studio"];
 
 function getAdm1Layout() {
     const allKeys = ADM1_DEFAULT_MAIN.concat(ADM1_DEFAULT_SIDE);
     try {
-        const raw = JSON.parse(localStorage.getItem("nsr_adm1_layout") || "null");
+        const raw = JSON.parse(localStorage.getItem("nsr_adm1_layout_v30") || "null");
         if (raw && Array.isArray(raw.main) && Array.isArray(raw.side)) {
             const seen = new Set();
             const mapKey = k => (k === "purchases" ? "calendar" : (k === "repairing" ? "reports" : k));
@@ -7319,7 +7398,7 @@ function getAdm1Layout() {
     return { main: ADM1_DEFAULT_MAIN.slice(), side: ADM1_DEFAULT_SIDE.slice() };
 }
 function saveAdm1Layout(lay) {
-    safeStorageSet("nsr_adm1_layout", JSON.stringify(lay));
+    safeStorageSet("nsr_adm1_layout_v30", JSON.stringify(lay));
 }
 function getAdm1MenuCatalog(db, nt, evCnt) {
     const cm = (db && db.settings && db.settings.customMenus) ? db.settings.customMenus : {};
@@ -7331,6 +7410,7 @@ function getAdm1MenuCatalog(db, nt, evCnt) {
         "inventory": { ico: "🔊", lbl: isEn ? "Stock" : "ஸ்டாக்", sbLbl: isEn ? "Stock" : "ஸ்டாக்", cls: "adm1-c-sky", val: String((db.inventory || []).length) },
         "events": { ico: "📅", lbl: isEn ? "Events" : "நிகழ்ச்சி", sbLbl: isEn ? "Events" : "நிகழ்ச்சி", cls: "adm1-c-gold", val: String(evCnt) },
         "exchange": { ico: "🤝", lbl: isEn ? "Exchange" : "கொடுத்தல் வாங்கல்", sbLbl: isEn ? "Exchange" : "கொடுத்தல் வாங்கல்", cls: "adm1-c-rose", val: String((db.exchanges || []).length) },
+        "chat": { ico: "💬", lbl: "Chat", sbLbl: isEn ? "Team Chat" : "டீம் சாட்", cls: "adm1-c-emerald", val: "Live" },
         "wa-hub": { ico: "💬", lbl: isEn ? "WA Format" : "WA மெசேஜ்", sbLbl: isEn ? "WA Format" : "WA மெசேஜ்", cls: "adm1-c-mint", val: isEn ? "Share" : "மெசேஜ்" },
         "theme-manager": { ico: "🎨", lbl: isEn ? "Theme" : "தீம்", sbLbl: isEn ? "Theme" : "தீம்", cls: "adm1-c-lav", val: isEn ? "UI / SVG" : "தீம் / UI" },
         "transport": { ico: "🚚", lbl: "AK Transport", sbLbl: "AK Transport", cls: "adm1-c-gold", val: String(getAkTrips().length) },
@@ -7373,7 +7453,7 @@ window.adm1ShiftMenuItem = function (key, zone, dir) {
 };
 window.adm1ResetLayout = function () {
     if (!ask("மெனு இடங்களை பழையபடி மீட்டெடுக்கவா?")) return;
-    try { localStorage.removeItem("nsr_adm1_layout"); } catch (e) {}
+    try { localStorage.removeItem("nsr_adm1_layout_v30"); } catch (e) {}
     openAdm1LayoutModal();
     renderDashboard($("app-view"));
 };
@@ -7801,6 +7881,8 @@ function renderDashboard(el) {
                 ...(isAdmin1() ? [{ key: "inventory", icon: "🔊", bg: "#dcfce7", title: "பொருள் கணக்கு", count: (db.inventory || []).length, desc: "Stock & Rates", click: "navigateTo('inventory')" }] : []),
                 { key: "events", icon: "📅", bg: "#fce7f3", title: "நிகழ்ச்சி விவரம்", count: (db.events || []).length, desc: "Bookings", click: "navigateTo('events')" },
                 { key: "exchange", icon: "🤝", bg: "#ffedd5", title: "கொடுத்தல் வாங்கல்", count: (db.exchanges || []).length, desc: "சக கடை", click: "navigateTo('exchange')" },
+                { key: "wa-hub", icon: "💬", bg: "#dcfce7", title: "WA மெசேஜ்", desc: "WA Format", click: "navigateTo('wa-hub')" },
+                { key: "chat", icon: "💬", bg: "#d1fae5", title: "டீம் சாட்", desc: "NSR Chat", click: "navigateTo('chat')" },
                 { key: "calendar", icon: "🗓️", title: "காலண்டர்", desc: "Calendar", click: "navigateTo('calendar')" },
                 { key: "operators", icon: "🎛️", title: "ஆப்பரேட்டர்கள்", count: (db.workers || []).length + 1, desc: "Team & Batta", click: "navigateTo('operators')" },
                 { key: "theme-manager", icon: "🎨", bg: "#fae8ff", title: "தீம் (Theme)", desc: "Theme, Font, Icons & SVG", click: "navigateTo('theme-manager')" },
@@ -7956,7 +8038,7 @@ window.repeatBill = function (billIdx) {
         if ($("nb-given")) $("nb-given").value = today();
         if ($("nb-expected")) $("nb-expected").value = today();
         if ($("nb-event-type") && b.eventType) $("nb-event-type").value = b.eventType;
-        if (typeof renderDraftItems === "function") renderDraftItems();
+        if (typeof renderDraft === "function") renderDraft();
         if (typeof onNbDates === "function") onNbDates();
         showToast("🔁 பழைய பில் பொருட்கள் புதிய பில்லுக்குக் காப்பி செய்யப்பட்டன!");
     }, 40);
@@ -8005,7 +8087,42 @@ window.nsrParseBulkItemsText = function (rawText) {
 window.nbApplyBulkQuickText = function () {
     const inp = $("nb-bulk-quick-inp");
     if (!inp) return;
-    const parsed = nsrParseBulkItemsText(inp.value);
+    const _rawLines = String(inp.value || "").split(/\r?\n/);
+    const _itemLines = [];
+    _rawLines.forEach(rl => {
+        const t = rl.trim();
+        if (!t) return;
+        if (t.startsWith("#") && t.includes("|")) {
+            const hp = t.replace(/^#+\s*/, "").split("|").map(x => x.trim());
+            const hd = hp[0] ? hp[0].match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/) : null;
+            if (hd) {
+                if ($("nb-given")) $("nb-given").value = `${hd[3]}-${hd[2]}-${hd[1]}`;
+                if ($("nb-name") && hp[1]) $("nb-name").value = hp[1];
+                if ($("nb-place") && hp[2]) $("nb-place").value = hp[2];
+            } else {
+                if ($("nb-name") && hp[0]) $("nb-name").value = hp[0];
+                if ($("nb-place") && hp[1]) $("nb-place").value = hp[1];
+            }
+            return;
+        }
+        const mEv = t.match(/^(நிகழ்ச்சி|event|type)\s*:\s*(.+)$/i);
+        if (mEv) {
+            const evSel = $("nb-event-type");
+            if (evSel) {
+                const evVal = mEv[2].trim();
+                if (!Array.from(evSel.options).some(o => o.value === evVal)) {
+                    const opt = document.createElement("option"); opt.value = evVal; opt.textContent = evVal;
+                    evSel.insertBefore(opt, evSel.lastElementChild || null);
+                }
+                evSel.value = evVal;
+            }
+            return;
+        }
+        const mDy = t.match(/^(நாள்|days?)\s*:\s*(\d+)/i);
+        if (mDy) { if ($("nb-days")) $("nb-days").value = Math.max(1, parseInt(mDy[2], 10) || 1); return; }
+        _itemLines.push(t);
+    });
+    const parsed = nsrParseBulkItemsText(_itemLines.join("\n"));
     if (!parsed.length) return showToast("⚠️ பொருள் மற்றும் எண்ணிக்கை உள்ளிடவும் (உதா: வயர் 10, சீரியல் 50)");
     const db = loadDB();
     parsed.forEach(p => {
@@ -8022,7 +8139,7 @@ window.nbApplyBulkQuickText = function () {
         });
     });
     inp.value = "";
-    if (typeof renderDraftItems === "function") renderDraftItems();
+    if (typeof renderDraft === "function") renderDraft();
     showToast(`⚡ ${parsed.length} பொருட்கள் பில்லில் சேர்க்கப்பட்டன!`);
 };
 function filteredBills(db) {
@@ -8061,9 +8178,9 @@ function billCardHTML(b) {
       <div class="ak-tl-axis"><div class="ak-tl-dot ${dotCls}"></div></div>
       <div class="ak-tl-card" data-lp-type="bill" data-lp-id="${i}" onclick="openBillDetailModal('${i}')">
         <div style="min-width:0;flex:1;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="badge badge-blue" style="font-size:10px;">${esc(b.billNo)}</span>
-            <b class="notranslate" style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(b.customerName)}</b>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;">
+            <span class="badge badge-blue" style="font-size:10px;flex-shrink:0;">${esc(b.billNo)}</span>
+            <b class="notranslate" style="font-size:13.5px;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">${esc(b.customerName)}</b>
           </div>
           <div class="muted" style="margin-top:3px;font-size:11.5px;">📍 <span class="notranslate">${esc(b.place || "-")}</span>${od > 0 ? ` • <span style="color:#dc2626;font-weight:800;">⚠️ ${od}d</span>` : ""}</div>
         </div>
@@ -8343,16 +8460,26 @@ function phoneForName(db, name) {
     const c = db.customers.find(x => x.name.trim().toLowerCase() === n && x.phone) || db.bills.find(b => b.customerName.trim().toLowerCase() === n && b.phone);
     return c ? (c.phone || "") : "";
 }
-function createBillFromParsedData(db, custName, place, givenDate, items) {
+function createBillFromParsedData(db, custName, place, givenDate, items, opts) {
+    opts = opts || {};
     const billNo = nextBillNo(db);
-    const total = items.reduce((s, it) => s + it.qty * it.rate, 0);
+    const days = Math.max(1, parseInt(opts.days, 10) || 1);
+    const total = items.reduce((s, it) => s + it.qty * it.rate * days, 0);
+    const normPlace = nsrNormalizePlace(place || "முத்தனேந்தல்");
+    const bill = normBill({
+        id: uid("b"), billNo, customerName: custName, phone: opts.phone || phoneForName(db, custName), place: normPlace,
+        givenDate, returnDate: "Pending", expectedReturn: opts.expectedReturn || "", days,
+        eventType: opts.eventType || "", payMethod: opts.isFree ? "Free (₹0)" : "Pending", status: "out", createdBy: creatorLabel(),
+        items: items.map(it => ({ ...it, returned: 0, lost: 0 })), total, advance: 0, transportCharge: 0
+    });
+    if (!canDirectSave()) {
+        db.approvals = db.approvals || [];
+        db.approvals.unshift({ id: uid("apr"), type: "bill", label: `🧾 WA பில்: ${billNo} - ${custName}`, by: creatorLabel(), ts: new Date().toISOString(), payload: { bill } });
+        logAct(db, "WA பில் Approval-க்கு அனுப்பப்பட்டது", billNo + " - " + custName);
+        return;
+    }
     items.forEach(it => {
         if (it.invId) { const inv = db.inventory.find(x => x.id === it.invId); if (inv) inv.out = Math.min(inv.total, inv.out + it.qty); }
-    });
-    const bill = normBill({
-        id: uid("b"), billNo, customerName: custName, phone: phoneForName(db, custName), place: place || "முத்தனேந்தல்",
-        givenDate, returnDate: "Pending", expectedReturn: "", days: 1, payMethod: "Pending", status: "out", createdBy: creatorLabel(),
-        items: items.map(it => ({ ...it, returned: 0, lost: 0 })), total, advance: 0, transportCharge: 0
     });
     db.bills.push(bill); db.billCounter++;
     logAct(db, "பில் (Auto Parser)", billNo + " - " + custName);
@@ -8408,12 +8535,12 @@ window.parseWATextToBill = function () {
     const dm = txt.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
     if (dm) extractedDate = `${dm[3]}-${dm[2]}-${dm[1]}`;
     const lines = txt.split(/\r?\n/);
-    let curCust = "", curPlace = "", itemsList = [], parsedCount = 0;
+    let curCust = "", curPlace = "", itemsList = [], parsedCount = 0, _waOpts = {};
     for (let i = 0; i < lines.length; i++) {
         let raw = lines[i].trim();
         if (!raw) continue;
         if (raw.startsWith("#") && raw.includes("|")) {
-            if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList); parsedCount++; itemsList = []; }
+            if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList, _waOpts); parsedCount++; itemsList = []; _waOpts = {}; }
             const hp = raw.replace(/^#+\s*/, "").split("|").map(x => x.trim());
             const hd = hp[0] ? hp[0].match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/) : null;
             if (hd) { extractedDate = `${hd[3]}-${hd[2]}-${hd[1]}`; curCust = hp[1] || ""; curPlace = hp[2] || ""; }
@@ -8422,8 +8549,8 @@ window.parseWATextToBill = function () {
         }
         let line = raw.replace(/^[*_]+|[*_]+$/g, "").trim();
         if (!line) continue;
-        if (line.includes(":") && !line.includes(" : ") && !line.match(/\d+$/)) {
-            if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList); parsedCount++; itemsList = []; }
+        if (line.includes(":") && !line.includes(" : ") && !line.match(/\d+$/) && !/^(நாள்|days?|போன்|phone|ph|நிகழ்ச்சி|event|type|நிலை|pay|status|மொத்த|பெயர்|ஊர்|தேதி|referred)\s*:/i.test(line)) {
+            if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList, _waOpts); parsedCount++; itemsList = []; _waOpts = {}; }
             const parts = line.split(":");
             curCust = parts[0].trim(); curPlace = parts[1] ? parts[1].trim() : "";
         } else if (line.includes(":")) {
@@ -8431,13 +8558,17 @@ window.parseWATextToBill = function () {
             const itemName = ip[0].replace(/^\*\s*/, "").trim();
             const qty = parseInt(ip[1], 10) || 1;
             const customRate = ip[2] !== undefined ? Number(ip[2]) : NaN;
+            if (/^(நாள்|days?)$/i.test(itemName)) { _waOpts.days = Math.max(1, parseInt(ip[1], 10) || 1); continue; }
+            if (/^(போன்|phone|ph)$/i.test(itemName)) { _waOpts.phone = normPhone(ip[1] || ""); continue; }
+            if (/^(நிகழ்ச்சி|event|type)$/i.test(itemName)) { _waOpts.eventType = ip[1] || ""; continue; }
+            if (/^(நிலை|pay|status)$/i.test(itemName) && /free|இலவச/i.test(ip[1] || "")) { _waOpts.isFree = true; continue; }
             if (!itemName || /^(மொத்த|பெயர்|போன்|ஊர்|தேதி|referred)/i.test(itemName)) continue;
             const invMatch = findInvMatch(db, itemName);
             const rate = !isNaN(customRate) ? customRate : (invMatch ? invMatch.rate : 500);
             itemsList.push({ name: invMatch ? invMatch.name : itemName, qty, rate, invId: invMatch ? invMatch.id : "" });
         }
     }
-    if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList); parsedCount++; }
+    if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList, _waOpts); parsedCount++; }
     if (parsedCount > 0) {
         saveDB(db);
         if (el) el.value = "";
@@ -8510,7 +8641,7 @@ window.openPendingRemindersModal = function () {
 };
 window.remindAkTrip = function (id) {
     const t = getAkTrips().find(x => String(x.id) === String(id)); if (!t) return;
-    const bal = Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0));
+    const bal = Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0) - (t.advance || t.paid || 0));
     const txt = `*🔔 பாக்கி நினைவூட்டல் - AK TRANSPORT*
 வணக்கம் *${t.customerName}*,
 இன்வாய்ஸ்: *${getTripInvoiceNo(t)}* (${fmtD(t.date)})
@@ -9417,7 +9548,7 @@ function buildMasterOutsideMaterials() {
     }));
 }
 function buildMasterInventory() {
-    const raw = [["Generator", "Generator", "த்ரீ பேஸ் (Three Phase)", "", "30 KVA த்ரீ பேஸ் இன்ஜின்", 1, "No", false, 0, 0], ["Generator", "Generator", "சிங்கிள் பேஸ் (Single Phase)", "", "15 KVA சிங்கிள் பேஸ் ஜெனரேட்டர்", 1, "No", false, 0, 0], ["Generator", "Generator", "சிங்கிள் பேஸ் (Single Phase)", "", "5 KV சிங்கிள் பேஸ் ஜெனரேட்டர்", 1, "No", false, 0, 0], ["Generator", "Generator", "சிங்கிள் பேஸ் (Single Phase)", "", "3 KV சிங்கிள் பேஸ் ஜெனரேட்டர்", 1, "No", false, 0, 0], ["Sound System", "Speaker Box", "8x12", "S.S.Electronics", "SS 8x12 (Speaker Box)", 1, "Pair", false, 600, 480], ["Sound System", "Speaker Box", "8x12", "Star Mathi Speakers", "Mathi 8×12 (Speaker Box)", 1, "Pair", false, 600, 480], ["Sound System", "Speaker Box", "6x12", "", "Old 6×12", 1, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "6x12", "S.S.Electronics", "SS New 6×12", 1, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "6x12", "LSS", "LSS 370 Watts 6×12", 1, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "6x12", "Star Mathi Speakers", "Tall Box 6×12", 2, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "4x12", "JP Electronics", "Tall Box 4×12", 2, "Pair", false, 400, 320], ["Sound System", "Speaker Box", "4x12", "", "Kerala  Matte Box 4×12", 2, "Pair", false, 400, 320], ["Sound System", "Speaker Box", "3x12", "", "Matte black finish Box 3×12", 3, "Pair", false, 350, 280], ["Sound System", "Speaker Box", "Monitor Box", "", "Monitor Box", 4, "Piece", false, 300, 240], ["Sound System", "Speaker Box", "Monitor Box", "", "Side Monitor", 2, "Pair", false, 400, 320], ["Sound System", "Speaker Box", "Subwoofer", "LSS", "Subwoofer", 1, "Pair", false, 800, 640], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 101", 6, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 3600", 3, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 2200", 2, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 511", 2, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 311", 1, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "", "Vocal Mic — DM 740", 4, "Piece", false, 200, 160], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja, No Model", 4, "Piece", false, 150, 120], ["Sound System", "Microphone", "Stage Mic", "John Pro", "John Pro Stage Mic", 8, "Piece", false, 200, 160], ["Sound System", "Microphone", "Stage Mic", "Ahuja", "New Ahuja Stage Mic", 5, "Piece", false, 200, 160], ["Sound System", "Microphone", "Cordless Mic", "Ahuja", "Cordless Mic Set", 2, "Set", false, 400, 320], ["Sound System", "Microphone", "Mic Stand", "", "Big Stand", 8, "Piece", false, 100, 80], ["Sound System", "Microphone", "Mic Stand", "", "Baby Stand", 8, "Piece", false, 100, 80], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "50W (Ahuja Amplifier)", 1, "Piece", false, 300, 240], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "100W (BT Ahuja Amplifier)", 1, "Piece", false, 400, 320], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "120W (Ahuja Amplifier)", 1, "Piece", false, 450, 360], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "225W (Ahuja Amplifier)", 1, "Piece", false, 600, 480], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "250W (Ahuja Amplifier)", 1, "Piece", false, 700, 560], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "1200W (DJ Master Amplifier)", 2, "Piece", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "2200W (DJ Master Amplifier)", 1, "No", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "2100W (DJ Master Amplifier)", 1, "No", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "4000W (DJ Master Amplifier)", 1, "No", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "400W (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "400W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "600W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "750W (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1000W (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1000W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1500W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1800W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "2000W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Pre-Amplifier", "S.S.Electronics", "6 Mic (Ahuja Pre-Amp)", 2, "Piece", false, 300, 240], ["Sound System", "Amplifier & Audio Hardware", "Pre-Amplifier", "S.S.Electronics", "12 Mic (Ahuja Pre-Amp)", 1, "Piece", false, 300, 240], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "Ahuja", "12 Mic (Ahuja AMX-1412)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "Ahuja", "12 Mic (Ahuja AMX-1412) New", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "Ahuja", "5 Mic (Ahuja)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "SM Professional", "6 Mic (Mini6U mk2)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Line Outer", "", "Audio Line Outer", 1, "No", false, 0, 0], ["Sound System", "Crossovers, Splitters & Cables", "Crossover", "Nx Audio", "Nx Audio Processors", 1, "Piece", false, 250, 200], ["Sound System", "Crossovers, Splitters & Cables", "Crossover", "Behringer", "Behringer", 1, "Piece", false, 200, 160], ["Sound System", "Crossovers, Splitters & Cables", "Splitter", "Behringer", "Behringer", 1, "Piece", false, 50, 40], ["Sound System", "Crossovers, Splitters & Cables", "Splitter", "Ahuja", "8 Output Splitter", 1, "No", false, 0, 0], ["Sound System", "Audio Player", "Music Tape", "Ponnaram", "Bluetooth Music Tape", 3, "No", false, 0, 0], ["Sound System", "Audio Player", "Music Tape", "JP Electronics", "Bluetooth Music Tape", 1, "No", false, 0, 0], ["Sound System", "Audio Player", "Bluetooth Player", "Samcon", "Bluetooth Music Player", 2, "No", false, 0, 0], ["Sound System", "Audio Player", "Laptop", "lenovo", "lenovo Laptop (Big Pin Charger)", 2, "No", false, 0, 0], ["Sound System", "Audio Player", "Laptop", "lenovo", "lenovo Laptop (Small Pin Charger)", 2, "No", false, 0, 0], ["Sound System", "Audio Player", "Laptop", "Hp", "HP Laptop", 1, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Horn", "", "Big Horn", 32, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Horn", "Captial", "Medium Horn", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Horn", "Captial", "Small Horn", 2, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "", "Dowa Unit(Old)", 13, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "Captial", "80W Unit", 0, "No", true, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "", "100W Magnet Unit", 12, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "", "110W Magnet Unit", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "Durgai Electronics", "Blue Box", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "", "80W Light Blue box", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "Ahuja", "80W Orange Box", 4, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "Without", "80W", 4, "No", false, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Male Pin (Red)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Male Pin (Blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Female Pin (Blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Female Pin (Blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "XLR to Mono Lead (black)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "XLR to Mono Lead (blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "AUX to AV", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "AUX to MONO", 0, "No", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — கருப்பு (Mic Lead — Black)", 8, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — மஞ்சள் (Mic Lead — Yellow)", 7, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — கத்திரிப்பூ (Mic Lead — Brinjal Purple)", 5, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — பச்சை (Mic Lead — Green)", 8, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — ஊதா (Mic Lead — Purple)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — வெள்ளை (Mic Lead — White)", 2, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — ஆரஞ்சு (Mic Lead — Orange)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் ஜாயிண்ட் லீட் (Mic Joint Leads)", "Local", "மைக் ஜாயிண்ட் லீட் — ஆரஞ்சு (Mic Joint Lead — Orange)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் ஜாயிண்ட் லீட் (Mic Joint Leads)", "Local", "மைக் ஜாயிண்ட் லீட் — மஞ்சள் (Mic Joint Lead — Yellow)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் ஜாயிண்ட் லீட் (Mic Joint Leads)", "Local", "மைக் ஜாயிண்ட் லீட் — கருப்பு (Mic Joint Lead — Black)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "பிக்கப் பின் (Pickup Pin)", "Local", "மோனோ பிக்கப் பின் — ஊதா, கருப்பு, ஆரஞ்சு, பச்சை (மொத்தம்) (Mono Pickup Pin — Purple, Black, Orange, Green — Total)", 30, "எண் (No)", false, 30, 20], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm கேபிள் — கருப்பு (2.5 sq mm Cable — Black)", 8, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm கேபிள் — ப்ளூ & கருப்பு (2.5 sq mm Cable — Blue & Black)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm அலுமினியம் கேபிள் — ப்ளூ & கருப்பு (2.5 sq mm Aluminium Cable — Blue & Black)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm கேபிள் — சிவப்பு & கருப்பு (2.5 sq mm Cable — Red & Black)", 0, "எண் (No)", true, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm 100 மீட்டர் கேபிள் (2.5 sq mm 100m Cable)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "7/20 சர்வீஸ் கேபிள் (7/20 Service Cable)", "", "7/20 சர்வீஸ் கேபிள் — காப்பர் (7/20 Service Cable — Copper)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "7/20 சர்வீஸ் கேபிள் (7/20 Service Cable)", "", "7/20 சர்வீஸ் கேபிள் — அலுமினியம் (7/20 Service Cable — Aluminium)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "3 கோர் ஃபிளாட் கேபிள் (3-Core Flat Cable)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "4 கோர் ரவுண்டு கேபிள் — 1.5 sq mm (4-Core Round Cable — 1.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "4 கோர் ரவுண்டு கேபிள் — 2.5 sq mm (4-Core Round Cable — 2.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "4 கோர் ரவுண்டு கேபிள் — 6.6 sq mm (4-Core Round Cable — 6.6 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "3 கோர் ரவுண்டு கேபிள் — 2.5 sq mm (3-Core Round Cable — 2.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "3 கோர் ரவுண்டு கேபிள் — 1.5 sq mm (3-Core Round Cable — 1.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "2 கோர் ரவுண்டு கேபிள் — 2.5 sq mm (2-Core Round Cable — 2.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — மஞ்சள் & சிவப்பு (2.5 sq mm Wire — Yellow & Red)", 7, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — ஊதா & கருப்பு (2.5 sq mm Wire — Purple & Black)", 6, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — மஞ்சள் & ஊதா (2.5 sq mm Wire — Yellow & Purple)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — ஊதா & சிவப்பு (2.5 sq mm Wire — Purple & Red)", 3, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — கருப்பு & சிவப்பு (2.5 sq mm Wire — Black & Red)", 3, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — ஊதா & பச்சை (2.5 sq mm Wire — Purple & Green)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — சிவப்பு & பச்சை (2.5 sq mm Wire — Red & Green)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — மஞ்சள் & கருப்பு (2.5 sq mm Wire — Yellow & Black)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் வயர் — கருப்பு & சிவப்பு (4 Gauge Wire — Black & Red)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் வயர் — மஞ்சள் & கருப்பு (4 Gauge Wire — Yellow & Black)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் வயர் — மஞ்சள் & சிவப்பு (4 Gauge Wire — Yellow & Red)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் அரை காயில் வயர் — மஞ்சள் & ஊதா (4 Gauge Half Coil Wire — Yellow & Purple)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் அரை காயில் வயர் — கருப்பு & சிவப்பு (4 Gauge Half Coil Wire — Black & Red)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — மஞ்சள் & ஊதா (1.5 sq mm Wire — Yellow & Purple)", 3, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — கருப்பு & சிவப்பு (1.5 sq mm Wire — Black & Red)", 5, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — பச்சை & கருப்பு (1.5 sq mm Wire — Green & Black)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — ஊதா & கருப்பு (1.5 sq mm Wire — Purple & Black)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பிட் வயர் (Bit Wire)", "", "", "பிட் வயர் (Bit Wire)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (BLUE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (WHITE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (GREEN)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (WARM WHITE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (PINK)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (RED)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (YELLOW)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (ICE BLUE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (BLUE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (WHITE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (GREEN)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (WARM WHITE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (PINK)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (RED)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (YELLOW)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (ICE BLUE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Blue Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED  White Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Green Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Warm White Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Pink Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Red Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Yellow Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "Toran  Multi Color", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — வார்ம் ஒயிட் (Toran 5\" — Warm White)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ஒயிட் (Toran 5\" — White)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ரெட் (Toran 5\" — Red)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — கிரீன் (Toran 5\" — Green)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ப்ளூ (Toran 5\" — Blue)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — பிங்க் (Toran 5\" — Pink)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — டயமண்ட் தோரணம் (Toran 5\" — Diamond Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — கும்ப தோரணம் (Toran 5\" — Kumbam Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — தாமரை தோரணம் (Toran 5\" — Lotus Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — இதயம் தோரணம் (Toran 5\" — Heart Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ஓம் / ஸ்வஸ்திக் தோரணம் (Toran 5\" — Om / Swastika Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — சங்கு சக்கரம் தோரணம் (Toran 5\" — Conch & Chakram Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — விளக்கு தோரணம் (Toran 5\" — Lamp Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — மயில் தோரணம் (Toran 5\" — Peacock Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — வேல் தோரணம் (Toran 5\" — Vel Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — சூலம் தோரணம் (Toran 5\" — Trident Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 20 பல்பு தோரணம் (Toran 5\" — 20 Bulb Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 25 பல்பு தோரணம் (Toran 5\" — 25 Bulb Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 30 பல்பு தோரணம் (Toran 5\" — 30 Bulb Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 40 பல்பு தோரணம் (Toran 5\" — 40 Bulb Toran)", 0, "NO'S", true, 130, 104], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 50 பல்பு தோரணம் (Toran 5\" — 50 Bulb Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 100 பல்பு தோரணம் (Toran 5\" — 100 Bulb Toran)", 0, "NO'S", true, 200, 160], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 10 அடி தோரணம் (Toran 5\" — 10 ft Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 15 அடி தோரணம் (Toran 5\" — 15 ft Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 20 அடி தோரணம் (Toran 5\" — 20 ft Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 25 அடி தோரணம் (Toran 5\" — 25 ft Toran)", 0, "NO'S", true, 180, 144], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — கோவில் கோபுர தோரணம் (Toran 5\" — Temple Gopuram Toran)", 0, "NO'S", true, 200, 160], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — மேடை தோரணம் (Toran 5\" — Stage Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — டபுள் லேயர் தோரணம் (Toran 5\" — Double Layer Toran)", 0, "NO'S", true, 180, 144], ["Lighting & Decor", "தோரணம்", "", "", "நாடா / மூன்டாப் — கிரீன் (Tape / MoonTop — Green)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "3Top — Warm White", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "சீரியல் லைட் (Serial Lights)", 0, "NO'S", true, 80, 64], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "சூர்யா ரவுண்டு LED டியூப்லைட் (Surya Round LED Tubelight)", 0, "NO'S", true, 30, 24], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "பழையது / லோக்கல் ரவுண்டு LED டியூப்லைட் (Old / Local Round LED Tubelight)", 0, "NO'S", true, 25, 20], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "சதுர LED டியூப்லைட் (Square LED Tubelight)", 0, "NO'S", true, 30, 24], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "மல்டிகலர் RGB LED டியூப்லைட் (Multicolor RGB LED Tubelight)", 0, "NO'S", true, 40, 32], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "9W RGB பல்பு (9W RGB Bulb)", 0, "NO'S", true, 25, 20], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "9W வார்ம் ஒயிட் தோரணம் (9W Warm White Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "Pole & Clamp", "", "", "Pole", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "Pole & Clamp", "", "", "L Clamp", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "Pole & Clamp", "", "", "Round Clamp", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "Pole & Clamp", "", "", "Post Clamp, 6 Models", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "ஸ்டெபிலைசர் (Stabilizer)", 3, "NO'S", false, 500, 400], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சுவிட்ச் போர்டு (Switch Board)", 8, "NO'S", false, 150, 120], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (பெரியது) (Changeover 3-Phase, Large)", 3, "NO'S", false, 400, 320], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (சிறியது) (Changeover 3-Phase, Small)", 2, "NO'S", false, 300, 240], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் சிங்கிள் ஃபேஸ் (Changeover Single Phase)", 1, "NO'S", false, 200, 160], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "லைட் ஸ்டாண்ட் (Light Stand)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "நைலான் ரோப் (Nylon Rope)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "சப்போர்ட் பைப் / ஸ்டே ஒயர் (Support Pipe / Stay Wire)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 1200W", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 1000W", 4, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 800W", 2, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 700W", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS Power Silver 500 Watts", 9, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS Power Silver 400 Watts", 9, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS Power Brown 400 Watts", 32, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 300W", 8, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 200W", 5, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "6Top Design Chaser", 3, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "Jerry panthu thattuthal Chaser", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "yaanai thanni Chaser", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "seval sandai Chaser", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "3Top design", 3, "NO'S", false, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "லிங்கம் சிவன் தட்டி (Lingam Sivan Thatti)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "ஓம் தட்டி (Om Thatti)", 1, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "விநாயகர் தட்டி (Vinayagar Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "முருகன் தட்டி (Murugan Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "சூலாயுதம் தட்டி (Soolayutham Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "சங்கு, சக்கரம், நாமம் தட்டி (Sangu, Chakkaram, Namam Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "வடமொழி ஓம் தட்டி (Vadamozhi Om Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பெரிய சிவன் தட்டி (Periya Sivan Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "அன்னப்பறவை தட்டி (Annaparavai Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "மயில் மேல் அன்னப்பறவை தட்டி (Mayil Mel Annaparavai Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பெரிய சரவிளக்கு தட்டி (Periya Saravilakku Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "சின்ன சரவிளக்கு தட்டி (Chinna Saravilakku Thatti)", 2, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "குத்துவிளக்கு தட்டி (Kuthuvilakku Thatti)", 2, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "வாழைமரம் தட்டி (Vazhaimaram Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பாம்பு தட்டி (Paambu Thatti)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "மயில் தட்டி (Mayil Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "மான் தட்டி (Maan Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பாப்பாத்தி தட்டி (Pappathi Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "வெல்கம் தட்டி (Welcome Thatti)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பூத்தொட்டி தட்டி (Poothotti Thatti)", 1, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "ஏஞ்சல் தட்டி (Angel Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "கொம்பூதி தட்டி (Komboothi Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "யானை தலை தட்டி (Yaanai Thalai Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பிறை நட்சத்திரம் 786 தட்டி (Crescent Star 786 Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "பறவை பறப்பது தட்டி (Paravai Parappathu Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "குத்துவிளக்கு தட்டி — ஆக்ஷன் (Kuthuvilakku Thatti — Action)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "சிவன் மேல் பாம்பு தண்ணீர் ஊற்றுதல் தட்டி (Sivan Mel Paambu Thanneer Ootruthal Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "தாமரை விளக்கு தட்டி (Thamarai Vilakku Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "ஜெர்ரி பந்து தட்டுதல் தட்டி (Jerry Panthu Thattuthal Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "கும்பம் தட்டி — ஆக்ஷன் (Kumbam Thatti — Action)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "புஸ்வானம் தட்டி (Pusvanam Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "யானை தண்ணீர் தெளித்தல் தட்டி (Yaanai Thanneer Thelithal Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "யாளி தட்டி (Yali Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "3 டாப் சக்கரம் — 12V (3-Top Chakaram — 12V)", 3, "பீஸ் (Piece)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "சின்ன சக்கரம் தட்டி (Chinna Chakaram Thatti)", 6, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "6 டாப் டிசைன் தட்டி (6-Top Design Thatti)", 2, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "ஸ்ட்ரிப் 6 டாப் டிசைன் தட்டி (Strip 6-Top Design Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "மல்டி டாப் டிசைன் தட்டி (Multi-Top Design Thatti)", 3, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "சேவல் சண்டை தட்டி (Seval Sandai Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "அம்மன் தட்டி — 2 டாப் (Amman Thatti — 2-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "அம்மன் தட்டி — 3 டாப் (மண்டை) (Amman Thatti — 3-Top, Head)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "கருப்புசாமி தட்டி — 2 டாப் (Karuppasamy Thatti — 2-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "முருகன் தட்டி — 2 டாப் (Murugan Thatti — 2-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஸ்டில் (Still)", "", "விநாயகர், சிவன், பார்வதி தட்டி (Vinayagar, Shivan, Parvathi Thatti)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஸ்டில் (Still)", "", "ராமலிங்கசாமி தட்டி (Ramalingasamy Thatti)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "மாட்டு வண்டி தட்டி — 6 டாப் (Bullock Cart Thatti — 6-Top)", 1, "எண் (No)", false, 1000, 800], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "குதிரை தேர் வண்டி தட்டி — 6 டாப் (Horse Chariot Thatti — 6-Top)", 1, "எண் (No)", false, 1000, 800], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "மீனாட்சி தட்டி — 3 டாப் (Meenakshi Thatti — 3-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "ஃபிளட் LED லைட் (Flood LED Light)", "", "", "ஃபிளட் LED லைட் (Flood LED Light)", 34, "எண் (No)", false, 150, 120], ["Lighting & Decor", "ஃபோகஸ் லைட் (Focus Light)", "", "", "ஃபோகஸ் லைட் (Focus Light)", 4, "எண் (No)", false, 200, 160], ["Lighting & Decor", "ஹாலோஜன் லைட் (Halogen Light)", "", "", "ஹாலோஜன் லைட் (Halogen Light)", 0, "எண் (No)", true, 150, 120], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "வட்டை", 11, "பீஸ் (Piece)", false, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "மூடி", 11, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "சின்ன கரண்டி", 15, "பீஸ் (Piece)", false, 7, 6], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "வாளி", 15, "பீஸ் (Piece)", false, 30, 24], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "பேசன்", 5, "பீஸ் (Piece)", false, 40, 32], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அன்னகரண்டி", 3, "பீஸ் (Piece)", false, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இரும்பு கரண்டி", 3, "பீஸ் (Piece)", false, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "துடுப்பி", 2, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "கைக்கப்பு", 4, "பீஸ் (Piece)", false, 15, 12], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அரிவாள்மனை", 4, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தேங்காய் துருவி", 1, "பீஸ் (Piece)", false, 30, 24], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இரும்பு சட்டி", 2, "பீஸ் (Piece)", false, 100, 80], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அரி கரண்டி", 1, "பீஸ் (Piece)", false, 25, 20], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "பெரிய அடுப்பு", 1, "பீஸ் (Piece)", false, 400, 320], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "மிக்ஸி", 1, "பீஸ் (Piece)", false, 500, 400], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தண்ணீர் ட்ரம்", 4, "பீஸ் (Piece)", false, 80, 64], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தண்ணீர் சக்கு", 0, "பீஸ் (Piece)", true, 15, 12], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "டீ கேத்தல்", 0, "பீஸ் (Piece)", true, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இட்லி சட்டி", 0, "பீஸ் (Piece)", true, 100, 80], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "சிலிண்டர்", 0, "பீஸ் (Piece)", true, 200, 160], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "கிரைண்டர்", 0, "பீஸ் (Piece)", true, 500, 400], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அண்டா", 0, "பீஸ் (Piece)", true, 150, 120], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தோசை அடுப்பு", 0, "பீஸ் (Piece)", true, 300, 240], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "பணியார சட்டி", 0, "பீஸ் (Piece)", true, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இலை வாளி", 0, "பீஸ் (Piece)", true, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இரும்பு அடுப்பு", 0, "பீஸ் (Piece)", true, 250, 200], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "டேபிள்", 10, "பீஸ் (Piece)", false, 50, 40], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "ஸ்டூல்", 30, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "சேர்", 50, "பீஸ் (Piece)", false, 10, 8], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "சிம்மாசனம்", 0, "பீஸ் (Piece)", true, 500, 400], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "ஃபேன்", 0, "பீஸ் (Piece)", true, 200, 160], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "ஏர் கூலர்", 0, "பீஸ் (Piece)", true, 400, 320]];
+    const raw = [["Generator", "Generator", "த்ரீ பேஸ் (Three Phase)", "", "30 KVA த்ரீ பேஸ் இன்ஜின்", 1, "No", false, 0, 0], ["Generator", "Generator", "சிங்கிள் பேஸ் (Single Phase)", "", "15 KVA சிங்கிள் பேஸ் ஜெனரேட்டர்", 1, "No", false, 0, 0], ["Generator", "Generator", "சிங்கிள் பேஸ் (Single Phase)", "", "5 KV சிங்கிள் பேஸ் ஜெனரேட்டர்", 1, "No", false, 0, 0], ["Generator", "Generator", "சிங்கிள் பேஸ் (Single Phase)", "", "3 KV சிங்கிள் பேஸ் ஜெனரேட்டர்", 1, "No", false, 0, 0], ["Sound System", "Speaker Box", "8x12", "S.S.Electronics", "SS 8x12 (Speaker Box)", 1, "Pair", false, 600, 480], ["Sound System", "Speaker Box", "8x12", "Star Mathi Speakers", "Mathi 8×12 (Speaker Box)", 1, "Pair", false, 600, 480], ["Sound System", "Speaker Box", "6x12", "", "Old 6×12", 1, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "6x12", "S.S.Electronics", "SS New 6×12", 1, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "6x12", "LSS", "LSS 370 Watts 6×12", 1, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "6x12", "Star Mathi Speakers", "Tall Box 6×12", 2, "Pair", false, 500, 400], ["Sound System", "Speaker Box", "4x12", "JP Electronics", "Tall Box 4×12", 2, "Pair", false, 400, 320], ["Sound System", "Speaker Box", "4x12", "", "Kerala  Matte Box 4×12", 2, "Pair", false, 400, 320], ["Sound System", "Speaker Box", "3x12", "", "Matte black finish Box 3×12", 3, "Pair", false, 350, 280], ["Sound System", "Speaker Box", "Monitor Box", "", "Monitor Box", 4, "Piece", false, 300, 240], ["Sound System", "Speaker Box", "Monitor Box", "", "Side Monitor", 2, "Pair", false, 400, 320], ["Sound System", "Speaker Box", "Subwoofer", "LSS", "Subwoofer", 1, "Pair", false, 800, 640], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 101", 6, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 3600", 3, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 2200", 2, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 511", 2, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja 311", 1, "Piece", false, 150, 120], ["Sound System", "Microphone", "Vocal Mic", "", "Vocal Mic — DM 740", 4, "Piece", false, 200, 160], ["Sound System", "Microphone", "Vocal Mic", "Ahuja", "Vocal Mic — Ahuja, No Model", 4, "Piece", false, 150, 120], ["Sound System", "Microphone", "Stage Mic", "John Pro", "John Pro Stage Mic", 8, "Piece", false, 200, 160], ["Sound System", "Microphone", "Stage Mic", "Ahuja", "New Ahuja Stage Mic", 5, "Piece", false, 200, 160], ["Sound System", "Microphone", "Cordless Mic", "Ahuja", "Cordless Mic Set", 2, "Set", false, 400, 320], ["Sound System", "Microphone", "Mic Stand", "", "Big Stand", 8, "Piece", false, 100, 80], ["Sound System", "Microphone", "Mic Stand", "", "Baby Stand", 8, "Piece", false, 100, 80], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "50W (Ahuja Amplifier)", 1, "Piece", false, 300, 240], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "100W (BT Ahuja Amplifier)", 1, "Piece", false, 400, 320], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "120W (Ahuja Amplifier)", 1, "Piece", false, 450, 360], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "225W (Ahuja Amplifier)", 1, "Piece", false, 600, 480], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "Ahuja", "250W (Ahuja Amplifier)", 1, "Piece", false, 700, 560], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "1200W (DJ Master Amplifier)", 2, "Piece", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "2200W (DJ Master Amplifier)", 1, "No", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "2100W (DJ Master Amplifier)", 1, "No", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "DJ Master", "4000W (DJ Master Amplifier)", 1, "No", false, 1000, 800], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "400W (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "400W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "600W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "750W (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1000W (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1000W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1500W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "1800W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Amplifier", "S.S.Electronics", "2000W IC Model (SS Amplifier)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Pre-Amplifier", "S.S.Electronics", "6 Mic (Ahuja Pre-Amp)", 2, "Piece", false, 300, 240], ["Sound System", "Amplifier & Audio Hardware", "Pre-Amplifier", "S.S.Electronics", "12 Mic (Ahuja Pre-Amp)", 1, "Piece", false, 300, 240], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "Ahuja", "12 Mic (Ahuja AMX-1412)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "Ahuja", "12 Mic (Ahuja AMX-1412) New", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "Ahuja", "5 Mic (Ahuja)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Audio Mixer", "SM Professional", "6 Mic (Mini6U mk2)", 1, "No", false, 0, 0], ["Sound System", "Amplifier & Audio Hardware", "Line Outer", "", "Audio Line Outer", 1, "No", false, 0, 0], ["Sound System", "Crossovers, Splitters & Cables", "Crossover", "Nx Audio", "Nx Audio Processors", 1, "Piece", false, 250, 200], ["Sound System", "Crossovers, Splitters & Cables", "Crossover", "Behringer", "Behringer", 1, "Piece", false, 200, 160], ["Sound System", "Crossovers, Splitters & Cables", "Splitter", "Behringer", "Behringer", 1, "Piece", false, 50, 40], ["Sound System", "Crossovers, Splitters & Cables", "Splitter", "Ahuja", "8 Output Splitter", 1, "No", false, 0, 0], ["Sound System", "Audio Player", "Music Tape", "Ponnaram", "Bluetooth Music Tape", 3, "No", false, 0, 0], ["Sound System", "Audio Player", "Music Tape", "JP Electronics", "Bluetooth Music Tape", 1, "No", false, 0, 0], ["Sound System", "Audio Player", "Bluetooth Player", "Samcon", "Bluetooth Music Player", 2, "No", false, 0, 0], ["Sound System", "Audio Player", "Laptop", "lenovo", "lenovo Laptop (Big Pin Charger)", 2, "No", false, 0, 0], ["Sound System", "Audio Player", "Laptop", "lenovo", "lenovo Laptop (Small Pin Charger)", 2, "No", false, 0, 0], ["Sound System", "Audio Player", "Laptop", "Hp", "HP Laptop", 1, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Horn", "", "Big Horn", 32, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Horn", "Captial", "Medium Horn", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Horn", "Captial", "Small Horn", 2, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "", "Dowa Unit(Old)", 13, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "Captial", "80W Unit", 0, "No", true, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "", "100W Magnet Unit", 12, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "Unit", "", "110W Magnet Unit", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "Durgai Electronics", "Blue Box", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "", "80W Light Blue box", 10, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "Ahuja", "80W Orange Box", 4, "No", false, 0, 0], ["Sound System", "Horn/Unit/LMT", "LMT", "Without", "80W", 4, "No", false, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Male Pin (Red)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Male Pin (Blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Female Pin (Blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "XLR Pin", "Local", "XLR Female Pin (Blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "XLR to Mono Lead (black)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "XLR to Mono Lead (blue)", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "AUX to AV", 0, "No", true, 0, 0], ["Sound System", "Cables & Pins", "Converter Lead", "Local", "AUX to MONO", 0, "No", true, 0, 0], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — கருப்பு (Mic Lead — Black)", 8, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — மஞ்சள் (Mic Lead — Yellow)", 7, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — கத்திரிப்பூ (Mic Lead — Brinjal Purple)", 5, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — பச்சை (Mic Lead — Green)", 8, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — ஊதா (Mic Lead — Purple)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — வெள்ளை (Mic Lead — White)", 2, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் லீட் (Mic Leads)", "Local", "மைக் லீட் — ஆரஞ்சு (Mic Lead — Orange)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் ஜாயிண்ட் லீட் (Mic Joint Leads)", "Local", "மைக் ஜாயிண்ட் லீட் — ஆரஞ்சு (Mic Joint Lead — Orange)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் ஜாயிண்ட் லீட் (Mic Joint Leads)", "Local", "மைக் ஜாயிண்ட் லீட் — மஞ்சள் (Mic Joint Lead — Yellow)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "மைக் ஜாயிண்ட் லீட் (Mic Joint Leads)", "Local", "மைக் ஜாயிண்ட் லீட் — கருப்பு (Mic Joint Lead — Black)", 1, "எண் (No)", false, 50, 40], ["Sound System", "கேபிள்கள் & பின்கள் (Cables & Pins)", "பிக்கப் பின் (Pickup Pin)", "Local", "மோனோ பிக்கப் பின் — ஊதா, கருப்பு, ஆரஞ்சு, பச்சை (மொத்தம்) (Mono Pickup Pin — Purple, Black, Orange, Green — Total)", 30, "எண் (No)", false, 30, 20], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm கேபிள் — கருப்பு (2.5 sq mm Cable — Black)", 8, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm கேபிள் — ப்ளூ & கருப்பு (2.5 sq mm Cable — Blue & Black)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm அலுமினியம் கேபிள் — ப்ளூ & கருப்பு (2.5 sq mm Aluminium Cable — Blue & Black)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm கேபிள் — சிவப்பு & கருப்பு (2.5 sq mm Cable — Red & Black)", 0, "எண் (No)", true, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "2.5 sq mm கேபிள் (2.5 sq mm Cable)", "", "2.5 sq mm 100 மீட்டர் கேபிள் (2.5 sq mm 100m Cable)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "7/20 சர்வீஸ் கேபிள் (7/20 Service Cable)", "", "7/20 சர்வீஸ் கேபிள் — காப்பர் (7/20 Service Cable — Copper)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "7/20 சர்வீஸ் கேபிள் (7/20 Service Cable)", "", "7/20 சர்வீஸ் கேபிள் — அலுமினியம் (7/20 Service Cable — Aluminium)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "3 கோர் ஃபிளாட் கேபிள் (3-Core Flat Cable)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "4 கோர் ரவுண்டு கேபிள் — 1.5 sq mm (4-Core Round Cable — 1.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "4 கோர் ரவுண்டு கேபிள் — 2.5 sq mm (4-Core Round Cable — 2.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "4 கோர் ரவுண்டு கேபிள் — 6.6 sq mm (4-Core Round Cable — 6.6 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "3 கோர் ரவுண்டு கேபிள் — 2.5 sq mm (3-Core Round Cable — 2.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "3 கோர் ரவுண்டு கேபிள் — 1.5 sq mm (3-Core Round Cable — 1.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பவர் & சர்வீஸ் கேபிள்கள் (Power & Service Cables)", "மல்டி-கோர் கேபிள் (Multi-Core Cable)", "", "2 கோர் ரவுண்டு கேபிள் — 2.5 sq mm (2-Core Round Cable — 2.5 sq mm)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — மஞ்சள் & சிவப்பு (2.5 sq mm Wire — Yellow & Red)", 7, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — ஊதா & கருப்பு (2.5 sq mm Wire — Purple & Black)", 6, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — மஞ்சள் & ஊதா (2.5 sq mm Wire — Yellow & Purple)", 4, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — ஊதா & சிவப்பு (2.5 sq mm Wire — Purple & Red)", 3, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — கருப்பு & சிவப்பு (2.5 sq mm Wire — Black & Red)", 3, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — ஊதா & பச்சை (2.5 sq mm Wire — Purple & Green)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — சிவப்பு & பச்சை (2.5 sq mm Wire — Red & Green)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "2.5 sq mm வயர் (2.5 sq mm Wire)", "", "2.5 sq mm வயர் — மஞ்சள் & கருப்பு (2.5 sq mm Wire — Yellow & Black)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் வயர் — கருப்பு & சிவப்பு (4 Gauge Wire — Black & Red)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் வயர் — மஞ்சள் & கருப்பு (4 Gauge Wire — Yellow & Black)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் வயர் — மஞ்சள் & சிவப்பு (4 Gauge Wire — Yellow & Red)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் அரை காயில் வயர் — மஞ்சள் & ஊதா (4 Gauge Half Coil Wire — Yellow & Purple)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "4 கேஜ் வயர் (4 Gauge Wire)", "", "4 கேஜ் அரை காயில் வயர் — கருப்பு & சிவப்பு (4 Gauge Half Coil Wire — Black & Red)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — மஞ்சள் & ஊதா (1.5 sq mm Wire — Yellow & Purple)", 3, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — கருப்பு & சிவப்பு (1.5 sq mm Wire — Black & Red)", 5, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — பச்சை & கருப்பு (1.5 sq mm Wire — Green & Black)", 2, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "வயர்கள் (Wires)", "1.5 sq mm வயர் (1.5 sq mm Wire)", "", "1.5 sq mm வயர் — ஊதா & கருப்பு (1.5 sq mm Wire — Purple & Black)", 1, "எண் (No)", false, 0, 0], ["கேபிள்கள் & வயர்ஸ் (Cables & Wires)", "பிட் வயர் (Bit Wire)", "", "", "பிட் வயர் (Bit Wire)", 0, "எண் (No)", true, 0, 0], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (BLUE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (WHITE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (GREEN)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (WARM WHITE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (PINK)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (RED)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (YELLOW)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "50 Bulb 12V Single Colour (ICE BLUE)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (BLUE)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (WHITE)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (GREEN)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (WARM WHITE)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (PINK)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (RED)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (YELLOW)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (5 Inch)", "SMD LED Single Colour", "", "25 Bulb 12V Single Colour (ICE BLUE)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Blue Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED  White Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Green Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Warm White Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Pink Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Red Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "12 Volt 50 SMD LED String (9 Inch)", "SMD LED Single Colour (Runing Set)", "", "SMD LED Yellow Colour (Runing Set)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "Toran  Multi Color", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — வார்ம் ஒயிட் (Toran 5\" — Warm White)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ஒயிட் (Toran 5\" — White)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ரெட் (Toran 5\" — Red)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — கிரீன் (Toran 5\" — Green)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ப்ளூ (Toran 5\" — Blue)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — பிங்க் (Toran 5\" — Pink)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — டயமண்ட் தோரணம் (Toran 5\" — Diamond Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — கும்ப தோரணம் (Toran 5\" — Kumbam Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — தாமரை தோரணம் (Toran 5\" — Lotus Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — இதயம் தோரணம் (Toran 5\" — Heart Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — ஓம் / ஸ்வஸ்திக் தோரணம் (Toran 5\" — Om / Swastika Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — சங்கு சக்கரம் தோரணம் (Toran 5\" — Conch & Chakram Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — விளக்கு தோரணம் (Toran 5\" — Lamp Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — மயில் தோரணம் (Toran 5\" — Peacock Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — வேல் தோரணம் (Toran 5\" — Vel Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — சூலம் தோரணம் (Toran 5\" — Trident Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 20 பல்பு தோரணம் (Toran 5\" — 20 Bulb Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 25 பல்பு தோரணம் (Toran 5\" — 25 Bulb Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 30 பல்பு தோரணம் (Toran 5\" — 30 Bulb Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 40 பல்பு தோரணம் (Toran 5\" — 40 Bulb Toran)", 0, "NO'S", true, 130, 104], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 50 பல்பு தோரணம் (Toran 5\" — 50 Bulb Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 100 பல்பு தோரணம் (Toran 5\" — 100 Bulb Toran)", 0, "NO'S", true, 200, 160], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 10 அடி தோரணம் (Toran 5\" — 10 ft Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 15 அடி தோரணம் (Toran 5\" — 15 ft Toran)", 0, "NO'S", true, 120, 96], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 20 அடி தோரணம் (Toran 5\" — 20 ft Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — 25 அடி தோரணம் (Toran 5\" — 25 ft Toran)", 0, "NO'S", true, 180, 144], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — கோவில் கோபுர தோரணம் (Toran 5\" — Temple Gopuram Toran)", 0, "NO'S", true, 200, 160], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — மேடை தோரணம் (Toran 5\" — Stage Toran)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "தோரணம்", "", "", "தோரணம் 5\" — டபுள் லேயர் தோரணம் (Toran 5\" — Double Layer Toran)", 0, "NO'S", true, 180, 144], ["Lighting & Decor", "தோரணம்", "", "", "நாடா / மூன்டாப் — கிரீன் (Tape / MoonTop — Green)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "3Top — Warm White", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "தோரணம்", "", "", "சீரியல் லைட் (Serial Lights)", 0, "NO'S", true, 80, 64], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "சூர்யா ரவுண்டு LED டியூப்லைட் (Surya Round LED Tubelight)", 0, "NO'S", true, 30, 24], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "பழையது / லோக்கல் ரவுண்டு LED டியூப்லைட் (Old / Local Round LED Tubelight)", 0, "NO'S", true, 25, 20], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "சதுர LED டியூப்லைட் (Square LED Tubelight)", 0, "NO'S", true, 30, 24], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "மல்டிகலர் RGB LED டியூப்லைட் (Multicolor RGB LED Tubelight)", 0, "NO'S", true, 40, 32], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "9W RGB பல்பு (9W RGB Bulb)", 0, "NO'S", true, 25, 20], ["Lighting & Decor", "LED Tubelight & 9W Bulb", "", "", "9W வார்ம் ஒயிட் தோரணம் (9W Warm White Toran)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "Pole & Clamp", "", "", "Pole", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "Pole & Clamp", "", "", "L Clamp", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "Pole & Clamp", "", "", "Round Clamp", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "Pole & Clamp", "", "", "Post Clamp, 6 Models", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "ஸ்டெபிலைசர் (Stabilizer)", 3, "NO'S", false, 500, 400], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சுவிட்ச் போர்டு (Switch Board)", 8, "NO'S", false, 150, 120], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (பெரியது) (Changeover 3-Phase, Large)", 3, "NO'S", false, 400, 320], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் 3-ஃபேஸ் (சிறியது) (Changeover 3-Phase, Small)", 2, "NO'S", false, 300, 240], ["Lighting & Decor", "பவர் & கண்ட்ரோல் எக்யூப்மெண்ட்ஸ் (Power & Control Equipment)", "", "", "சேஞ்ச்ஓவர் சிங்கிள் ஃபேஸ் (Changeover Single Phase)", 1, "NO'S", false, 200, 160], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "லைட் ஸ்டாண்ட் (Light Stand)", 0, "NO'S", true, 150, 120], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "நைலான் ரோப் (Nylon Rope)", 0, "NO'S", true, 50, 40], ["Lighting & Decor", "ஸ்டாண்ட் & ரோப் (Stand & Rope)", "", "", "சப்போர்ட் பைப் / ஸ்டே ஒயர் (Support Pipe / Stay Wire)", 0, "NO'S", true, 100, 80], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 1200W", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 1000W", 4, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 800W", 2, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 700W", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS Power Silver 500 Watts", 9, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS Power Silver 400 Watts", 9, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS Power Brown 400 Watts", 32, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 300W", 8, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "SMPS Power Supply", "", "SMPS 200W", 5, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "6Top Design Chaser", 3, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "Jerry panthu thattuthal Chaser", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "yaanai thanni Chaser", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "seval sandai Chaser", 1, "NO'S", false, 0, 0], ["Lighting & Decor", "Power & Control Equipment", "Panel Chaser", "", "3Top design", 3, "NO'S", false, 0, 0], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "லிங்கம் சிவன் தட்டி (Lingam Sivan Thatti)", 2, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "ஓம் தட்டி (Om Thatti)", 1, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "விநாயகர் தட்டி (Vinayagar Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "முருகன் தட்டி (Murugan Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "சூலாயுதம் தட்டி (Soolayutham Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "சங்கு, சக்கரம், நாமம் தட்டி (Sangu, Chakkaram, Namam Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "வடமொழி ஓம் தட்டி (Vadamozhi Om Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பெரிய சிவன் தட்டி (Periya Sivan Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "அன்னப்பறவை தட்டி (Annaparavai Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "மயில் மேல் அன்னப்பறவை தட்டி (Mayil Mel Annaparavai Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பெரிய சரவிளக்கு தட்டி (Periya Saravilakku Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "சின்ன சரவிளக்கு தட்டி (Chinna Saravilakku Thatti)", 2, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "குத்துவிளக்கு தட்டி (Kuthuvilakku Thatti)", 2, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "வாழைமரம் தட்டி (Vazhaimaram Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பாம்பு தட்டி (Paambu Thatti)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "மயில் தட்டி (Mayil Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "மான் தட்டி (Maan Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பாப்பாத்தி தட்டி (Pappathi Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "வெல்கம் தட்டி (Welcome Thatti)", 2, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பூத்தொட்டி தட்டி (Poothotti Thatti)", 1, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "ஏஞ்சல் தட்டி (Angel Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "கொம்பூதி தட்டி (Komboothi Thatti)", 1, "எண் (No)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "யானை தலை தட்டி (Yaanai Thalai Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஸ்டில் (Still)", "", "பிறை நட்சத்திரம் 786 தட்டி (Crescent Star 786 Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "பறவை பறப்பது தட்டி (Paravai Parappathu Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "குத்துவிளக்கு தட்டி — ஆக்ஷன் (Kuthuvilakku Thatti — Action)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "சிவன் மேல் பாம்பு தண்ணீர் ஊற்றுதல் தட்டி (Sivan Mel Paambu Thanneer Ootruthal Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "தாமரை விளக்கு தட்டி (Thamarai Vilakku Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "ஜெர்ரி பந்து தட்டுதல் தட்டி (Jerry Panthu Thattuthal Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "கும்பம் தட்டி — ஆக்ஷன் (Kumbam Thatti — Action)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "புஸ்வானம் தட்டி (Pusvanam Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "யானை தண்ணீர் தெளித்தல் தட்டி (Yaanai Thanneer Thelithal Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "யாளி தட்டி (Yali Thatti)", 1, "எண் (No)", false, 350, 280], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "3 டாப் சக்கரம் — 12V (3-Top Chakaram — 12V)", 3, "பீஸ் (Piece)", false, 300, 240], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "சின்ன சக்கரம் தட்டி (Chinna Chakaram Thatti)", 6, "எண் (No)", false, 250, 200], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "6 டாப் டிசைன் தட்டி (6-Top Design Thatti)", 2, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "ஸ்ட்ரிப் 6 டாப் டிசைன் தட்டி (Strip 6-Top Design Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "மல்டி டாப் டிசைன் தட்டி (Multi-Top Design Thatti)", 3, "எண் (No)", false, 400, 320], ["Lighting & Decor", "சின்ன தட்டி (Small Panel)", "ஆக்ஷன் (Action)", "", "சேவல் சண்டை தட்டி (Seval Sandai Thatti)", 1, "எண் (No)", false, 400, 320], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "அம்மன் தட்டி — 2 டாப் (Amman Thatti — 2-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "அம்மன் தட்டி — 3 டாப் (மண்டை) (Amman Thatti — 3-Top, Head)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "கருப்புசாமி தட்டி — 2 டாப் (Karuppasamy Thatti — 2-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "முருகன் தட்டி — 2 டாப் (Murugan Thatti — 2-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஸ்டில் (Still)", "", "விநாயகர், சிவன், பார்வதி தட்டி (Vinayagar, Shivan, Parvathi Thatti)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஸ்டில் (Still)", "", "ராமலிங்கசாமி தட்டி (Ramalingasamy Thatti)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "மாட்டு வண்டி தட்டி — 6 டாப் (Bullock Cart Thatti — 6-Top)", 1, "எண் (No)", false, 1000, 800], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "குதிரை தேர் வண்டி தட்டி — 6 டாப் (Horse Chariot Thatti — 6-Top)", 1, "எண் (No)", false, 1000, 800], ["Lighting & Decor", "பெரிய தட்டி (Large Panel)", "ஆக்ஷன் (Action)", "", "மீனாட்சி தட்டி — 3 டாப் (Meenakshi Thatti — 3-Top)", 1, "எண் (No)", false, 800, 640], ["Lighting & Decor", "ஃபிளட் LED லைட் (Flood LED Light)", "", "", "ஃபிளட் LED லைட் (Flood LED Light)", 34, "எண் (No)", false, 150, 120], ["Lighting & Decor", "ஃபோகஸ் லைட் (Focus Light)", "", "", "ஃபோகஸ் லைட் (Focus Light)", 4, "எண் (No)", false, 200, 160], ["Lighting & Decor", "ஹாலோஜன் லைட் (Halogen Light)", "", "", "ஹாலோஜன் லைட் (Halogen Light)", 0, "எண் (No)", true, 150, 120], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "வட்டை", 11, "பீஸ் (Piece)", false, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "மூடி", 11, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "சின்ன கரண்டி", 15, "பீஸ் (Piece)", false, 7, 6], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "வாளி", 15, "பீஸ் (Piece)", false, 30, 24], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "பேசன்", 5, "பீஸ் (Piece)", false, 40, 32], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அன்னகரண்டி", 3, "பீஸ் (Piece)", false, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இரும்பு கரண்டி", 3, "பீஸ் (Piece)", false, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "துடுப்பி", 2, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "கைக்கப்பு", 4, "பீஸ் (Piece)", false, 15, 12], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அரிவாள்மனை", 4, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தேங்காய் துருவி", 1, "பீஸ் (Piece)", false, 30, 24], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இரும்பு சட்டி", 2, "பீஸ் (Piece)", false, 100, 80], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அரி கரண்டி", 1, "பீஸ் (Piece)", false, 25, 20], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "பெரிய அடுப்பு", 1, "பீஸ் (Piece)", false, 400, 320], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "மிக்ஸி", 1, "பீஸ் (Piece)", false, 500, 400], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தண்ணீர் ட்ரம்", 4, "பீஸ் (Piece)", false, 80, 64], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தண்ணீர் சக்கு", 0, "பீஸ் (Piece)", true, 15, 12], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "டீ கேத்தல்", 0, "பீஸ் (Piece)", true, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இட்லி சட்டி", 0, "பீஸ் (Piece)", true, 100, 80], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "சிலிண்டர்", 0, "பீஸ் (Piece)", true, 200, 160], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "கிரைண்டர்", 0, "பீஸ் (Piece)", true, 500, 400], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "அண்டா", 0, "பீஸ் (Piece)", true, 150, 120], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "தோசை அடுப்பு", 0, "பீஸ் (Piece)", true, 300, 240], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "பணியார சட்டி", 0, "பீஸ் (Piece)", true, 50, 40], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இலை வாளி", 0, "பீஸ் (Piece)", true, 20, 16], ["பாத்திரம் & ஈவென்ட்", "சமையல் பாத்திரம்", "", "", "இரும்பு அடுப்பு", 0, "பீஸ் (Piece)", true, 250, 200], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "டேபிள்", 10, "பீஸ் (Piece)", false, 50, 40], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "ஸ்டூல்", 30, "பீஸ் (Piece)", false, 0, 0], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "சேர்", 50, "பீஸ் (Piece)", false, 10, 8], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "சிம்மாசனம்", 0, "பீஸ் (Piece)", true, 500, 400], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "ஃபேன்", 0, "பீஸ் (Piece)", true, 200, 160], ["பாத்திரம் & ஈவென்ட்", "ஈவென்ட் பொருட்கள்", "Event", "", "ஏர் கூலர்", 0, "பீஸ் (Piece)", true, 400, 320]];
     return raw.map((r, idx) => ({
         id: "inv_m_" + (idx + 1),
         code: String(idx + 1).padStart(4, "0"),
@@ -9919,9 +10050,10 @@ function renderNewBill(el) {
                     ${buildNbQuickSwipeStrip(db, isVessels)}
                 </div>
 
-                <div class="form-grid-2">
-                    <div style="position:relative;"><input type="text" id="custom-item-name" class="form-input" oninput="showOutsideMatSuggest(this)" onblur="hidePlaceSuggest(this)" placeholder="கஸ்டம் / வெளிப் பொருள் (உதா: Fan)"></div>
-                    <input type="number" id="custom-item-rate" class="form-input" placeholder="கஸ்டமர் விலை ₹ (0)" value="" min="0" ${isAdmin() ? "" : "readonly disabled style=\"opacity:0.75;cursor:not-allowed;\""}>
+                <div style="display:grid;grid-template-columns:1fr 78px 110px;gap:8px;align-items:center;">
+                    <div style="position:relative;"><input type="text" id="custom-item-name" class="form-input" oninput="showOutsideMatSuggest(this)" onblur="hidePlaceSuggest(this)" placeholder="கஸ்டம் / வெளிப் பொருள் (உதா: 25 Bulb Pink)"></div>
+                    <input type="number" id="custom-item-qty" class="form-input" placeholder="Qty" title="எண்ணிக்கை / செட் (Qty)" value="1" min="1" step="1" style="text-align:center;">
+                    <input type="number" id="custom-item-rate" class="form-input" placeholder="விலை ₹/நாள்" value="" min="0" ${isAdmin() ? "" : "readonly disabled style=\"opacity:0.75;cursor:not-allowed;\""}>
                 </div>
                 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
                     <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;">
@@ -10428,15 +10560,44 @@ function itemGroupLabel(name, invId) {
     if (r[0] === 1) return "ஈவென்ட் பொருட்கள்";
     return "மைக் செட்";
 }
+function nsrBillItemDateKey(it) {
+    const raw = String((it && (it.givenDate || it.datesNote)) || "").trim();
+    if (!raw) return 99999999;
+    let m = raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]);
+    m = raw.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+    if (m) {
+        const dd = Number(m[1]), mm = Number(m[2]);
+        const yy = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : 2026;
+        return yy * 10000 + mm * 100 + dd;
+    }
+    return 99999999;
+}
+function nsrBillCatRank(it) {
+    const nm = String((it && it.name) || "").trim();
+    if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|பாக்ஸ்|8x12|8×12|எல்எம்டி|lmt|கிராஸ்ஓவர்|ஸ்பிளிட்டர்|லேப்டாப்|டேப்|லீட்|பின்|பேபி ஸ்டாண்ட்|sound|mic|speaker|amp|ahuja|horn|unit|mixer|wireless|stand|crossover|splitter|\bbt\b)/i.test(nm)) return 0;
+    if (/(சீரியல்|தோரணம்|தட்டி|பல்பு|bulb|serial|smd|toran|strip|pixel)/i.test(nm)) return 1;
+    if (/(ஃபிளட்|போகஸ்|லைட்|flood|focus|par\b|led|light|halog|tube|decor)/i.test(nm)) return 2;
+    if (/(smps|பவர்|சேசர்|போல்|கிளாம்ப்|ஸ்டெபிலைசர்|சுவிட்ச்|சேஞ்ச்ஓவர்|நைலான்|power|chaser|wire|cable|watt|stabilizer)/i.test(nm)) return 3;
+    if (/(ஜெனரேட்டர்|generator)/i.test(nm)) return 4;
+    const r = itemOrderRank(nm);
+    if (r[0] === 0) return 5;
+    if (r[0] === 1) return 6;
+    if (/(பாத்திரம்|அண்டா|சட்டி|குண்டான்|தவளை|தட்டு|டம்ளர்|கரண்டி|வாலி|டேக்ஸா|வாணலி|இட்லி|குக்கர்|பிரியாணி|சல்லடை|ஜக்|கப்|vessel|pot|plate|tumbler|bucket|cooker|pan|ladle)/i.test(nm)) return 5;
+    if (/(அடுப்பு|மிக்ஸி|mixi|சேர்|chair|டேபிள்|table|ஸ்டூல்|stool)/i.test(nm)) return 6;
+    return 7;
+}
 function sortItemsByPreset(itemsArr) {
     return itemsArr.slice().sort((a, b) => {
+        const da = nsrBillItemDateKey(a), db = nsrBillItemDateKey(b);
+        if (da !== db) return da - db;
+        const ca = nsrBillCatRank(a), cb = nsrBillCatRank(b);
+        if (ca !== cb) return ca - cb;
         const ra = itemOrderRank(a.name), rb = itemOrderRank(b.name);
         if (ra[0] !== rb[0]) return ra[0] - rb[0];
         if (ra[1] !== rb[1]) return ra[1] - rb[1];
-        if (ra[0] === 2) {
-            const ca = parseInt(a.code, 10), cb = parseInt(b.code, 10);
-            if (!isNaN(ca) && !isNaN(cb) && ca !== cb) return ca - cb;
-        }
+        const na = parseInt(a.code, 10), nb = parseInt(b.code, 10);
+        if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
         return ra[2].localeCompare(rb[2], undefined, { numeric: true });
     });
 }
@@ -10512,6 +10673,7 @@ function syncTableStools(itemsArr, db) {
 }
 window.addCustomItem = function () {
     const name = $("custom-item-name").value.trim(), rate = Math.max(0, Number($("custom-item-rate").value) || 0);
+    const qty = Math.max(1, Math.floor(Number($("custom-item-qty") ? $("custom-item-qty").value : 1) || 1));
     if (!name) return showToast("பெயர் தேவை!");
     const isOut = !!($("custom-item-outside") && $("custom-item-outside").checked);
     let vendor = "";
@@ -10557,8 +10719,11 @@ window.addCustomItem = function () {
         }
         if (typeof renderNbStockChips === "function") renderNbStockChips();
     }
-    draftItems.push({ name, qty: 1, rate, invId: linkedInvId, itemDays: 0, datesNote: "", isOutside: isOut, outsideVendor: vendor, outsideCost: outCost, outsidePay: outPay, outsideReturned: false });
+    draftItems.push({ name, qty, rate, invId: linkedInvId, itemDays: 0, datesNote: "", isOutside: isOut, outsideVendor: vendor, outsideCost: outCost, outsidePay: outPay, outsideReturned: false });
     $("custom-item-name").value = "";
+    if ($("custom-item-qty")) $("custom-item-qty").value = "1";
+    if ($("custom-item-rate")) $("custom-item-rate").value = "";
+    showToast(`➕ ${name} ×${qty} @ ₹${rate} = ₹${(qty * rate).toLocaleString("en-IN")}/நாள்`);
     if ($("custom-item-outside")) $("custom-item-outside").checked = false;
     if ($("custom-outside-wrap")) $("custom-outside-wrap").classList.add("hidden");
     if ($("custom-outside-vendor")) $("custom-outside-vendor").value = "";
@@ -10902,7 +11067,15 @@ window.saveBill = function (wa) {
     if (!billNo) return showToast("பில் எண் தேவை!");
     if (db.bills.some(b => b.billNo.toLowerCase() === billNo.toLowerCase())) return showToast("இந்த பில் எண் ஏற்கனவே உள்ளது!");
     const _hasPkg = (window.draftPkgLines || []).some(x => (String(x.label || "").trim()) || (Number(x.amount) || 0) > 0);
-    if (draftItems.length === 0 && !_hasPkg) return showToast("பொருட்கள் தேவை!");
+    if (draftItems.length === 0 && !_hasPkg) {
+        const _unsavedItem = $("custom-item-name") ? $("custom-item-name").value.trim() : "";
+        if (_unsavedItem) {
+            if (typeof nbGoStep === "function") nbGoStep(1);
+            setTimeout(() => { try { $("custom-item-name").focus(); } catch (e) {} }, 60);
+            return showToast("⚠️ மேல டைப் பண்ண பொருளை முதலில் '+ கஸ்டம் / வெளிப் பொருள் சேர்' அழுத்தி பில்லில் சேர்க்கவும்!");
+        }
+        return showToast("பொருட்கள் தேவை!");
+    }
     if (isDate(given) && isDate(expected) && expected < given) return showToast("திரும்ப வேண்டிய தேதி, கொடுத்த தேதிக்கு முன் இருக்க முடியாது!");
 
     const short = draftShortages(db).filter(r => r.need > r.avail);
@@ -11458,23 +11631,31 @@ window.deleteBill = function (id) {
 function formatBillWAText(b) {
     const hasPkg = Array.isArray(b.pkgLines) && b.pkgLines.length > 0;
     const pkgTxt = hasPkg ? "\n------------------\n📦 *பேக்கேஜ் விவரம்:*\n" + b.pkgLines.map(pl => `• ${pl.label || "வாடகை"} : ₹${pl.amount}`).join("\n") : "";
+    const isFree = nsrIsFreeBill(b);
     const itemsTxt = mergeCustomerBillItems(b.items, b.days, hasPkg).map((it, i) => {
         if (hasPkg) return `${i + 1}. ${nsrBillName(it.name)} : ${it.qty}`;
         const dU = (it.itemDays && it.itemDays > 0) ? it.itemDays : b.days;
         const dt = it.datesNote ? ` [${it.datesNote}]` : "";
-        return `${i + 1}. ${nsrBillName(it.name)} (${it.qty} × ₹${it.rate} × ${dU}நாள்)${dt}`;
+        const lineAmt = (it.isLot ? Number(it.rate) || 0 : (Number(it.qty) || 1) * (Number(it.rate) || 0)) * dU;
+        return it.isLot
+            ? `${i + 1}. ${nsrBillName(it.name)} (Lot ₹${it.rate} × ${dU}நாள் = ₹${lineAmt})${dt}`
+            : `${i + 1}. ${nsrBillName(it.name)} (${it.qty} × ₹${it.rate} × ${dU}நாள் = ₹${lineAmt})${dt}`;
     }).join("\n");
+    const retTxt = b.expectedReturn ? ` → ${fmtD(b.expectedReturn)}` : "";
+    const evTxt = b.eventType ? `🎉 நிகழ்ச்சி: ${b.eventType}\n` : "";
+    const totBlock = isFree
+        ? `🎁 நிலை: *இலவசம் (Free)* (மதிப்பு ₹${nsrBillRentalValue(b)}, பாக்கி ₹0)\n`
+        : (`💰 மொத்தம்: *₹${grandOf(b)}*\n✅ வரவு: ₹${paidOf(b)}\n⚠️ பாக்கி: *₹${balanceOf(b)}*\n`);
     return `*🔊 NEW SELVAM RADIOS - MUTHANENTHAL*\n` +
         `🧾 பில் எண்: *${b.billNo}*\n` +
         `👤 பெயர்: *${b.customerName}*\n` +
         `📍 இடம்: ${b.place || "-"}\n` +
-        `📅 தேதி: ${fmtD(b.givenDate)} (${b.days} நாள்)\n` +
+        evTxt +
+        `📅 தேதி: ${fmtD(b.givenDate)}${retTxt} (${b.days} நாள்)\n` +
         `------------------\n${itemsTxt}${pkgTxt}\n------------------\n` +
         (b.transportCharge > 0 ? `🚚 வண்டி வாடகை: ₹${b.transportCharge}\n` : "") + ((b.transportAdvance || 0) > 0 ? `⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு: -₹${b.transportAdvance}\n` : "") +
         ((b.discount || 0) > 0 ? `🏷️ தள்ளுபடி (Discount): -₹${b.discount}\n` : "") +
-        `💰 மொத்தம்: *₹${grandOf(b)}*\n` +
-        `✅ வரவு: ₹${paidOf(b)}\n` +
-        `⚠️ பாக்கி: *₹${balanceOf(b)}*\n` +
+        totBlock +
         (() => { const st = loadDB().settings; return `${st.thanksNote || "நன்றி! 🙏"}${buildPayWA()}${st.shopPhone ? "\n📞 தொடர்புக்கு: " + st.shopPhone : ""}`; })();
 }
 
@@ -11526,6 +11707,18 @@ window.nsrToggleBillAkKm = function (id, mode) { window._nsrBillOpt.showAkKm = !
 window.buildYellowPkgRows = function (b) {
     const items = Array.isArray(b && b.items) ? b.items : [];
     const days = Math.max(1, Number((b && b.days) || 1));
+    let invList = [];
+    try { const _db = loadDB(); invList = Array.isArray(_db && _db.inventory) ? _db.inventory : []; } catch (e) {}
+    const findInv = (it) => {
+        if (!it || !invList.length) return null;
+        if (it.invId) {
+            const byId = invList.find(x => String(x.id) === String(it.invId));
+            if (byId) return byId;
+        }
+        const nm = String(it.name || "").trim().toLowerCase();
+        if (!nm) return null;
+        return invList.find(x => String(x.name || "").trim().toLowerCase() === nm) || null;
+    };
     const amtOf = it => {
         const dU = (it.itemDays && it.itemDays > 0) ? it.itemDays : days;
         return it.isLot ? Number(it.rate || 0) : (Number(it.qty || 0) * Number(it.rate || 0) * dU);
@@ -11534,10 +11727,10 @@ window.buildYellowPkgRows = function (b) {
         const low = String(lbl || "").toLowerCase();
         if (/பாத்திர|vessel/i.test(low)) return "மொத்தம்";
         if (/மைக்|சவுண்ட்|sound|mic/i.test(low)) {
-            const q = items.filter(it => /(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்ப்|மிக்சர்|யூனிட்|sound|mic|speaker|amp)/i.test(it.name || "")).reduce((a, x) => a + (Number(x.qty) || 0), 0);
-            return q > 0 ? String(q) : "1 செட்";
+            const q = items.filter(it => amtOf(it) > 0 && /(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|sound|mic|speaker|amp|ahuja|horn|unit|mixer)/i.test(it.name || "")).reduce((a, x) => a + (Number(x.qty) || 0), 0);
+            return q > 0 ? String(q).padStart(2, "0") : "01";
         }
-        const matched = items.filter(it => String(it.name || "").toLowerCase().includes(low));
+        const matched = items.filter(it => amtOf(it) > 0 && String(it.name || "").toLowerCase().includes(low));
         if (matched.length) {
             const q = matched.reduce((a, x) => a + (Number(x.qty) || 0), 0);
             return String(q).padStart(2, "0");
@@ -11551,26 +11744,34 @@ window.buildYellowPkgRows = function (b) {
             amount: Number(pl.amount || 0)
         }))
         : [];
+    const grpOrder = ["🔊 மைக் செட்", "💡 லைட்டிங்", "⚡ ஜெனரேட்டர்", "🍲 பாத்திரம் வாடகை", "அடுப்பு", "மிக்ஸி", "சேர்", "டேபிள்", "ஸ்டூல்", "📦 மற்றவை"];
     const groups = new Map();
     const addGrp = (key, qty, amt, isVessel) => {
         if (!groups.has(key)) groups.set(key, { label: key, qty: 0, amount: 0, isVessel: !!isVessel });
         const g = groups.get(key);
-        g.qty += Number(qty || 0);
+        if (Number(amt || 0) > 0) g.qty += Number(qty || 0);
         g.amount += Number(amt || 0);
     };
     items.forEach(it => {
         const nm = String(it.name || "").trim();
         const q = Number(it.qty || 0);
         const a = amtOf(it);
-        if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|பாக்ஸ்|8x12|8×12|எல்எம்டி|lmt|கிராஸ்ஓவர்|ஸ்பிளிட்டர்|லேப்டாப்|டேப்|லீட்|பின்|பேபி ஸ்டாண்ட்|sound|mic|speaker|amp)/i.test(nm)) addGrp("🔊 மைக் செட்", q, a, false);
-        else if (/(லைட்|சீரியல்|தோரணம்|தட்டி|பல்பு|பவர்|சேசர்|smps|போல்|கிளாம்ப்|ஸ்டெபிலைசர்|சுவிட்ச்|சேஞ்ச்ஓவர்|நைலான்|led|போகஸ்|power|light|decor)/i.test(nm)) addGrp("💡 லைட்டிங்", q, a, false);
+        const iv = findInv(it);
+        const fld = iv ? String(iv.folder || "").trim() : "";
+        const cat = iv ? String(iv.category || "").trim() : "";
+        if (/sound/i.test(fld) || /sound/i.test(cat)) { addGrp("🔊 மைக் செட்", q, a, false); return; }
+        if (/lighting|decor|கேபிள்|வயர்/i.test(fld) || /lighting|decor|கேபிள்|வயர்/i.test(cat)) { addGrp("💡 லைட்டிங்", q, a, false); return; }
+        if (/generator|ஜெனரேட்டர்/i.test(fld) || /generator|ஜெனரேட்டர்/i.test(cat)) { addGrp("⚡ ஜெனரேட்டர்", q, a, false); return; }
+        if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|பாக்ஸ்|8x12|8×12|எல்எம்டி|lmt|கிராஸ்ஓவர்|ஸ்பிளிட்டர்|லேப்டாப்|டேப்|லீட்|பின்|பேபி ஸ்டாண்ட்|sound|mic|speaker|amp|ahuja|horn|unit|mixer|wireless|stand|crossover|splitter|\bbt\b)/i.test(nm)) addGrp("🔊 மைக் செட்", q, a, false);
+        else if (/(லைட்|சீரியல்|தோரணம்|தட்டி|பல்பு|பவர்|சேசர்|smps|போல்|கிளாம்ப்|ஸ்டெபிலைசர்|சுவிட்ச்|சேஞ்ச்ஓவர்|நைலான்|led|போகஸ்|power|light|decor|bulb|serial|smd|flood|toran|strip|pixel|wire|cable|chaser|focus|tube|\bpar\b|watt)/i.test(nm)) addGrp("💡 லைட்டிங்", q, a, false);
         else if (/அடுப்பு/i.test(nm)) addGrp("அடுப்பு", q, a, false);
         else if (/மிக்ஸி|mixi/i.test(nm)) addGrp("மிக்ஸி", q, a, false);
         else if (/சேர்|chair/i.test(nm)) addGrp("சேர்", q, a, false);
         else if (/டேபிள்|table/i.test(nm)) addGrp("டேபிள்", q, a, false);
         else if (/ஸ்டூல்|stool/i.test(nm)) addGrp("ஸ்டூல்", q, a, false);
         else if (/ஜெனரேட்டர்|generator/i.test(nm)) addGrp("⚡ ஜெனரேட்டர்", q, a, false);
-        else addGrp("🍲 பாத்திரம் வாடகை", q, a, true);
+        else if (/பாத்திரம்|அண்டா|சட்டி|குண்டான்|தவளை|தட்டு|டம்ளர்|கரண்டி|வாலி|டேக்ஸா|வாணலி|இட்லி|குக்கர்|பிரியாணி|சல்லடை|ஜக்|கப்|vessel|pot|plate|tumbler|bucket|cooker|pan|ladle|jug|cup/i.test(nm) || /பாத்திரம்/.test(fld)) addGrp("🍲 பாத்திரம் வாடகை", q, a, true);
+        else addGrp("📦 மற்றவை", q, a, false);
     });
     const itemRows = Array.from(groups.values())
         .filter(g => Number(g.amount || 0) > 0)
@@ -11578,9 +11779,13 @@ window.buildYellowPkgRows = function (b) {
             const pL = String(pr.label || "").toLowerCase(), gL = String(g.label || "").toLowerCase();
             return gL.includes(pL) || pL.includes(gL.replace(/[^\u0B80-\u0BFFa-z0-9 ]/gi, "").trim());
         }))
+        .sort((a, b) => {
+            const ia = grpOrder.indexOf(a.label), ib = grpOrder.indexOf(b.label);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        })
         .map(g => ({
             label: g.label,
-            qtyTxt: g.isVessel ? "மொத்தம்" : String(g.qty).padStart(2, "0"),
+            qtyTxt: g.isVessel ? "மொத்தம்" : String(Math.max(1, g.qty)).padStart(2, "0"),
             amount: g.amount
         }));
     return pkgRows.length ? pkgRows.concat(itemRows) : itemRows;
@@ -11741,8 +11946,8 @@ window.viewBill = function (id, mode = "full") {
             })() : (isPkg && canSeeBillAmt) ? (() => {
                 const yRows = buildYellowPkgRows(b);
                 return `<table class="invoice-table" style="margin-top:6px;border-color:#a16207;">
-                    <thead><tr style="background:rgba(161,98,7,0.16);color:#422006;"><th>விவரம்</th><th style="width:72px;text-align:center;">எண்ணம்</th><th style="width:85px;text-align:right;">ரூ.</th></tr></thead>
-                    <tbody>${yRows.map(r => `<tr><td style="font-weight:700;border-color:#a16207;">${esc(r.label)}</td><td style="text-align:center;font-weight:700;border-color:#a16207;">${esc(r.qtyTxt)}</td><td style="text-align:right;font-weight:800;border-color:#a16207;">₹${r.amount}</td></tr>`).join("")}</tbody>
+                    <thead><tr style="background:rgba(161,98,7,0.16);color:#422006;"><th>விவரம்</th><th style="min-width:78px;text-align:center;white-space:nowrap;">எண்ணம்</th><th style="width:85px;text-align:right;">ரூ.</th></tr></thead>
+                    <tbody>${yRows.map(r => `<tr><td style="font-weight:700;border-color:#a16207;">${esc(r.label)}</td><td style="text-align:center;font-weight:700;border-color:#a16207;white-space:nowrap;">${esc(r.qtyTxt)}</td><td style="text-align:right;font-weight:800;border-color:#a16207;">₹${r.amount}</td></tr>`).join("")}</tbody>
                 </table>`;
             })() : `<table class="invoice-table" style="margin-top:6px;">
                 <thead>${isPkg ? "<tr><th style=\"width:42px;text-align:center;white-space:nowrap;\">எண்</th><th>விவரம்</th><th style=\"width:72px;text-align:center;white-space:nowrap;\">எண்ணிக்கை</th></tr>" : "<tr><th>விவரம்</th><th style=\"text-align:center;white-space:nowrap;font-size:11px;\">எண்ணிக்கை</th><th style=\"text-align:right;white-space:nowrap;font-size:11px;\">விலை</th><th style=\"text-align:right;white-space:nowrap;font-size:11px;\">மொத்தம்</th></tr>"}</thead>
@@ -11798,9 +12003,12 @@ window.shareBill = function (id) {
 window.remindBill = function (id) {
     const b = loadDB().bills.find(x => x.id === id);
     if (!b) return;
+    const payLine = nsrIsFreeBill(b) ? `நிலை: *🎁 இலவசம் (Free)*\n` : `நிலுவை பாக்கி தொகை: *₹${balanceOf(b)}*\n`;
     const txt = `*🔔 நினைவூட்டல் - NEW SELVAM RADIOS*\nவணக்கம் *${b.customerName}*,\nபில் எண்: *${b.billNo}*\n` +
-        (b.status === "out" ? `திரும்ப ஒப்படைக்க வேண்டிய தேதி: *${fmtD(b.expectedReturn)}*\n` : ``) +
-        `நிலுவை பாக்கி தொகை: *₹${balanceOf(b)}*\nதயவுசெய்து விரைவில் ஒப்படைக்கவும் / செலுத்தவும். நன்றி! 🙏`;
+        (b.place ? `📍 இடம்: ${b.place}\n` : ``) +
+        (b.eventType ? `🎉 நிகழ்ச்சி: ${b.eventType}\n` : ``) +
+        (b.status === "out" && b.expectedReturn ? `திரும்ப ஒப்படைக்க வேண்டிய தேதி: *${fmtD(b.expectedReturn)}*\n` : ``) +
+        payLine + `தயவுசெய்து விரைவில் ஒப்படைக்கவும் / செலுத்தவும். நன்றி! 🙏`;
     CommonShare.whatsApp(b.phone, txt);
 };
 
@@ -12275,7 +12483,7 @@ window.openContactEditModal = function (kind, key) {
         <div style="text-align:center;margin-bottom:10px;">
             <div style="display:inline-block;">${avatarHTML(photo, nm, 60, kind === "customer" ? "#0284c7" : (kind === "vendor" ? "#d97706" : "#059669"))}</div>
             <div style="margin-top:6px;">
-                <button type="button" class="btn btn-soft btn-sm" onclick="pickEntityPhoto('${photoKind}','${esc(String(photoKey)).replace(/'/g, "\'")}')">📷 போட்டோ மாற்று</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="pickEntityPhoto('${photoKind}','${esc(String(photoKey)).replace(/'/g, "\\'")}')">📷 போட்டோ மாற்று</button>
             </div>
         </div>
         <div class="form-group"><label class="form-label">பெயர் *</label><input type="text" id="ce-name" class="form-input" value="${esc(nm)}" ${kind === "vendor" ? "readonly" : ""}></div>
@@ -12303,8 +12511,8 @@ window.openContactEditModal = function (kind, key) {
         </div>
         ${kind !== "vendor" ? `<div class="form-group"><label class="form-label">📝 குறிப்பு</label><input type="text" id="ce-note" class="form-input" value="${esc(note)}"></div>` : ""}
         <div style="display:flex;gap:8px;margin-top:8px;">
-            <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveContactEditModal('${kind}','${esc(String(key)).replace(/'/g, "\'")}')">💾 சேமி</button>
-            ${isAdmin() ? `<button type="button" class="btn btn-red-soft" onclick="deleteContactEditModal('${kind}','${esc(String(key)).replace(/'/g, "\'")}')">🗑️ நீக்கு</button>` : ""}
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveContactEditModal('${kind}','${esc(String(key)).replace(/'/g, "\\'")}')">💾 சேமி</button>
+            ${isAdmin() ? `<button type="button" class="btn btn-red-soft" onclick="deleteContactEditModal('${kind}','${esc(String(key)).replace(/'/g, "\\'")}')">🗑️ நீக்கு</button>` : ""}
             <button type="button" class="btn btn-soft" onclick="closeModal('day-details-modal')">ரத்து</button>
         </div>`;
     $("day-details-modal").classList.add("open");
@@ -12487,7 +12695,7 @@ window.openContactSupplierModal = function (vendorName) {
             photo, name: v, color: "#d97706",
             badge: `<span class="badge" style="font-size:10.5px;">🏪 வெளி சப்ளையர்</span>`,
             workPh: ph, homePh: hph,
-            onPhotoClick: photo ? `viewEntityPhoto('vendor','${esc(v).replace(/'/g, "\'")}')` : ""
+            onPhotoClick: photo ? `viewEntityPhoto('vendor','${esc(v).replace(/'/g, "\\'")}')` : ""
         })}
         <div class="list-card" style="padding:9px 11px;margin-bottom:8px;font-size:12px;line-height:1.7;">
             ${place ? `<div>📍 <b>இடம்:</b> ${esc(place)}</div>` : ""}
@@ -12513,8 +12721,8 @@ window.openContactSupplierModal = function (vendorName) {
                 </div>`).join("")}
         </div>
         <div class="list-actions" style="flex-wrap:wrap;gap:6px;">
-            ${adm ? `<button type="button" class="btn btn-primary btn-sm" onclick="openContactEditModal('vendor','${esc(v).replace(/'/g, "\'")}')">✏️ Edit (போட்டோ / போன்)</button>
-            <button type="button" class="btn btn-red-soft btn-sm" onclick="deleteContactEditModal('vendor','${esc(v).replace(/'/g, "\'")}')">🗑️ Delete</button>` : ""}
+            ${adm ? `<button type="button" class="btn btn-primary btn-sm" onclick="openContactEditModal('vendor','${esc(v).replace(/'/g, "\\'")}')">✏️ Edit (போட்டோ / போன்)</button>
+            <button type="button" class="btn btn-red-soft btn-sm" onclick="deleteContactEditModal('vendor','${esc(v).replace(/'/g, "\\'")}')">🗑️ Delete</button>` : ""}
         </div>`;
     $("day-details-modal").classList.add("open");
 };
@@ -12978,7 +13186,7 @@ window.openRecentlyDeletedContacts = function () {
         ${keys.length === 0 ? '<div class="empty-state">சமீபத்தில் நீக்கிய தொடர்புகள் இல்லை.</div>' : keys.map(k => `
             <div class="list-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px;">
                 <b style="font-size:13px;">${esc(k.replace(/^name:/, ""))}</b>
-                <button type="button" class="btn btn-green btn-sm" onclick="nsrRestoreDeletedContact('${esc(k).replace(/'/g,"\'")}')">♻️ மீட்டெடு</button>
+                <button type="button" class="btn btn-green btn-sm" onclick="nsrRestoreDeletedContact('${esc(k).replace(/'/g,"\\'")}')">♻️ மீட்டெடு</button>
             </div>`).join("")}
     </div>`;
     $("ddm-title").textContent = "🗑️ Recently Deleted";
@@ -15507,7 +15715,7 @@ window.sendRegularFunctionToBill = function (rfId) {
         if ($("nb-name")) $("nb-name").value = rf.title || "";
         if ($("nb-place") && rf.place) $("nb-place").value = rf.place;
         if ($("nb-event-type") && rf.eventType) $("nb-event-type").value = rf.eventType;
-        if (typeof renderDraftItems === "function") renderDraftItems();
+        if (typeof renderDraft === "function") renderDraft();
         window._nbStarActive = true;
         if (typeof updateNbStarBtn === "function") updateNbStarBtn();
         showToast("🚀 ரெகுலர் ஃபங்ஷன் சாமான்கள் பில்லில் ஏற்றப்பட்டன!");
@@ -16602,7 +16810,7 @@ window.applyDevLiveJson = function () {
         if (cfg.customThemes) safeStorageSet("nsr_custom_themes", JSON.stringify(cfg.customThemes));
         if (cfg.memberTheme) safeStorageSet("nsr_member_theme", JSON.stringify(cfg.memberTheme));
         if (cfg.iconOverrides) safeStorageSet("nsr_icon_overrides", JSON.stringify(cfg.iconOverrides));
-        if (cfg.adm1Layout) safeStorageSet("nsr_adm1_layout", JSON.stringify(cfg.adm1Layout));
+        if (cfg.adm1Layout) safeStorageSet("nsr_adm1_layout_v30", JSON.stringify(cfg.adm1Layout));
         if (typeof nsrApplyAppTheme === "function") nsrApplyAppTheme();
         closeModal("day-details-modal");
         showToast("✅ Live JSON மாற்றங்கள் சேமிக்கப்பட்டன!");
@@ -16643,7 +16851,7 @@ window.devImportConfig = async function (input) {
         if (cfg.customThemes) safeStorageSet("nsr_custom_themes", JSON.stringify(cfg.customThemes));
         if (cfg.memberTheme) safeStorageSet("nsr_member_theme", JSON.stringify(cfg.memberTheme));
         if (cfg.iconOverrides) safeStorageSet("nsr_icon_overrides", JSON.stringify(cfg.iconOverrides));
-        if (cfg.adm1Layout) safeStorageSet("nsr_adm1_layout", JSON.stringify(cfg.adm1Layout));
+        if (cfg.adm1Layout) safeStorageSet("nsr_adm1_layout_v30", JSON.stringify(cfg.adm1Layout));
         if (cfg.helperOverrides) safeStorageSet("nsr_helper_overrides", JSON.stringify(cfg.helperOverrides));
         if (typeof cfg.devCss === "string") { safeStorageSet("nsr_dev_css", cfg.devCss); applyDevCustomCss(); }
         if (typeof nsrApplyAppTheme === "function") nsrApplyAppTheme();
@@ -16842,6 +17050,7 @@ window.renderDeveloperStudio = function (el) {
                 { key: "purchases", icon: "🛒", bg: "#ede9fe", title: "புதிய கொள்முதல்", desc: "பொருள் வாங்கியது", click: "navigateTo('purchases')" },
                 { key: "reports", icon: "📊", bg: "#e0f2fe", title: "ரிப்போர்ட்", desc: "NSR கணக்கு", click: "navigateTo('reports')" },
                 { key: "wa-hub", icon: "💬", bg: "#dcfce7", title: "WA மெசேஜ்", desc: "ஆட்டோ பில்", click: "navigateTo('wa-hub')" },
+                { key: "chat", icon: "💬", bg: "#d1fae5", title: "டீம் சாட்", desc: "NSR Chat", click: "navigateTo('chat')" },
                 { key: "theme-manager", icon: "🎨", bg: "#fae8ff", title: "தீம் & அளவு", desc: "Colors & 3D", click: "navigateTo('theme-manager')" },
                 { key: "settings", icon: "⚙️", bg: "#dcfce7", title: "அமைப்புகள்", desc: "Backup & Sync", click: "navigateTo('settings')" }
             ], "nsr", () => toggleNsrOrderEdit && toggleNsrOrderEdit())}`;
@@ -17340,7 +17549,7 @@ window.renderThemeManager = function (el) {
                     ${allMasters.map(mt => {
                         const active = !t.isCustomOverride && t.masterTheme === mt.id;
                         const isCustomMt = mt.id !== "default";
-                        const safeMtId = esc(mt.id).replace(/'/g, "\'");
+                        const safeMtId = esc(mt.id).replace(/'/g, "\\'");
                         return `<div class="list-card" style="padding:8px 10px;margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;${active ? "border:1.5px solid var(--primary);background:var(--bg-soft);" : ""}">
                             <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;cursor:pointer;" onclick="nsrApplyMasterBundle('${safeMtId}')">
                                 <span style="width:18px;height:18px;border-radius:50%;background:${esc(mt.swatch || "#2563eb")};border:1.5px solid #fff;box-shadow:0 0 0 1px var(--border-light);flex-shrink:0;"></span>
@@ -17390,7 +17599,7 @@ window.renderThemeManager = function (el) {
                             ${customList.map(ct => {
                                 const isAct = t.color === ct.id;
                                 const sw = (ct.colors && ct.colors[0]) || "#2563eb";
-                                const safeCid = esc(ct.id).replace(/'/g, "\'");
+                                const safeCid = esc(ct.id).replace(/'/g, "\\'");
                                 return `<div class="list-card" style="padding:8px 10px;margin-bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;${isAct ? "border:1.5px solid var(--primary);" : ""}">
                                     <div style="display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;flex:1;" onclick="nsrSetTheme('isCustomOverride',true);nsrSetTheme('color','${safeCid}');renderThemeManager($('app-view'))">
                                         <span style="width:16px;height:16px;border-radius:50%;background:${esc(sw)};border:1.5px solid #fff;box-shadow:0 0 0 1px var(--border-light);flex-shrink:0;"></span>
@@ -17623,19 +17832,19 @@ window.renderThemeManager = function (el) {
                     <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;">
                         ${folders.map(fn => {
                             const cnt = fn === "Default" ? defaultCnt : ((lib[fn] || []).length);
-                            return `<button type="button" class="btn btn-sm ${curF === fn ? "btn-primary" : "btn-soft"}" style="white-space:nowrap;" onclick="window._svgLibFolder='${esc(fn).replace(/'/g,"\'")}';renderThemeManager($('app-view'))">📁 ${esc(fn)} (${cnt})</button>`;
+                            return `<button type="button" class="btn btn-sm ${curF === fn ? "btn-primary" : "btn-soft"}" style="white-space:nowrap;" onclick="window._svgLibFolder='${esc(fn).replace(/'/g,"\\'")}';renderThemeManager($('app-view'))">📁 ${esc(fn)} (${cnt})</button>`;
                         }).join("")}
                     </div>
                     <div class="muted" style="font-size:11px;margin-bottom:6px;">👇 கீழே உள்ள SVG-ஐத் தட்டினால் மேலே தேர்ந்தெடுத்த பொருளுக்கு உடனே Replace ஆகும்:</div>
                     ${folderSvgs.length === 0 ? '<div class="empty-state">இந்த ஃபோல்டரில் SVG-கள் இல்லை.</div>' :
                     `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow-y:auto;">
-                        ${folderSvgs.map((sv, idx) => `<div class="list-card" style="padding:7px;margin-bottom:0;text-align:center;cursor:pointer;" onclick="nsrThemePickTargetAndReplace('${esc(curF).replace(/'/g,"\'")}',${idx})">
+                        ${folderSvgs.map((sv, idx) => `<div class="list-card" style="padding:7px;margin-bottom:0;text-align:center;cursor:pointer;" onclick="nsrThemePickTargetAndReplace('${esc(curF).replace(/'/g,"\\'")}',${idx})">
                             <div style="margin-bottom:4px;">${sv.preview}</div>
                             <div style="font-size:9.5px;font-weight:700;word-break:break-word;">${esc(sv.name)}</div>
-                            ${curF !== "Default" ? `<button type="button" class="btn btn-red-soft btn-sm" style="margin-top:4px;padding:1px 6px;font-size:9.5px;" onclick="event.stopPropagation();nsrDeleteSvgFromFolder('${esc(curF).replace(/'/g,"\'")}',${idx})">🗑️</button>` : ""}
+                            ${curF !== "Default" ? `<button type="button" class="btn btn-red-soft btn-sm" style="margin-top:4px;padding:1px 6px;font-size:9.5px;" onclick="event.stopPropagation();nsrDeleteSvgFromFolder('${esc(curF).replace(/'/g,"\\'")}',${idx})">🗑️</button>` : ""}
                         </div>`).join("")}
                     </div>`}
-                    ${curF !== "Default" && curF !== "Single" ? `<button type="button" class="btn btn-red-soft btn-sm btn-full" style="margin-top:8px;" onclick="nsrDeleteSvgFolder('${esc(curF).replace(/'/g,"\'")}')">🗑️ "${esc(curF)}" ஃபோல்டர் நீக்கு</button>` : ""}
+                    ${curF !== "Default" && curF !== "Single" ? `<button type="button" class="btn btn-red-soft btn-sm btn-full" style="margin-top:8px;" onclick="nsrDeleteSvgFolder('${esc(curF).replace(/'/g,"\\'")}')">🗑️ "${esc(curF)}" ஃபோல்டர் நீக்கு</button>` : ""}
                     <div style="border-top:1px solid var(--border-light);margin-top:10px;padding-top:8px;display:flex;gap:6px;">
                         <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="resetCustomIcon('${safeCurT}');renderThemeManager($('app-view'))">🔄 Default-க்கு மாற்று</button>
                     </div>
@@ -17645,7 +17854,7 @@ window.renderThemeManager = function (el) {
                     ${mappedEntries.length === 0 ? '<div class="empty-state">இன்னும் எதுவும் Replace செய்யவில்லை.</div>' :
                     `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
                         ${mappedEntries.map(([k, v]) => {
-                            const safeK = esc(k).replace(/'/g, "\'");
+                            const safeK = esc(k).replace(/'/g, "\\'");
                             const pv = window.nsrRenderCustomCi(v, 34) || nsrRoundIcon(v.value, 34);
                             return `<div class="list-card" style="padding:8px;margin-bottom:0;text-align:center;">
                                 <div style="margin-bottom:4px;">${pv}</div>
@@ -18469,7 +18678,7 @@ window.openRepairShopModal = function (shopKey) {
             </div>
             <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-shop-modal');editRepair('${sid(r.id)}')">✏️ Edit</button>
-                <button type="button" class="btn btn-soft btn-sm" onclick="nsrConfirmDeleteRepair('${sid(r.id)}', '${esc(cname).replace(/'/g, "\'")}', 'rep-shop-modal')">🗑️</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="nsrConfirmDeleteRepair('${sid(r.id)}', '${esc(cname).replace(/'/g, "\\'")}', 'rep-shop-modal')">🗑️</button>
             </div>
         </div>`;
     }).join("") || '<div class="empty-state">பதிவுகள் இல்லை.</div>';
@@ -18576,7 +18785,7 @@ window.openRepairBillDetailModal = function (batchKey) {
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');openRepairPayModal('${sid(lead.id)}')">💰 பணம்</button>
             ${hasUnsent ? `<button type="button" class="btn btn-primary btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');openRepairSendModal('${sid(lead.id)}')">📤 Sent</button>` : ''}
             ${hasPend ? `<button type="button" class="btn btn-green btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');openRepairReturnModal('${sid(lead.id)}')">📥 Received</button>` : ''}
-            <button type="button" class="btn btn-soft btn-sm" onclick="shareRepairCategoryReminderWA('${esc(cat).replace(/'/g, "\\'")}')">🔔 நினைவூட்டு</button>
+            ${isAdmin() ? `<button type="button" class="btn btn-soft btn-sm" onclick="nsrSendReminderToChat('🔧 ரிப்பேரிங் நிலுவை: ${esc(cat).replace(/'/g, "\\'")}', 'repairing')">🔔 நினைவூட்டு</button>` : ""}
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');editRepair('${sid(lead.id)}')">✏️ Edit</button>
             <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrConfirmDeleteRepair('${sid(lead.id)}', '${esc(sh)}', 'rep-bill-modal')">🗑️ Delete</button>
         </div>
@@ -18660,14 +18869,14 @@ window.openRepairCategoryModal = function (catName) {
         </table>` : '<div class="empty-state">பதிவுகள் இல்லை.</div>'}
         ${firstPend ? `<div class="list-actions" style="flex-wrap:wrap;gap:6px;margin-top:8px;">
             <button type="button" class="btn btn-primary btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');shareSingleRepair('${sid(firstPend.id)}')">👁️ View / PDF</button>
-            <button type="button" class="btn btn-whatsapp btn-sm" onclick="shareRepairCategoryReminderWA('${esc(catName).replace(/'/g, "\'")}')">📲 WhatsApp</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="shareRepairCategoryReminderWA('${esc(catName).replace(/'/g, "\\'")}')">📲 WhatsApp</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="openGoogleCalEvent('🛠️ ரிப்பேர் ரிட்டர்ன்: ${esc(catName)}', '${normalizeDate(firstPend.expectedReturn || firstPend.date)}', 'கடை: ${esc(firstPend.shopName || "சொந்தக் கடை")}', '${esc(firstPend.shopName || "")}')">📅 Calendar</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');openRepairPayModal('${sid(firstPend.id)}')">💰 பணம்</button>
             ${hasUnsent ? `<button type="button" class="btn btn-primary btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');openRepairSendModal('${sid(firstPend.id)}')">📤 Send</button>` : ''}
             <button type="button" class="btn btn-green btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');openRepairReturnModal('${sid(firstPend.id)}')">📥 Received</button>
-            <button type="button" class="btn btn-soft btn-sm" onclick="shareRepairCategoryReminderWA('${esc(catName).replace(/'/g, "\'")}')">🔔 நினைவூட்டு</button>
+            ${isAdmin() ? `<button type="button" class="btn btn-soft btn-sm" onclick="nsrSendReminderToChat('🔧 ரிப்பேரிங் நிலுவை: ${esc(catName).replace(/'/g, "\\'")}', 'repairing')">🔔 நினைவூட்டு</button>` : ""}
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');editRepair('${sid(firstPend.id)}')">✏️ Edit</button>
-            <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrConfirmDeleteRepair('${sid(firstPend.id)}', '${esc(catName).replace(/'/g, "\'")}', 'rep-cat-modal')">🗑️ Delete</button>
+            <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrConfirmDeleteRepair('${sid(firstPend.id)}', '${esc(catName).replace(/'/g, "\\'")}', 'rep-cat-modal')">🗑️ Delete</button>
         </div>` : ''}
     `);
 };
@@ -19028,10 +19237,27 @@ window.renderRepairDraft = function () {
     const box = $("rp-draft-list"); if (!box) return;
     if (!rpDraftItems.length) { box.innerHTML = ""; return; }
     box.innerHTML = rpDraftItems.map((it, idx) => `
-        <div class="list-card" style="padding:7px 9px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">
-            <div><b>${idx + 1}. ${esc(it.name)}</b> (×${it.qty})${it.boxSource ? ` <span class="badge badge-blue">📦 ${esc(it.boxSource)}</span>` : ''} — ${esc(it.issue)}</div>
-            <button type="button" class="btn btn-red-soft btn-sm" onclick="rpDraftItems.splice(${idx},1);renderRepairDraft();">✕</button>
+        <div class="list-card" style="padding:7px 9px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div style="flex:1;min-width:0;"><b>${idx + 1}. ${esc(it.name)}</b> (×${it.qty})${it.boxSource ? ` <span class="badge badge-blue">📦 ${esc(it.boxSource)}</span>` : ''} — ${esc(it.issue)}</div>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="editRepairDraftItem(${idx})" title="Edit">✏️</button>
+                <button type="button" class="btn btn-red-soft btn-sm" onclick="rpDraftItems.splice(${idx},1);renderRepairDraft();" title="Remove">✕</button>
+            </div>
         </div>`).join("");
+};
+window.editRepairDraftItem = function (idx) {
+    const it = rpDraftItems[idx];
+    if (!it) return;
+    if ($("rp-name")) $("rp-name").value = it.name || "";
+    if ($("rp-box")) $("rp-box").value = it.boxSource || "";
+    if ($("rp-qty")) $("rp-qty").value = Math.max(1, Number(it.qty) || 1);
+    if ($("rp-issue")) $("rp-issue").value = it.issue || "";
+    if ($("rp-inv") && it.invId) $("rp-inv").value = it.invId;
+    if ($("rp-own-svc")) $("rp-own-svc").checked = !!it.ownService;
+    rpDraftItems.splice(idx, 1);
+    renderRepairDraft();
+    if ($("rp-name")) $("rp-name").focus();
+    showToast("✏️ மேலே திருத்திட்டு மீண்டும் ➕ சேர் / 💾 சேமி அழுத்தவும்!");
 };
 window.addRepairDraftItem = function () {
     const selInvId = $("rp-inv") ? $("rp-inv").value : "";
@@ -19246,7 +19472,7 @@ window.openSummaryBreakupPDF = function (kind) {
         if (incAk) {
             mTrips.filter(t => t.payMethod !== "Pending" && t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)).forEach(t => {
                 const amt = Math.max(0, (t.rentAmount || 0) - (t.discount || 0));
-                if (amt > 0) { tot += amt; rows.push({ d: t.date, ref: getTripInvoiceNo(t, getAkTrips()), name: t.customerName, amt }); }
+                if (amt > 0) { tot += amt; rows.push({ d: t.date, ref: (typeof getTripInvoiceNo === 'function' ? getTripInvoiceNo(t, getAkTrips()) : (t.invoiceNo || 'AK')), name: t.customerName, amt }); }
             });
         }
         const trs = rows.map((r, i) => `<tr><td style="padding:4px 3px;">${i + 1}</td><td style="padding:4px 3px;white-space:nowrap;">${fmtD(r.d).slice(0,5)}</td><td style="padding:4px 3px;"><b>${esc(r.ref)}</b></td><td style="padding:4px 3px;">${esc(r.name)}</td><td style="padding:4px 3px;white-space:nowrap;"><b>₹${r.amt}</b></td></tr>`).join("");
@@ -19260,14 +19486,14 @@ window.openSummaryBreakupPDF = function (kind) {
     } else if (kind === "balance") {
         if (incNsr) {
             mBills.forEach(b => {
-                const due = dueOf(b);
+                const due = (typeof dueOf === 'function' ? dueOf(b) : (typeof balanceOf === 'function' ? balanceOf(b) : 0));
                 if (due > 0) { tot += due; rows.push({ d: b.givenDate, ref: b.billNo, name: b.customerName, amt: due }); }
             });
         }
         if (incAk) {
             mTrips.filter(t => (t.payMethod || "Cash") === "Pending" && !isOutsideRentalTrip(t)).forEach(t => {
                 const due = Math.max(0, (t.rentAmount || 0) + (t.nsrRent || 0) + (t.tollCharge || 0) - (t.discount || 0));
-                if (due > 0) { tot += due; rows.push({ d: t.date, ref: getTripInvoiceNo(t, getAkTrips()), name: t.customerName, amt: due }); }
+                if (due > 0) { tot += due; rows.push({ d: t.date, ref: (typeof getTripInvoiceNo === 'function' ? getTripInvoiceNo(t, getAkTrips()) : (t.invoiceNo || 'AK')), name: t.customerName, amt: due }); }
             });
         }
         const trs = rows.map((r, i) => `<tr><td style="padding:4px 3px;">${i + 1}</td><td style="padding:4px 3px;white-space:nowrap;">${fmtD(r.d).slice(0,5)}</td><td style="padding:4px 3px;"><b>${esc(r.ref)}</b></td><td style="padding:4px 3px;">${esc(r.name)}</td><td style="padding:4px 3px;white-space:nowrap;color:#dc2626;"><b>₹${r.amt}</b></td></tr>`).join("");
@@ -19374,7 +19600,7 @@ window.parseWARepairToLog = function () {
             const qty = (p[1] && /^\d+$/.test(p[1])) ? Math.max(1, parseInt(p[1], 10)) : 1;
             const issue = (p[1] && /^\d+$/.test(p[1])) ? (p[2] || "பழுது") : (p[1] || "பழுது");
             const cost = (p[1] && /^\d+$/.test(p[1])) ? (Number(p[3]) || 0) : (Number(p[2]) || 0);
-            const inv = db.inventory.find(x => x.name.toLowerCase() === name.toLowerCase());
+            const inv = findInvMatch(db, name) || db.inventory.find(x => x.name.toLowerCase() === name.toLowerCase());
             let invId = "";
             if (inv) {
                 inv.out = Math.min(inv.total, inv.out + qty);
@@ -19569,7 +19795,7 @@ window.shareRepairCategoryReminderWA = function (catName) {
         return `*⚡ ${cName}*\n📅 ${fmtD(oldestD)} அன்று ரிப்பேரிங்க்காக எடுத்து வைக்கப்பட்டது\n\n${lines}\n\n📦 *மொத்தம்: ${totPcs} பீஸ்*\n${dayLine}`;
     }).join("\n\n------------------\n\n");
     const msg = `*🛠️ ரிப்பேரிங் & சர்வீஸ் — நினைவூட்டுதல்*\n\n${blocks}`;
-    openWA("", msg);
+    CommonShare.whatsApp("", msg);
 };
 window.nsrOpenRepairBillForm = function (id, mode) {
     const db = loadDB();
@@ -19614,7 +19840,7 @@ window.nsrConfirmDeleteRepair = function (id, label, modalId) {
     `);
 };
 window.delRepair = function (id, skipAsk) {
-    if (!isAdmin()) return;
+    if (!isAdmin()) return showToast("⚠️ அட்மின் மட்டும் நீக்க முடியும்!");
     if (!skipAsk && !ask("இந்த ரிப்பேர் பதிவை குப்பைத் தொட்டிக்கு நகர்த்தவா?")) return;
     const db = loadDB(), idx = db.repairs.findIndex(r => sid(r.id) === String(id));
     if (idx === -1) return;
@@ -20822,7 +21048,7 @@ window.renderReports = function(el) {
     const nsrProfit = nsrIncome - nsrExp;
     const akProfit = akIncome - trExp;
     const akDue = sumArr(mAkTrips.filter(t => (t.payMethod || "Cash") === "Pending" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) + (linkedTripIds.has(String(t.id)) ? 0 : (t.nsrRent || 0)) + (t.tollCharge || 0) - (t.discount || 0)));
-    const activeTab = "nsr";
+    const activeTab = isAdmin1() ? (repTab === "ak" ? "ak" : (repTab === "nsr" ? "nsr" : "combined")) : "nsr";
     const dispIncome = activeTab === "nsr" ? nsrIncome : (activeTab === "ak" ? akIncome : income);
     const dispDue = activeTab === "nsr" ? due : (activeTab === "ak" ? akDue : (due + akDue));
     const totalExp = nsrExp + trExp;
@@ -20847,7 +21073,7 @@ window.renderReports = function(el) {
                 for (let k = 5; k >= 0; k--) {
                     const dt = new Date(nowD.getFullYear(), nowD.getMonth() - k, 1);
                     const ym = dt.getFullYear() + "-" + pad(dt.getMonth() + 1);
-                    const incB = activeTab === "ak" ? 0 : sumArr(db.bills.filter(b => normalizeDate(b.givenDate).startsWith(ym) && b.status !== "Cancelled" && b.status !== "pre"), b => paidOf(b));
+                    const incB = activeTab === "ak" ? 0 : sumArr(db.bills.filter(b => normalizeDate(b.givenDate).startsWith(ym) && b.status !== "Cancelled" && b.status !== "pre"), b => Math.max(0, paidOf(b) - ((b.transportType === "ak" && !b.sourceTripId) ? (b.transportCharge || 0) : 0)));
                     const incA = activeTab === "nsr" ? 0 : sumArr(akTrips.filter(t => normalizeDate(t.date).startsWith(ym) && t.payMethod !== "Own Use" && !isOutsideRentalTrip(t)), t => Math.max(0, (t.rentAmount || 0) - (t.discount || 0)));
                     const expB = activeTab === "ak" ? 0 : (sumArr(db.repairs.filter(r => normalizeDate(r.date).startsWith(ym)), r => repairTotalCost(r)) + sumArr((db.purchases || []).filter(p => normalizeDate(p.date).startsWith(ym)), p => p.amount || 0)) + sumArr((db.assignments || []).filter(a => a.paid && normalizeDate(a.paidDate || a.date).startsWith(ym)), a => a.batta);
                     const expA = activeTab === "nsr" ? 0 : (sumArr((db.akDieselLogs || []).filter(d => normalizeDate(d.date).startsWith(ym)), d => d.cost || 0) + sumArr((db.akMaintLogs || []).filter(m => normalizeDate(m.date).startsWith(ym)), m => m.cost || 0));
@@ -20863,8 +21089,8 @@ window.renderReports = function(el) {
                         <div class="chart-col">
                             <div style="font-size:8.5px;font-weight:800;color:#059669;line-height:1;">${x.inc > 0 ? "₹" + (x.inc >= 1000 ? Math.round(x.inc/1000) + "k" : x.inc) : ""}</div>
                             <div class="chart-pair">
-                                <div class="chart-bar-inc" style="height:${Math.round((x.inc / maxV) * 68)}px;" title="வரவு ₹${x.inc}"></div>
-                                <div class="chart-bar-exp" style="height:${Math.round((x.exp / maxV) * 68)}px;" title="செலவு ₹${x.exp}"></div>
+                                <div class="chart-bar-inc" style="height:${Math.round((x.inc / maxV) * 68)}px;background:#059669;" title="வரவு ₹${x.inc}"></div>
+                                <div class="chart-bar-exp" style="height:${Math.round((x.exp / maxV) * 68)}px;background:#ea580c;" title="செலவு ₹${x.exp}"></div>
                             </div>
                             <span style="font-size:10px;font-weight:700;color:var(--text-muted);">${x.lbl}</span>
                         </div>`).join("")}</div>
@@ -20933,10 +21159,18 @@ window.renderReports = function(el) {
                         <span class="acc-pill" style="background:#ffedd5;color:#c2410c;">₹${hiredExp} ▸</span>
                     </div>
                 </div>` : ""}
-                <div style="display:flex;gap:6px;margin-top:10px;">
-                    <button type="button" class="btn btn-whatsapp btn-sm" style="flex:1;" onclick="shareFinancialReportWA()">📲 WhatsApp</button>
-                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openFinancialReportPDF()">📄 மொத்த PDF</button>
-                </div>
+                ${(() => {
+                    const freeBills = mBills.filter(b => nsrIsFreeBill(b));
+                    const freeVal = sumArr(freeBills, b => nsrBillRentalValue(b));
+                    const freeCost = sumArr(freeBills, b => (b.dieselTotal || 0) + sumArr(b.items || [], it => it.isOutside ? (Number(it.outsideCost) || 0) : 0) + sumArr(b.operatorLogs || [], ol => (Number(ol.days) || 1) * (Number(ol.battaPerDay) || 0)));
+                    return (freeBills.length > 0 && activeTab !== "ak") ? `<div class="acc-card" style="margin-top:8px;border-color:#c084fc;background:rgba(192,132,252,0.08);">
+                        <div class="acc-head" style="cursor:default;">
+                            <span style="color:#7e22ce;font-weight:800;">🎁 Free (இலவசம்) (${freeBills.length})</span>
+                            <span style="font-size:11px;font-weight:800;color:#6b21a8;">மதிப்பு ₹${freeVal} • நேரடி செலவு ₹${freeCost}</span>
+                        </div>
+                    </div>` : "";
+                })()}
+                ${isAdmin() ? `<button type="button" class="btn btn-soft btn-full btn-sm" style="margin-top:8px;border:1px solid var(--primary);color:var(--primary-deep);font-weight:800;" onclick="nsrPostMonthlyTeamRecapToChat(${repState.year},${repState.month})">📣 டீம் சாதனையை NSR Chat-ல் போஸ்ட் (${pad(repState.month)}/${repState.year})</button>` : ""}
                 <button type="button" class="btn btn-soft btn-full btn-sm" style="margin-top:6px;" onclick="exportReportCSV()">📊 Excel (CSV) டவுன்லோட்</button>
                 ${isAdmin1() ? `<button type="button" class="btn btn-green btn-full btn-sm" style="margin-top:6px;" onclick="exportMasterExcel()">📊 Master Excel Full Report (.xlsx)</button>` : ""}`;
             })()}
@@ -22799,13 +23033,13 @@ window.renderCustomerCatalog = function () {
                     const cnt = inv.filter(i => (i.folder || "மற்றவை") === fn).length;
                     const fnDisp = custState.lang === "en" ? (typeof trText === "function" ? trText(fn) : fn) : fn;
                     if (isV) {
-                        return `<div class="cust-3d-card" style="animation-delay:${idx * 0.06}s;" onclick="custOpenFolder('${esc(fn).replace(/'/g, "\'")}')">
+                        return `<div class="cust-3d-card" style="animation-delay:${idx * 0.06}s;" onclick="custOpenFolder('${esc(fn).replace(/'/g, "\\'")}')">
                             <div class="cust-3d-icon">${getInvFolderIcon(fn, 54)}</div>
                             <div class="cust-3d-title notranslate">${esc(fnDisp)}</div>
                             <div class="cust-3d-pill">${cnt} ${custT("பொருட்கள் →", "Items →")}</div>
                         </div>`;
                     }
-                    return `<div class="cust-3d-card ${isCatSel ? "selected" : ""}" style="animation-delay:${idx * 0.06}s;${isCatSel ? "border:2px solid #1e40af;box-shadow:0 10px 24px rgba(29,78,216,0.34);" : ""}" onclick="custToggleCategory('${esc(fn).replace(/'/g, "\'")}')">
+                    return `<div class="cust-3d-card ${isCatSel ? "selected" : ""}" style="animation-delay:${idx * 0.06}s;${isCatSel ? "border:2px solid #1e40af;box-shadow:0 10px 24px rgba(29,78,216,0.34);" : ""}" onclick="custToggleCategory('${esc(fn).replace(/'/g, "\\'")}')">
                         <div class="cust-3d-icon">${getInvFolderIcon(fn, 54)}</div>
                         <div class="cust-3d-title notranslate">${esc(fnDisp)}</div>
                         <div class="cust-3d-pill" style="${isCatSel ? "background:#16a34a;color:#fff;" : ""}">${isCatSel ? custT("✓ தேர்வு செய்தது", "✓ Selected") : custT("+ டிக் செய்", "+ Tick Need")}</div>
@@ -22830,7 +23064,7 @@ window.renderCustomerCatalog = function () {
             <button type="button" class="btn btn-sm ${!activeCat ? "btn-primary" : "btn-soft"}" style="white-space:nowrap;border-radius:99px;" onclick="custOpenCat(null)">${custT("அனைத்தும்", "All")} (${inFolder.length})</button>
             ${cats.map(cn => {
                 const cnDisp = custState.lang === "en" ? (typeof trText === "function" ? trText(cn) : cn) : cn;
-                return `<button type="button" class="btn btn-sm ${activeCat === cn ? "btn-primary" : "btn-soft"}" style="white-space:nowrap;border-radius:99px;" onclick="custOpenCat('${esc(cn).replace(/'/g, "\'")}')">${esc(cnDisp)}</button>`;
+                return `<button type="button" class="btn btn-sm ${activeCat === cn ? "btn-primary" : "btn-soft"}" style="white-space:nowrap;border-radius:99px;" onclick="custOpenCat('${esc(cn).replace(/'/g, "\\'")}')">${esc(cnDisp)}</button>`;
             }).join("")}
         </div>` : "";
     const curFolderDisp = custState.lang === "en" ? (typeof trText === "function" ? trText(custState.folder) : custState.folder) : custState.folder;
@@ -23745,7 +23979,10 @@ window.remindExchange = function (id) {
             ? `📤 *${fmtD(x.date)}* அன்று (${days} நாட்களுக்கு முன்) நீங்கள் எடுத்துச் சென்ற *${x.itemName} (×${remQty})* இன்னும் திரும்ப வரவில்லை.`
             : `📥 *${fmtD(x.date)}* அன்று நாங்கள் வாங்கிய *${x.itemName} (×${remQty})* திருப்பித் தர வேண்டியது நினைவூட்டல்.`);
     }
-    if (x.amount > 0 && x.payStatus === "Pending") {
+    const _exPs = String(x.payStatus || "").toLowerCase();
+    if (_exPs.includes("free") || _exPs.includes("இலவச")) {
+        lines.push(`🎁 நிலை: *இலவசம் (Free)*`);
+    } else if (x.amount > 0 && (x.payStatus === "Pending" || x.payStatus === "Partial")) {
         const balAmt = Math.max(0, (Number(x.amount) || 0) - (Number(x.paidAmt) || 0));
         if (balAmt > 0) lines.push(`💰 நிலுவை தொகை: *₹${balAmt}*`);
     }
@@ -24504,13 +24741,344 @@ document.addEventListener("DOMContentLoaded", function() {
         if (messaging && messaging.onMessage) {
           messaging.onMessage(function (payload) {
             const n = (payload && payload.notification) || {};
-            const t = n.title || "NEW SELVAM RADIOS";
-            const b = n.body || "புது அப்டேட் வந்திருக்கு!";
+            const d = (payload && payload.data) || {};
+            const t = d.title || n.title || "NEW SELVAM RADIOS";
+            const b = d.body || n.body || "புது அப்டேட் வந்திருக்கு!";
             if (typeof showToast === "function") showToast("🔔 " + t + ": " + b);
+            if (window.currentRoute === "chat" && typeof window.nsrRefreshChat === "function") window.nsrRefreshChat(true);
           });
         }
       } catch (e) {}
     }, 2500);
+  });
+})();
+</script>
+
+
+<!-- NSR_CHAT_AND_DEEPLINK_V27 -->
+<script>
+(function () {
+  var chatPollTimer = null;
+  var lastChatCache = [];
+
+  function nsrChatApiUrl() {
+    try {
+      var db = JSON.parse(localStorage.getItem("NSR_SECURE_CLOUD_DB_V21") || "{}");
+      if (db && db.settings && db.settings.cloudUrl && db.settings.cloudUrl.indexOf("script.google.com") !== -1) return db.settings.cloudUrl.trim();
+    } catch (e) {}
+    return "https://script.google.com/macros/s/AKfycbzsIHm-77E5mWubLqhUsT68MUmHx6rtk0GzL6CIS_7dub1T3avW_3aUCrVXQVUoEKhH/exec";
+  }
+
+  function nsrChatSession() {
+    try {
+      return JSON.parse(localStorage.getItem("NSR_SESSION_V1") || "null") || {};
+    } catch (e) { return {}; }
+  }
+
+  function fmtChatTime(ms) {
+    if (!ms) return "";
+    try {
+      var d = new Date(Number(ms));
+      return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + " • " +
+             d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+    } catch (e) { return ""; }
+  }
+
+  function renderChatListHtml(msgs) {
+    var s = nsrChatSession();
+    var myName = String(s.name || window.currentUserName || "").trim().toLowerCase();
+    if (!msgs || !msgs.length) {
+      return '<div style="text-align:center;color:var(--text-muted);padding:34px 12px;font-size:13px;">💬 இன்னும் மெசேஜ் எதுவும் இல்ல.<br>முதல் மெசேஜை நீ அனுப்பு!</div>';
+    }
+    return msgs.map(function (m) {
+      var isMine = myName && String(m.sender || "").trim().toLowerCase() === myName;
+      var isRem = m.type === "reminder";
+      var bg = isRem ? "#fef3c7" : (isMine ? "#dcfce7" : "var(--white)");
+      var border = isRem ? "1px solid #f59e0b" : "1px solid var(--border-light)";
+      var align = isRem ? "center" : (isMine ? "flex-end" : "flex-start");
+      var maxW = isRem ? "94%" : "82%";
+      var tabBtn = (isRem && m.tab)
+        ? '<div style="margin-top:6px;"><button type="button" class="btn btn-soft btn-sm" style="padding:3px 9px;font-size:11px;" onclick="navigateTo(\'' + String(m.tab).replace(/[^a-z-]/g, "") + '\')">👉 அந்தப் பேஜ் திற</button></div>'
+        : "";
+      var roleBadge = (m.role && m.role.indexOf("admin") !== -1) ? ' <span class="badge badge-blue" style="font-size:9px;">Admin</span>' : "";
+      return '<div style="display:flex;justify-content:' + align + ';margin-bottom:8px;">' +
+        '<div style="max-width:' + maxW + ';background:' + bg + ';border:' + border + ';border-radius:14px;padding:8px 11px;box-shadow:0 1px 4px rgba(15,23,42,0.06);">' +
+          '<div style="font-size:11px;font-weight:800;color:' + (isRem ? "#92400e" : "#0f172a") + ';margin-bottom:3px;">' +
+            (isRem ? "🔔 நினைவூட்டல் • " : "") + esc(m.sender || "NSR") + roleBadge +
+          '</div>' +
+          '<div style="font-size:13px;white-space:pre-wrap;line-height:1.45;color:#1e293b;">' + esc(m.message || "") + '</div>' +
+          tabBtn +
+          '<div style="font-size:10px;color:#64748b;text-align:right;margin-top:4px;">' + esc(fmtChatTime(m.time)) + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  window.nsrRefreshChat = async function (silent) {
+    var box = document.getElementById("nsr-chat-messages");
+    if (!silent && box && !lastChatCache.length) {
+      box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px;">⏳ மெசேஜ்கள் வருது...</div>';
+    }
+    try {
+      var res = await fetch(nsrChatApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "get_chat", limit: 150 })
+      });
+      var data = await res.json();
+      if (data && data.ok && Array.isArray(data.messages)) {
+        lastChatCache = data.messages;
+        var el = document.getElementById("nsr-chat-messages");
+        if (el) {
+          el.innerHTML = renderChatListHtml(lastChatCache);
+          el.scrollTop = el.scrollHeight;
+        }
+      }
+    } catch (e) {
+      if (!silent && typeof showToast === "function") showToast("⚠️ Chat load ஆகல (இணையத்தைச் சரிபார்க்கவும்)");
+    }
+  };
+
+  window.nsrSendChatMessage = async function () {
+    var inp = document.getElementById("nsr-chat-input");
+    var btn = document.getElementById("nsr-chat-send-btn");
+    if (!inp) return;
+    var msg = (inp.value || "").trim();
+    if (!msg) return;
+    var s = nsrChatSession();
+    var sender = s.name || window.currentUserName || "NSR";
+    var role = s.role || (typeof isAdmin === "function" && isAdmin() ? "admin" : "worker");
+    inp.value = "";
+    if (btn) btn.disabled = true;
+    try {
+      var res = await fetch(nsrChatApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "post_chat", sender: sender, role: role, message: msg })
+      });
+      var data = await res.json();
+      if (data && data.ok) {
+        await window.nsrRefreshChat(true);
+      } else {
+        inp.value = msg;
+        var _eCode = (data && data.error) ? String(data.error) : "ERROR";
+        var _eMsg = _eCode === "UNKNOWN_ACTION" ? "Apps Script-ஐ புதிய v31 Code.gs-க்கு Deploy பண்ணவும்!" : _eCode;
+        if (typeof showToast === "function") showToast("⚠️ மெசேஜ் போகல: " + _eMsg);
+      }
+    } catch (e) {
+      inp.value = msg;
+      if (typeof showToast === "function") showToast("⚠️ Network Error!");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  // Admin-only Direct Reminder -> NSR Chat + Immediate Push to ALL
+  
+// =========================================================================
+// v29 HELPERS: Tamil <-> Tanglish Alias Map, Free-Bill Check & Team Recap
+// =========================================================================
+window.nsrNormalizePlace = function (s) {
+    const raw = String(s || "").trim();
+    if (!raw) return "";
+    const k = raw.toLowerCase().replace(/[^a-z0-9\u0B80-\u0BFF]+/g, " ").trim();
+    const map = [
+        [["muthanenthal", "muthanendhal", "muthanendal", "muthananthal", "முத்தனேந்தல்", "முத்தமிழ்தன்"], "முத்தனேந்தல்"],
+        [["vaagudi", "vagudi", "vagudy", "vaagudy", "வாகுடி", "வகுடி"], "வாகுடி"],
+        [["sivagangai", "sivaganga", "சிவகங்கை"], "சிவகங்கை"],
+        [["manamadurai", "manamadhurai", "மானாமதுரை"], "மானாமதுரை"],
+        [["ilayangudi", "ilaiyankudi", "இளையான்குடி"], "இளையான்குடி"],
+        [["parthibanur", "parthibanoor", "பார்த்திபனூர்"], "பார்த்திபனூர்"],
+        [["kalayarkovil", "kalaiyarkovil", "காளையார்கோவில்"], "காளையார்கோவில்"],
+        [["paramakudi", "பரமக்குடி"], "பரமக்குடி"],
+        [["madurai", "மதுரை"], "மதுரை"],
+        [["thirupuvanam", "thiruppuvanam", "திருப்புவனம்"], "திருப்புவனம்"]
+    ];
+    for (let i = 0; i < map.length; i++) {
+        const keys = map[i][0], canon = map[i][1];
+        for (let j = 0; j < keys.length; j++) {
+            if (k === keys[j] || k.indexOf(keys[j]) !== -1) return canon;
+        }
+    }
+    return raw;
+};
+window.nsrNormalizeWorkerName = function (s) {
+    const raw = String(s || "").trim();
+    if (!raw) return "";
+    const k = raw.toLowerCase().replace(/\s+/g, " ").trim();
+    const map = [
+        [["arun", "arun kumar", "அருண்"], "அருண்"],
+        [["kamal", "kamalesh", "கமல்"], "கமல்"],
+        [["karthik", "karthikeyan", "கார்த்திக்"], "கார்த்திக்"],
+        [["murugan", "முருகன்"], "முருகன்"],
+        [["selvam", "செல்வம்"], "செல்வம்"],
+        [["surya", "suriya", "சூர்யா"], "சூர்யா"],
+        [["vijay", "விஜய்"], "விஜய்"],
+        [["ravi", "ரவி"], "ரவி"]
+    ];
+    for (let i = 0; i < map.length; i++) {
+        const keys = map[i][0], canon = map[i][1];
+        for (let j = 0; j < keys.length; j++) {
+            if (k === keys[j]) return canon;
+        }
+    }
+    return raw;
+};
+window.nsrIsFreeBill = function (b) {
+    if (!b) return false;
+    const pm = String(b.payMethod || b.payStatus || "").toLowerCase();
+    return pm.indexOf("free") !== -1 || pm.indexOf("இலவச") !== -1;
+};
+window.nsrBillRentalValue = function (b) {
+    if (!b) return 0;
+    const days = Math.max(1, Number(b.days) || 1);
+    const itemsSum = (Array.isArray(b.items) ? b.items : []).reduce((s, it) => {
+        const dU = (it.itemDays && it.itemDays > 0) ? it.itemDays : days;
+        const rate = Number(it.rate) || 0;
+        const qty = Number(it.qty) || 1;
+        return s + (it.isLot ? rate : qty * rate) * dU;
+    }, 0);
+    const pkgSum = (Array.isArray(b.pkgLines) ? b.pkgLines : []).reduce((s, pl) => s + (Number(pl.amount) || 0), 0);
+    return Math.max(Number(b.total) || 0, itemsSum + pkgSum);
+};
+window.nsrBuildMonthlyTeamRecapText = function (db, year, month) {
+    const ym = String(year) + "-" + pad(month);
+    const mNames = ["", "ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
+    const mLabel = (mNames[month] || ym) + " " + year;
+    const bills = (db && Array.isArray(db.bills) ? db.bills : []).filter(b => {
+        if (!b || b.status === "Cancelled" || b.status === "pre") return false;
+        return normalizeDate(b.givenDate || "").startsWith(ym);
+    });
+    if (!bills.length) return "";
+    const evCounts = {}, placeCounts = {}, workerCounts = {};
+    bills.forEach(b => {
+        const ev = String(b.eventType || "பொது நிகழ்ச்சி").trim() || "பொது நிகழ்ச்சி";
+        evCounts[ev] = (evCounts[ev] || 0) + 1;
+        const pl = nsrNormalizePlace(b.place || "");
+        if (pl) placeCounts[pl] = (placeCounts[pl] || 0) + 1;
+        const seenW = {};
+        const addW = nm => {
+            const wn = nsrNormalizeWorkerName(nm);
+            if (wn && !seenW[wn]) { seenW[wn] = true; workerCounts[wn] = (workerCounts[wn] || 0) + 1; }
+        };
+        if (Array.isArray(b.operators)) b.operators.forEach(addW);
+        if (Array.isArray(b.operatorLogs)) b.operatorLogs.forEach(o => addW(o && o.name));
+    });
+    const evLine = Object.entries(evCounts).sort((a, b) => b[1] - a[1]).map(x => `${x[0]} (${x[1]})`).join(" • ");
+    const places = Object.keys(placeCounts);
+    const wSorted = Object.entries(workerCounts).sort((a, b) => b[1] - a[1]);
+    const medals = ["🥇", "🥈", "🥉"];
+    return [
+        `🎉 NEW SELVAM RADIOS — ${mLabel} டீம் சாதனை!`,
+        ``,
+        `📅 மொத்த நிகழ்ச்சிகள்: ${bills.length}`,
+        evLine ? `(${evLine})` : "",
+        places.length ? `\n📍 நாம் சென்ற ஊர்கள் (${places.length}):\n${places.join(", ")}` : "",
+        wSorted.length ? `\n⭐ இந்த மாத டீம் நட்சத்திரங்கள்:\n${wSorted.slice(0, 8).map((w, i) => `${medals[i] || "🔹"} ${w[0]} — ${w[1]} நிகழ்ச்சி`).join("\n")}` : "",
+        `\nஎல்லா நிகழ்ச்சிகளையும் சிறப்பாக முடித்த நம்ம டீம் அனைவருக்கும் நன்றி & பாராட்டுக்கள்! 💪🔥`
+    ].filter(Boolean).join("\n");
+};
+window.nsrPostMonthlyTeamRecapToChat = async function (year, month) {
+    if (!isAdmin()) return showToast("அட்மின் மட்டும் அனுப்ப முடியும்!");
+    const db = loadDB();
+    const msg = nsrBuildMonthlyTeamRecapText(db, year, month);
+    if (!msg) return showToast("இந்த மாதத்தில் நிகழ்ச்சி பில்கள் இல்லை!");
+    try {
+        if (typeof nsrSendReminderToChat === "function") {
+            await nsrSendReminderToChat(msg, "chat");
+        } else {
+            showToast("⚠️ Chat இணைப்பு தயாரில்லை.");
+        }
+    } catch (e) {
+        showToast("⚠️ அனுப்ப முடியவில்லை: " + (e.message || e));
+    }
+};
+
+window.nsrSendReminderToChat = async function (text, tab) {
+    if (typeof isAdmin === "function" && !isAdmin()) {
+      return showToast("⚠️ அட்மின் மட்டும் நினைவூட்டல் அனுப்ப முடியும்!");
+    }
+    var s = nsrChatSession();
+    var sender = s.name || window.currentUserName || "Admin";
+    var role = s.role || "admin";
+    var tok = s.sessionToken || "";
+    var cleanMsg = String(text || "").trim();
+    if (!cleanMsg) return showToast("⚠️ நினைவூட்டல் தகவல் இல்லை!");
+    showToast("⏳ NSR Chat + Push அனுப்பப்படுகிறது...");
+    try {
+      var res = await fetch(nsrChatApiUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "send_admin_reminder_chat",
+          sessionToken: tok,
+          sender: sender,
+          role: role,
+          tab: String(tab || ""),
+          message: cleanMsg
+        })
+      });
+      var data = await res.json();
+      if (data && data.ok) {
+        showToast("✅ NSR Chat + எல்லார் போனுக்கும் அனுப்பப்பட்டது!");
+        if (window.currentRoute === "chat") window.nsrRefreshChat(true);
+      } else {
+        showToast("⚠️ அனுப்ப முடியல: " + (data && data.error || "ERROR"));
+      }
+    } catch (e) {
+      showToast("⚠️ Network Error!");
+    }
+  };
+
+  // Render dedicated NSR Team Chat page
+  window.renderNsrChat = function (el) {
+    if (!el) return;
+    var adm = (typeof isAdmin === "function") && isAdmin();
+    el.innerHTML =
+      '<div class="card" style="padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<div><strong style="font-size:15px;">💬 NSR டீம் சாட்</strong><div class="muted" style="font-size:11px;">எல்லா அட்மின் & டீம் மெம்பர்கள் (நேரடி Push அலர்ட்)</div></div>' +
+        '<button type="button" class="btn btn-soft btn-sm" onclick="nsrRefreshChat(false)">🔄 புதுப்பி</button>' +
+      '</div>' +
+      '<div id="nsr-chat-messages" class="card" style="padding:10px;height:56vh;overflow-y:auto;background:var(--bg-soft,#f1f5f9);margin-bottom:10px;">' +
+        renderChatListHtml(lastChatCache) +
+      '</div>' +
+      '<div class="card" style="padding:8px;display:flex;gap:8px;align-items:center;">' +
+        '<input type="text" id="nsr-chat-input" class="form-input" style="flex:1;margin:0;" placeholder="மெசேஜ் டைப் பண்ணுங்க..." onkeydown="if(event.key===\'Enter\')nsrSendChatMessage()">' +
+        '<button type="button" id="nsr-chat-send-btn" class="btn btn-primary" onclick="nsrSendChatMessage()">🚀</button>' +
+      '</div>' +
+      (adm ? '<div class="muted" style="font-size:11px;text-align:center;margin-top:6px;">💡 Repairing / Exchange / Bills / Events பக்கத்திலுள்ள <b>🔔 நினைவூட்டு</b> பட்டன் தட்டுனா நேரா இந்த Chat-க்கு வரும் + உடனே Push போகும்!</div>' : "");
+
+    window.nsrRefreshChat(false);
+    if (chatPollTimer) clearInterval(chatPollTimer);
+    chatPollTimer = setInterval(function () {
+      if (window.currentRoute === "chat") window.nsrRefreshChat(true);
+      else { clearInterval(chatPollTimer); chatPollTimer = null; }
+    }, 20000);
+  };
+
+  // Deep-link from URL (?tab=...) or Service Worker postMessage
+  function applyDeepLinkTab(tab) {
+    var allowed = { events: "events", bills: "bills", repairing: "repairing", repairs: "repairing", exchange: "exchange", exchanges: "exchange", chat: "chat", settings: "settings" };
+    var target = allowed[String(tab || "").toLowerCase()];
+    if (!target) return;
+    setTimeout(function () {
+      if (typeof navigateTo === "function") navigateTo(target);
+    }, 400);
+  }
+
+  window.addEventListener("load", function () {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var t = params.get("tab");
+      if (t) applyDeepLinkTab(t);
+    } catch (e) {}
+    if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+      navigator.serviceWorker.addEventListener("message", function (ev) {
+        if (ev && ev.data && ev.data.type === "NSR_OPEN_TAB") {
+          applyDeepLinkTab(ev.data.tab);
+        }
+      });
+    }
   });
 })();
 </script>
