@@ -1528,6 +1528,13 @@ body[data-nsr-color="forest"]{--accent:#4a6e50;--primary:#4a6e50;--primary-dark:
 body[data-nsr-color="forest"]:not(.dark){--bg-main:#eeefed;--white:#fbfcfb;--bg-soft:#e0e5e1;--input-bg:#fbfcfb;--border-light:#cbcece;--line-soft:#e0e5e1}
 body[data-nsr-color="forest"].dark{--primary:#a8b0aa;--primary-dark:#a8b0aa;--primary-deep:#a8b0aa}
 body[data-nsr-color="forest"] .app-header{background:linear-gradient(135deg,#243a25,#4a6e50)}
+.ak-tl-dot.paid,.nsr-tl-item.done .nsr-tl-dot{background:#16a34a!important;box-shadow:0 0 0 2px #86efac!important}
+.ak-tl-dot.warn,.nsr-tl-item.active .nsr-tl-dot{background:#f59e0b!important;box-shadow:0 0 0 2px #fde68a!important}
+.ak-tl-dot.late{background:#dc2626!important;box-shadow:0 0 0 2px #fca5a5!important}
+.badge-amber{background:#fef3c7!important;color:#92400e!important;border:1px solid #fcd34d!important}
+.badge-green{background:#dcfce7!important;color:#166534!important;border:1px solid #86efac!important}
+.badge-red{background:#fee2e2!important;color:#991b1b!important;border:1px solid #fca5a5!important}
+.badge-blue{background:#dbeafe!important;color:#1e40af!important;border:1px solid #93c5fd!important}
 body[data-nsr-color="forest"]:not(.dark) .bottom-nav{background:#fbfcfbf2;border-color:#cbcece}
 body[data-nsr-style="glow"] .card,body[data-nsr-style="glow"] .list-card,body[data-nsr-style="glow"] .menu-card,body[data-nsr-style="glow"] .stat,body[data-nsr-style="glow"] .mem-tile-4,body[data-nsr-style="glow"] .modal-box{border-color:color-mix(in srgb,var(--glow) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--glow) 18%,transparent),0 0 18px color-mix(in srgb,var(--glow) 48%,transparent)}
 body[data-nsr-style="glow"] .app-header,body[data-nsr-style="glow"] .bottom-nav{box-shadow:0 0 24px color-mix(in srgb,var(--glow) 75%,transparent)}
@@ -1734,7 +1741,7 @@ body:has(#login-screen:not(.hidden)) #nsr-helper-asst {
 
 /* === NSR V2 UPGRADES: TIMELINE, 5-STEP, V2 BOARDS, RIGHT SIDEBAR, CONFIRM & UNDO === */
 .ak-tl-scroll { position: relative; padding: 2px 0 6px; }
-.ak-tl-row { display: grid; grid-template-columns: 52px 16px minmax(0, 1fr); gap: 6px; align-items: stretch; margin-bottom: 9px; width: 100%; box-sizing: border-box; }
+.ak-tl-row { display: grid; grid-template-columns: 44px 14px minmax(0, 1fr); gap: 5px; align-items: stretch; margin-bottom: 9px; width: 100%; max-width: 100%; box-sizing: border-box; }
 .ak-tl-side { text-align: right; font-size: 11px; font-weight: 800; color: var(--text-muted); padding-top: 10px; line-height: 1.2; }
 .ak-tl-side b { display: block; font-size: 14px; color: var(--primary-deep); }
 .ak-tl-axis { position: relative; display: flex; justify-content: center; }
@@ -2028,7 +2035,7 @@ body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-col
       <button type="button" class="bn-item bn-desktop-only" onclick="navigateTo('customers')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></span><span>வாடிக்கையாளர்</span></button>
       <button type="button" class="bn-item bn-desktop-only" onclick="navigateTo('inventory')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/></svg></span><span>பொருட்கள்</span></button>
       <button type="button" class="bn-item bn-desktop-only" onclick="navigateTo('events')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span>நிகழ்ச்சி</span></button>
-      <button type="button" class="bn-item" data-bn="chat" onclick="navigateTo('chat')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span>Chat</span></button>
+      
       <button type="button" class="bn-item bn-desktop-only" data-bn="wa" onclick="goBottomNav('wa')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>WA Format</span></button>
       <button type="button" class="bn-item" data-bn="settings" onclick="goBottomNav('settings')"><span class="bn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>அமைப்புகள்</span></button>
     </nav>
@@ -2173,6 +2180,10 @@ body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-col
         <label class="form-label">இடம் / ஊர்</label>
         <input type="text" id="eb-place" class="form-input">
       </div>
+      <div class="form-group">
+        <label class="form-label">🎉 நிகழ்ச்சி வகை (விருப்பம்)</label>
+        <select id="eb-event-type" class="form-select"></select>
+      </div>
       <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">📦 இறக்கி வைத்த தேதி</label>
@@ -2235,7 +2246,7 @@ body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-col
         </div>
         <div class="form-group">
           <label class="form-label">வண்டி வகை</label>
-          <select id="eb-tr-type" class="form-select"><option value="ak">🚚 நமது AK வண்டி</option><option value="outside">🚕 ஹையர் வண்டி</option></select>
+          <select id="eb-tr-type" class="form-select"><option value="ak">🚚 நமது AK வண்டி (தோஸ்த்)</option><option value="self">🏍️ பைக் / சொந்த வண்டி</option><option value="outside">🚕 ஹையர் வண்டி</option></select>
         </div>
       </div>
       <div class="form-grid-2">
@@ -2246,6 +2257,14 @@ body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-col
         <div class="form-group">
           <label class="form-label">💵 பேசிய தொகை (Auto Disc)</label>
           <input type="number" id="eb-final-amt" class="form-input" min="0" placeholder="ரவுண்ட் தொகை" oninput="onEbFinalAmt(this.value)">
+        </div>
+      </div>
+      <div class="form-group" style="background:var(--bg-soft);border:1px solid var(--border-light);border-radius:10px;padding:8px;margin-bottom:8px;">
+        <label class="form-label" style="margin-bottom:5px;">👷 வேலை பார்த்தவர்கள் (Operators)</label>
+        <div id="eb-ops-wrap" class="chip-wrap" style="margin-bottom:6px;"></div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="eb-new-op" class="form-input" style="flex:1;margin:0;padding:6px 8px;font-size:12px;" placeholder="புதுப் பெயர் சேர்க்க..." onkeydown="if(event.key==='Enter'){event.preventDefault();addEbCustomOp();}">
+          <button type="button" class="btn btn-soft btn-sm" onclick="addEbCustomOp()">+ சேர்</button>
         </div>
       </div>
       <button type="button" class="btn btn-soft btn-full btn-sm" style="margin-bottom:8px;" onclick="applyLatestRatesToEditBill()">🔄 பொருள் இருப்பு / சப்ளையர் புதிய ரேட்டுக்கு அப்டேட் செய்</button>
@@ -2348,7 +2367,7 @@ body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-col
       <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">தொகை (₹)</label>
-          <input type="number" id="pm-amount" class="form-input" min="1">
+          <input type="number" id="pm-amount" class="form-input" min="0">
         </div>
         <div class="form-group">
           <label class="form-label">தேதி</label>
@@ -2358,9 +2377,10 @@ body.dark .nsr-fixed-bottom-bar { background: #0f172a !important; border-top-col
       <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">முறை</label>
-          <select id="pm-method" class="form-select">
+          <select id="pm-method" class="form-select" onchange="if(this.value==='Free (₹0)'&&$('pm-amount'))$('pm-amount').value='0';">
             <option value="Cash">Cash</option>
             <option value="GPay">GPay</option>
+            <option value="Free (₹0)">🎁 Free (₹0 / இலவசம்)</option>
           </select>
         </div>
         <div class="form-group">
@@ -2878,8 +2898,6 @@ window.showInvSuggest = function (inp, ebIdx) {
             matches.push({ kind: "out", id: "", code: "", name: nm, rate: Number(om.customerRate || om.custRate || om.rate || 0), sRate: Number(om.supplierRate || om.cost || 0), vendor: om.vendorName || "", avail: 0 });
         }
     });
-
-
 
     if (!matches.length) {
         if (!box) { box = document.createElement("div"); box.className = "place-suggest-list"; parent.appendChild(box); }
@@ -3467,7 +3485,7 @@ function normBill(b) {
         deliveryDate: normalizeDate(b.deliveryDate || ""), givenDate: normalizeDate(b.givenDate || ""), returnDate: b.returnDate === "Pending" ? "Pending" : normalizeDate(b.returnDate || "Pending"),
         expectedReturn: normalizeDate(b.expectedReturn || ""),
         days: Math.max(1, Math.floor(num(b.days, 1))),
-        payMethod: ["Cash", "GPay", "Pending", "Pre-Booking", "Own Use"].includes(b.payMethod) ? b.payMethod : "Cash",
+        payMethod: ["Cash", "GPay", "Pending", "Pre-Booking", "Own Use", "Free (₹0)"].includes(b.payMethod) ? b.payMethod : "Cash",
         status: ["out","pre","returned","Cancelled"].includes(b.status) ? b.status : "returned",
         createdBy: String(b.createdBy || "Admin"),
         referredBy: String(b.referredBy || "").trim(),
@@ -5142,7 +5160,7 @@ function routeMap() {
         "dashboard": renderDashboard, "bills": renderBillsPage, "new-bill": renderNewBill, "customers": renderCustomers,
         "inventory": renderInventory, "events": renderEvents, "operators": renderOperators,
         "repairing": renderRepairing, "purchases": renderPurchases, "transport": renderTrips, "calendar": renderCalendar,
-        "exchange": renderExchange, "chat": renderNsrChat, "reports": renderReports, "activity": renderActivity, "trash": renderTrash,
+        "exchange": renderExchange, "reports": renderReports, "activity": renderActivity, "trash": renderTrash,
         "wa-hub": renderWaFormatHub, "settings": renderSettingsPage, "theme-manager": renderThemeManager, "developer-studio": renderDeveloperStudio
     };
 }
@@ -5171,14 +5189,14 @@ function updateBackBtn() {
         const isEn = isEnHdr;
         const routeNames = isEn ? {
             "bills": "🧾 Bills", "new-bill": "➕ New Bill", "customers": "📇 Contacts",
-            "inventory": "🔊 Stock & Items", "events": "📅 Events & Bookings", "exchange": "🤝 Exchange", "chat": "💬 Team Chat",
+            "inventory": "🔊 Stock & Items", "events": "📅 Events & Bookings", "exchange": "🤝 Exchange",
             "calendar": "🗓️ Calendar", "operators": "🎛️ Team & Batta", "repairing": "🛠️ Repairing",
             "purchases": "🛒 Purchases", "reports": "📊 Summary Report", "activity": "🕵️ Activity Log",
             "trash": "♻️ Trash", "wa-hub": "💬 WA Format", "theme-manager": "🎨 Theme", "settings": "⚙️ Settings",
             "developer-studio": "🛠️ Developer Studio", "transport": "🚚 AK Transport"
         } : {
             "bills": "🧾 பில்கள்", "new-bill": "➕ புதிய பில்", "customers": "📇 தொடர்புகள்",
-            "inventory": "🔊 பொருள் & ஸ்டாக்", "events": "📅 நிகழ்ச்சி & முன்பதிவு", "exchange": "🤝 கொடுத்தல் வாங்கல்", "chat": "💬 டீம் சாட்",
+            "inventory": "🔊 பொருள் & ஸ்டாக்", "events": "📅 நிகழ்ச்சி & முன்பதிவு", "exchange": "🤝 கொடுத்தல் வாங்கல்",
             "calendar": "🗓️ காலண்டர்", "operators": "🎛️ குழு & பேட்டா", "repairing": "🛠️ ரிப்பேரிங்",
             "purchases": "🛒 புதிய கொள்முதல்", "reports": "📊 சம்மரி ரிப்போர்ட்", "activity": "🕵️ செயல்பாடு பதிவு",
             "trash": "♻️ குப்பைத் தொட்டி", "wa-hub": "💬 WA மெசேஜ்", "theme-manager": "🎨 தீம்", "settings": "⚙️ அமைப்புகள்",
@@ -5257,10 +5275,10 @@ window.navigateTo = function (route, pushHistory = true) {
     currentRoute = route;
     window.currentRoute = route;
     updateBackBtn();
-    if (pushHistory && changed) { histIdx++; history.pushState({ route, homeMode, akSubTab, idx: histIdx }, "", "#" + route); }
+    if (pushHistory && changed) { histIdx++; try { history.pushState({ route, homeMode, akSubTab, idx: histIdx }, "", "#" + route); } catch (e) {} }
     initLiveClock();
     clearGlobalFab();
-    (routeMap()[route] || renderDashboard)($("app-view"));
+    try { (routeMap()[route] || renderDashboard)($("app-view")); } catch (err) { console.error("Route render error:", route, err); const _av = $("app-view"); if (_av) _av.innerHTML = `<div class="card" style="padding:14px;border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;"><b>⚠️ பக்கம் லோட் பிழை (${esc(route)}):</b> ${esc(err && err.message ? err.message : String(err))}</div>`; }
     try { applyNsrViewMode(); } catch (e) {}
     const fabTitles = { "events": "➕ புதிய நிகழ்ச்சி", "exchange": "➕ கொடுத்தல் வாங்கல்", "repairing": "➕ புதிய ரிப்பேர்", "purchases": "➕ புதிய கொள்முதல்" };
     if (fabTitles[route]) wrapListPageWithFab($("app-view"), fabTitles[route]);
@@ -5340,13 +5358,13 @@ function hasAnyNsrLayerOpen() {
 window.addEventListener("popstate", function (event) {
     if (ignorePop) { ignorePop = false; return; }
     if (typeof closeTopmostNsrLayer === "function" && closeTopmostNsrLayer()) {
-        history.pushState({ route: currentRoute, homeMode, idx: ++histIdx }, "", "#" + currentRoute);
+        try { history.pushState({ route: currentRoute, homeMode, idx: ++histIdx }, "", "#" + currentRoute); } catch (e) {}
         return;
     }
     const atRoot = (currentRoute === "dashboard") && !(isAdmin1() && homeMode === "nsr");
     if (!atRoot) {
         goBack();
-        history.pushState({ route: currentRoute, homeMode, idx: ++histIdx }, "", "#" + currentRoute);
+        try { history.pushState({ route: currentRoute, homeMode, idx: ++histIdx }, "", "#" + currentRoute); } catch (e) {}
     }
 });
 
@@ -5355,7 +5373,7 @@ new MutationObserver(function () {
     const anyOpen = hasAnyNsrLayerOpen();
     if (anyOpen && !modalPushed) {
         modalPushed = true;
-        history.pushState({ route: currentRoute, idx: histIdx, modal: 1 }, "", "#" + currentRoute);
+        try { history.pushState({ route: currentRoute, idx: histIdx, modal: 1 }, "", "#" + currentRoute); } catch (e) {}
     } else if (!anyOpen && modalPushed) {
         modalPushed = false; ignorePop = true; history.back();
     }
@@ -5606,12 +5624,116 @@ window.updateBulkBar = function () {
         document.body.appendChild(bar);
     }
     const canPay = entries.some(e => ["bill", "ak_trip", "purchase", "exchange"].includes(e.type));
+    const selBills = entries.filter(e => e.type === "bill").map(e => e.id);
+    const canMerge = selBills.length >= 2;
     bar.innerHTML = `<b style="font-size:12.5px;">☑️ ${entries.length} தேர்வு</b>
-        <div style="display:flex;gap:5px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${canMerge ? `<button type="button" class="btn btn-primary btn-sm" onclick="openMergedBillModal()">🔗 மெர்ஜ் பில்</button>` : ""}
             ${canPay ? `<button type="button" class="btn btn-green btn-sm" onclick="runBulkAction('paid')">💰 Paid</button>` : ""}
             <button type="button" class="btn btn-red-soft btn-sm" onclick="runBulkAction('delete')">🗑️ நீக்கு</button>
             <button type="button" class="btn btn-soft btn-sm" onclick="clearBulkSel()">✕</button>
         </div>`;
+};
+window.openMergedBillModal = function (mode = "full") {
+    const db = loadDB();
+    const selIds = Object.values(window._bulkSel || {}).filter(e => e.type === "bill").map(e => String(e.id));
+    if (selIds.length < 2) return showToast("⚠️ குறைந்தது 2 பில்களை செலக்ட் பண்ணுங்க!");
+    const matched = (db.bills || []).filter(b => selIds.includes(String(b.id)));
+    if (matched.length < 2) return showToast("⚠️ பில்கள் கிடைக்கவில்லை!");
+    window._lastMergeIds = selIds.slice();
+    const sortedBills = matched.slice().sort((a, b) => String(a.givenDate || "").localeCompare(String(b.givenDate || "")));
+    const firstB = sortedBills[0];
+    const combinedItems = [];
+    sortedBills.forEach(b => {
+        const dTxt = fmtD(b.givenDate) + (b.expectedReturn ? " → " + fmtD(b.expectedReturn) : "");
+        (b.items || []).forEach(it => {
+            combinedItems.push({ ...it, itemDays: (it.itemDays && it.itemDays > 0) ? it.itemDays : Math.max(1, Number(b.days || 1)), datesNote: it.datesNote || dTxt, givenDate: b.givenDate });
+        });
+    });
+    const fakeBill = {
+        id: "__merged_preview__",
+        billNo: sortedBills.map(b => b.billNo).join(" + "),
+        customerName: firstB.customerName,
+        phone: firstB.phone || "",
+        place: firstB.place || "",
+        date: today(),
+        givenDate: firstB.givenDate,
+        expectedReturn: sortedBills[sortedBills.length - 1].expectedReturn || firstB.expectedReturn,
+        returnDate: "Pending",
+        days: Math.max(...sortedBills.map(b => Number(b.days || 1))),
+        items: typeof sortItemsByPreset === "function" ? sortItemsByPreset(combinedItems) : combinedItems,
+        total: sortedBills.reduce((s, b) => s + Number(grandOf(b) || 0), 0),
+        advance: sortedBills.reduce((s, b) => s + Number(paidOf(b) || 0), 0),
+        transportCharge: sortedBills.reduce((s, b) => s + Number(b.transportCharge || 0), 0),
+        discount: sortedBills.reduce((s, b) => s + Number(b.discount || 0), 0),
+        pkgLines: [],
+        operators: []
+    };
+    window._previewDraftBillObj = fakeBill;
+    if (typeof window.viewBill === "function") window.viewBill("__merged_preview__", mode);
+    setTimeout(() => {
+        const mb = document.querySelector("#bill-view-modal .modal-box, #universal-pdf-modal .modal-box");
+        const oldB = document.getElementById("nsr-merge-action-bar");
+        if (oldB) oldB.remove();
+        if (mb) {
+            const bar = document.createElement("div");
+            bar.id = "nsr-merge-action-bar";
+            bar.className = "no-print";
+            bar.style.cssText = "background:#eff6ff;border:1.5px solid #60a5fa;border-radius:12px;padding:9px 10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;";
+            bar.innerHTML = `<span style="font-size:12px;font-weight:800;color:#1e40af;">🔗 ${matched.length} பில்கள் மெர்ஜ் ப்ரிவியூ</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="nsrOpenSectionedMergePDF()">📄 2-பகுதி கஸ்டமர் PDF</button>
+                    <button type="button" class="btn btn-soft btn-sm" onclick="this.closest('#nsr-merge-action-bar').remove()">📄 PDF மட்டும்</button>
+                </div>`;
+            mb.insertBefore(bar, mb.firstChild.nextSibling || mb.firstChild);
+        }
+    }, 60);
+};
+window.confirmPermanentMergeBills = function (idsOverride) {
+    const db = loadDB();
+    const selIds = Array.isArray(idsOverride) ? idsOverride.map(String) : (Array.isArray(window._lastMergeIds) ? window._lastMergeIds.map(String) : []);
+    if (selIds.length < 2) return showToast("⚠️ மெர்ஜ் பண்ண 2 பில்கள் தேவை!");
+    const matched = (db.bills || []).filter(b => selIds.includes(String(b.id)));
+    if (matched.length < 2) return showToast("⚠️ பில்கள் கிடைக்கவில்லை!");
+    matched.sort((a, b) => String(a.givenDate || "").localeCompare(String(b.givenDate || "")));
+    const master = matched[0];
+    const others = matched.slice(1);
+    const mergedItems = [];
+    const mergedOps = new Set(master.operators || []);
+    const mergedLogs = Array.isArray(master.operatorLogs) ? master.operatorLogs.slice() : [];
+    const mergedPay = Array.isArray(master.payments) ? master.payments.slice() : [];
+    matched.forEach(b => {
+        const dTxt = fmtD(b.givenDate) + (b.expectedReturn ? " → " + fmtD(b.expectedReturn) : "");
+        (b.items || []).forEach(it => {
+            mergedItems.push({ ...it, itemDays: (it.itemDays && it.itemDays > 0) ? it.itemDays : Math.max(1, Number(b.days || 1)), datesNote: it.datesNote || dTxt });
+        });
+        (b.operators || []).forEach(o => { if (String(o || "").trim()) mergedOps.add(String(o).trim()); });
+        if (b !== master && Array.isArray(b.operatorLogs)) mergedLogs.push(...b.operatorLogs);
+        if (b !== master && Array.isArray(b.payments)) mergedPay.push(...b.payments);
+    });
+    master.items = typeof sortItemsByPreset === "function" ? sortItemsByPreset(mergedItems) : mergedItems;
+    master.operators = Array.from(mergedOps);
+    master.operatorCount = master.operators.length;
+    master.operatorLogs = mergedLogs;
+    master.payments = mergedPay;
+    master.expectedReturn = matched[matched.length - 1].expectedReturn || master.expectedReturn;
+    master.days = Math.max(...matched.map(b => Number(b.days || 1)));
+    master.transportCharge = matched.reduce((s, b) => s + Number(b.transportCharge || 0), 0);
+    master.discount = matched.reduce((s, b) => s + Number(b.discount || 0), 0);
+    master.total = mergedItems.reduce((s, it) => s + (it.isLot ? Number(it.rate || 0) : Number(it.qty || 0) * Number(it.rate || 0) * Math.max(1, Number(it.itemDays || 1))), 0) + master.transportCharge;
+    if (typeof recalc === "function") recalc(master);
+    others.forEach(ob => {
+        if (typeof toTrash === "function") toTrash(db, "bill", ob, "Merged into " + master.billNo);
+        const idx = (db.bills || []).findIndex(x => String(x.id) === String(ob.id));
+        if (idx !== -1) db.bills.splice(idx, 1);
+    });
+    if (typeof logAct === "function") logAct(db, "🔗 பில் மெர்ஜ்", `${matched.map(x => x.billNo).join(" + ")} → ${master.billNo}`);
+    saveDB(db);
+    if (typeof clearBulkSel === "function") clearBulkSel();
+    if (typeof closeModal === "function") { closeModal("bill-view-modal"); closeModal("universal-pdf-modal"); }
+    showToast(`✅ ${matched.length} பில்களும் '${master.billNo}' ஆக நிரந்தரமா மெர்ஜ் ஆகிவிட்டன!`);
+    if (typeof refresh === "function") refresh();
+    return master;
 };
 window.runBulkAction = function (act) {
     const entries = Object.values(window._bulkSel);
@@ -5687,7 +5809,7 @@ window.runBulkAction = function (act) {
 (function initLongPressAndWaEnhance() {
     let lpTimer = null, lpStartX = 0, lpStartY = 0, lpJustFired = false;
     document.addEventListener("pointerdown", e => {
-        const card = e.target.closest && e.target.closest(".list-card[data-lp-id]");
+        const card = e.target.closest && e.target.closest(".list-card[data-lp-id], .ak-tl-card[data-lp-id]");
         if (!card || e.target.closest("button,a,input,select,textarea")) return;
         lpStartX = e.clientX; lpStartY = e.clientY;
         lpTimer = setTimeout(() => {
@@ -5711,7 +5833,7 @@ window.runBulkAction = function (act) {
     document.addEventListener("click", e => {
         if (lpJustFired) { lpJustFired = false; e.preventDefault(); e.stopPropagation(); return; }
         if (!Object.keys(window._bulkSel).length) return;
-        const card = e.target.closest && e.target.closest(".list-card[data-lp-id]");
+        const card = e.target.closest && e.target.closest(".list-card[data-lp-id], .ak-tl-card[data-lp-id]");
         if (!card || e.target.closest("button,a,input,select")) return;
         e.preventDefault(); e.stopPropagation();
         const k = card.dataset.lpType + ":" + card.dataset.lpId;
@@ -5768,7 +5890,7 @@ window.copyWaSample = function (taId) {
 
 let waHubChip = "bill", waHubOpenTpl = true, waHubOpenInp = true;
 const WA_HUB_DEFS = [
-    { key: "bill", icon: "🧾", label: "புதிய பில்", scope: "nsr", hint: "# 20/11/2026 | பெயர் | ஊர் மற்றும் * பொருள் : Qty : ரேட்", sample: "# 22/11/2026 | முருகன் | முத்தனேந்தல்\n* சேர் : 50 : 10\n* டேபிள் : 10 : 50", fn: "parseWATextToBill" },
+    { key: "bill", icon: "🧾", label: "புதிய பில்", scope: "nsr", hint: "# தேதி | பெயர் | ஊர் + நிகழ்ச்சி, நாள், வண்டி, ஆபரேட்டர், முடிவு தேதி, நிலை & * பொருள் : Qty : ரேட்", sample: "# 22/11/2026 | முருகன் | முத்தனேந்தல்\nநிகழ்ச்சி : கல்யாணம்\nநாள் : 1\nவண்டி : AK Dost\nஆபரேட்டர் : கமல், அருண்\nமுடிவு தேதி : 23/11/2026\nநிலை : கிரெடிட்\n* சேர் : 50 : 10\n* டேபிள் : 10 : 50", fn: "parseWATextToBill" },
     { key: "bill_add", icon: "➕", label: "பழைய பில் பொருள் சேர்", scope: "nsr", hint: "முதல் வரியில் பில் நம்பர் (உதா: NS-0017 அல்லது 17), கீழே * பொருள் : Qty : ரேட்", sample: "NS-0017\n* சேர் : 20 : 10\n* மைக் : 2 : 250", fn: "parseWAAddItemsToBill" },
     { key: "pur", icon: "🛒", label: "கொள்முதல்", scope: "nsr", hint: "# Category மற்றும் * பொருள் : Qty : தொகை : கடை : தேதி : Warranty", sample: "# Lights\n* 1200w Light : 4 : 16000 : மதுரை எலக்ட்ரிக்கல்ஸ் : 22/11/2026 : 22/11/2027", fn: "parseWAPurchases" },
     { key: "rep", icon: "🛠️", label: "ரிப்பேர்", scope: "nsr", hint: "கடை : பெயர் மற்றும் பொருள் : Qty : பழுது : செலவு", sample: "கடை : மதுரை சவுண்ட்\nSpeaker : 2 : காயில் மாற்றம் : 1200", fn: "parseWARepairToLog" },
@@ -5847,7 +5969,6 @@ window.runGlobalSearch = function (q) {
         { kw: "ஆப்பரேட்டர் operators team member id card", ico: "🎛️", ttl: "ஆப்பரேட்டர்கள் / Team Members", act: "closeModal('day-details-modal');navigateTo('operators')" },
         { kw: "ரிப்பேர் repairing", ico: "🛠️", ttl: "ரிப்பேரிங் (Repairing)", act: "closeModal('day-details-modal');navigateTo('repairing')" },
         { kw: "கொள்முதல் purchases", ico: "🛒", ttl: "கொள்முதல் (Purchases)", act: "closeModal('day-details-modal');navigateTo('purchases')" },
-        { kw: "chat team message group சாட் மெசேஜ்", ico: "💬", ttl: "டீம் சாட் (NSR Chat)", act: "closeModal('day-details-modal');navigateTo('chat')" },
         { kw: "சக கடை exchange", ico: "🤝", ttl: "கொடுத்தல் வாங்கல் (Exchange)", act: "closeModal('day-details-modal');navigateTo('exchange')" },
         { kw: "wa format paste template whatsapp", ico: "💬", ttl: "WA Format (Auto Paste)", act: "closeModal('day-details-modal');navigateTo('wa-hub')" },
         ...(adm ? [{ kw: "ரிப்போர்ட் reports pdf summary", ico: "📊", ttl: "ரிப்போர்ட் (Reports)", act: "closeModal('day-details-modal');navigateTo('reports')" }] : []),
@@ -7311,7 +7432,7 @@ window.handleNsrHubTap = function () {
         }, 260);
     }
 };
-window.enterNSRHome = function() { homeMode = "nsr"; window._hubChooserOpen = false; window._lastAppScope = "nsr"; updateBackBtn(); histIdx++; history.pushState({ route: "dashboard", homeMode: "nsr", akSubTab, idx: histIdx }, "", "#nsr"); renderDashboard($("app-view")); };
+window.enterNSRHome = function() { homeMode = "nsr"; window._hubChooserOpen = false; window._lastAppScope = "nsr"; updateBackBtn(); histIdx++; try { history.pushState({ route: "dashboard", homeMode: "nsr", akSubTab, idx: histIdx }, "", "#nsr"); } catch (e) {} renderDashboard($("app-view")); };
 window.backToMainHub = function() { homeMode = "hub"; window._hubChooserOpen = true; window._lastAppScope = "all"; updateBackBtn(); renderDashboard($("app-view")); };
 window.openCombinedReport = function() { repTab = "combined", nsrEditOrder = false, akEditOrder = false, hubNsrOpen = false, hubAkOpen = false, akBillSearch = ""; navigateTo("reports"); };
 
@@ -7371,7 +7492,7 @@ window.toggleAdm1Sidebar = function () {
     renderDashboard($("app-view"));
 };
 
-const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "calendar", "wa-hub", "chat", "exchange", "reports", "activity", "theme-manager", "trash"];
+const ADM1_DEFAULT_MAIN = ["new-bill", "bills", "customers", "inventory", "events", "calendar", "wa-hub", "exchange", "reports", "activity", "theme-manager", "trash"];
 const ADM1_DEFAULT_SIDE = ["settings", "operators", "developer-studio"];
 
 function getAdm1Layout() {
@@ -7410,7 +7531,6 @@ function getAdm1MenuCatalog(db, nt, evCnt) {
         "inventory": { ico: "🔊", lbl: isEn ? "Stock" : "ஸ்டாக்", sbLbl: isEn ? "Stock" : "ஸ்டாக்", cls: "adm1-c-sky", val: String((db.inventory || []).length) },
         "events": { ico: "📅", lbl: isEn ? "Events" : "நிகழ்ச்சி", sbLbl: isEn ? "Events" : "நிகழ்ச்சி", cls: "adm1-c-gold", val: String(evCnt) },
         "exchange": { ico: "🤝", lbl: isEn ? "Exchange" : "கொடுத்தல் வாங்கல்", sbLbl: isEn ? "Exchange" : "கொடுத்தல் வாங்கல்", cls: "adm1-c-rose", val: String((db.exchanges || []).length) },
-        "chat": { ico: "💬", lbl: "Chat", sbLbl: isEn ? "Team Chat" : "டீம் சாட்", cls: "adm1-c-emerald", val: "Live" },
         "wa-hub": { ico: "💬", lbl: isEn ? "WA Format" : "WA மெசேஜ்", sbLbl: isEn ? "WA Format" : "WA மெசேஜ்", cls: "adm1-c-mint", val: isEn ? "Share" : "மெசேஜ்" },
         "theme-manager": { ico: "🎨", lbl: isEn ? "Theme" : "தீம்", sbLbl: isEn ? "Theme" : "தீம்", cls: "adm1-c-lav", val: isEn ? "UI / SVG" : "தீம் / UI" },
         "transport": { ico: "🚚", lbl: "AK Transport", sbLbl: "AK Transport", cls: "adm1-c-gold", val: String(getAkTrips().length) },
@@ -7617,8 +7737,6 @@ window.renderAdm1ClayDashboard = function (db, S) {
       </main>
     </div>`;
 };
-
-
 
 window.shareUnifiedReminders = function () {
     const db = loadDB(), S = summaryData(db), tdStr = today();
@@ -7882,7 +8000,6 @@ function renderDashboard(el) {
                 { key: "events", icon: "📅", bg: "#fce7f3", title: "நிகழ்ச்சி விவரம்", count: (db.events || []).length, desc: "Bookings", click: "navigateTo('events')" },
                 { key: "exchange", icon: "🤝", bg: "#ffedd5", title: "கொடுத்தல் வாங்கல்", count: (db.exchanges || []).length, desc: "சக கடை", click: "navigateTo('exchange')" },
                 { key: "wa-hub", icon: "💬", bg: "#dcfce7", title: "WA மெசேஜ்", desc: "WA Format", click: "navigateTo('wa-hub')" },
-                { key: "chat", icon: "💬", bg: "#d1fae5", title: "டீம் சாட்", desc: "NSR Chat", click: "navigateTo('chat')" },
                 { key: "calendar", icon: "🗓️", title: "காலண்டர்", desc: "Calendar", click: "navigateTo('calendar')" },
                 { key: "operators", icon: "🎛️", title: "ஆப்பரேட்டர்கள்", count: (db.workers || []).length + 1, desc: "Team & Batta", click: "navigateTo('operators')" },
                 { key: "theme-manager", icon: "🎨", bg: "#fae8ff", title: "தீம் (Theme)", desc: "Theme, Font, Icons & SVG", click: "navigateTo('theme-manager')" },
@@ -7926,7 +8043,7 @@ function renderBillsPage(el) {
     const stOpts = [["all", "எல்லாம்"], ["out", "📤 வெளியே"], ["outToday", "📦 இன்று வெளியே"], ["dueToday", "📥 இன்று வர வேண்டியது"], ["overdue", "⚠️ தாமதம்"], ["pre", "📌 Pre-Booking"], ["returned", "📥 ரிட்டர்ன்"], ["due", "💰 பாக்கி உள்ளவை"]]
         .map(o => `<option value="${o[0]}" ${billFilter.status === o[0] ? "selected" : ""}>${o[1]}</option>`).join("");
     const hasDateFilter = !!(billFilter.from || billFilter.to);
-    el.innerHTML = `
+    el.innerHTML = `${typeof nsrRenderSyncDoctorStrip === "function" ? nsrRenderSyncDoctorStrip() : ""}
         <div class="chip-wrap" style="margin-bottom:6px;">
             <button type="button" class="chip" style="${!billFilter.from&&!billFilter.to?"background:var(--primary-deep);color:#fff;":""}" onclick="setBillChipDate('all')">எல்லாம்</button>
             <button type="button" class="chip" style="${billFilter.from===today()&&billFilter.to===today()?"background:var(--primary-deep);color:#fff;":""}" onclick="setBillChipDate('today')">📅 இன்று</button>
@@ -8023,9 +8140,9 @@ window.setBillEventChip = function (evType) {
     billLimit = 30;
     renderBillsPage($("app-view"));
 };
-window.repeatBill = function (billIdx) {
+window.repeatBill = function (billRef) {
     const db = loadDB();
-    const b = (db.bills || [])[billIdx];
+    const b = (db.bills || []).find(x => String(x.id) === String(billRef)) || (db.bills || [])[Number(billRef)];
     if (!b) return;
     closeModal("day-details-modal");
     draftItems = (b.items || []).map(it => ({ ...it }));
@@ -8185,8 +8302,8 @@ function billCardHTML(b) {
           <div class="muted" style="margin-top:3px;font-size:11.5px;">📍 <span class="notranslate">${esc(b.place || "-")}</span>${od > 0 ? ` • <span style="color:#dc2626;font-weight:800;">⚠️ ${od}d</span>` : ""}</div>
         </div>
         <div style="text-align:right;flex-shrink:0;">
-          ${isAdmin() ? `<div style="font-weight:900;font-size:13.5px;">${esc(money(grandOf(b)))}</div>
-          <span class="badge ${bal > 0 ? "badge-red" : "badge-green"}" style="font-size:10px;">${bal > 0 ? "பாக்கி " + esc(money(bal)) : "Paid"}</span>` : `<span class="badge ${b.status==="out"?"badge-amber":(b.status==="pre"?"badge-blue":"badge-green")}" style="font-size:10px;">${b.status==="out"?"📤 வெளியே":(b.status==="pre"?"📌 Pre-Book":"📥 ரிட்டர்ன்")}</span>`}
+          ${(() => { const _isFree = (typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b)); return isAdmin() ? `<div style="font-weight:900;font-size:13.5px;">${_isFree ? "🎁 Free" : esc(money(grandOf(b)))}</div>
+          <span class="badge ${_isFree ? "badge-purple" : (bal > 0 ? "badge-red" : "badge-green")}" style="font-size:10px;">${_isFree ? "இலவசம்" : (bal > 0 ? "பாக்கி " + esc(money(bal)) : "Paid")}</span>` : `<span class="badge ${b.status==="out"?"badge-amber":(b.status==="pre"?"badge-blue":"badge-green")}" style="font-size:10px;">${b.status==="out"?"📤 வெளியே":(b.status==="pre"?"📌 Pre-Book":"📥 ரிட்டர்ன்")}</span>`; })()}
         </div>
       </div>
     </div>`;
@@ -8233,8 +8350,7 @@ window.openBillDetailModal = function (id) {
                 <div>📞 ${phoneLink(b.phone)} | 📍 ${esc(b.place || "-")}</div>
                 <div>${b.deliveryDate ? `${isDelivDone ? "📦 ஏற்றியது" : "📦 ஏற்ற வேண்டிய நாள்"}: <b>${fmtD(b.deliveryDate)}</b> | ` : ""}📅 ${isEventDone ? "நிகழ்ச்சி" : "நிகழ்ச்சி நாள்"}: <b>${fmtD(b.givenDate)}</b> (${b.days} நாள்)</div>
                 <div>📥 திரும்ப வேண்டியது: ${fmtD(b.expectedReturn)} | வந்தது: <b>${b.returnDate === "Pending" ? "Pending" : fmtD(b.returnDate)}</b></div>
-                ${canMemberSeeBillMoney(b, db) ? `<div>💳 ${esc(b.payMethod)} | வரவு: <b>₹${paidOf(b)}</b> | <span style="color:${bal > 0 ? "#dc2626" : "#059669"};font-weight:800;">பாக்கி: ₹${bal}</span></div>` : ""}
-                ${(b.operators && b.operators.length) ? `<div>👷 வேலை பார்த்தவர்கள்: <b>${esc(b.operators.join(", "))}</b></div>` : ""}
+                ${canMemberSeeBillMoney(b, db) ? (() => { const _isFree = (typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b)); return _isFree ? `<div>💳 <b>${esc(b.payMethod || "Free (₹0)")}</b> | <span style="color:#7c3aed;font-weight:800;">🎁 Free (இலவசம்) • பாக்கி: ₹0</span></div>` : `<div>💳 ${esc(b.payMethod)} | வரவு: <b>₹${paidOf(b)}</b> | <span style="color:${bal > 0 ? "#dc2626" : "#059669"};font-weight:800;">பாக்கி: ₹${bal}</span></div>`; })() : ""}
                 ${b.referredBy ? `<div>🤝 Referred By: <b style="color:var(--primary-deep);">${esc(b.referredBy)}</b></div>` : ""}
                 ${b.driverName ? `<div>🚚 டிரைவர்: ${esc(b.driverName)}</div>` : ""}
                 ${isAdmin() && (b.discount || 0) > 0 ? `<div style="color:#dc2626;">🏷️ தள்ளுபடி: -₹${b.discount}</div>` : ""}
@@ -8267,8 +8383,8 @@ window.openBillDetailModal = function (id) {
             ${b.status === "out" ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');openReturn('${i}')">📥 திரும்பியது</button>` : (b.status === "pre" ? `<button class="btn btn-primary btn-sm" onclick="closeModal('day-details-modal');activatePreBooking('${i}')">🚀 பில் ஆக்கு</button>` : "")}
             ${isAdmin() && bal > 0 && b.status !== "pre" ? `<button class="btn btn-soft btn-sm" onclick="remindBill('${i}')">🔔 நினைவூட்டு</button>` : ""}
             ${isAdmin() && bal > 0 && b.status !== "Cancelled" ? `<button class="btn btn-green btn-sm" onclick="closeModal('day-details-modal');quickMarkBillPaid('${i}')">✅ Full Paid</button>` : ""}
-            <button class="btn btn-soft btn-sm" onclick="repeatBill(${i})">🔁 Repeat</button>
-            <button type="button" id="bd-reg-star-${i}" class="btn btn-soft btn-sm" style="font-size:17px;line-height:1;padding:4px 10px;${isBillSavedToRegular(b) ? 'color:#f59e0b;background:#fffbeb;border:1px solid #fcd34d;' : 'color:var(--text-muted);'}" onclick="saveBillToRegular(${i})" title="ரெகுலரில் சேமி">${isBillSavedToRegular(b) ? '★' : '☆'}</button>
+            <button class="btn btn-soft btn-sm" onclick="repeatBill('${i}')">🔁 Repeat</button>
+            <button type="button" id="bd-reg-star-${i}" class="btn btn-soft btn-sm" style="font-size:17px;line-height:1;padding:4px 10px;${isBillSavedToRegular(b) ? 'color:#f59e0b;background:#fffbeb;border:1px solid #fcd34d;' : 'color:var(--text-muted);'}" onclick="saveBillToRegular('${i}')" title="ரெகுலரில் சேமி">${isBillSavedToRegular(b) ? '★' : '☆'}</button>
             <button class="btn btn-soft btn-sm" onclick="closeModal('day-details-modal');openEditBill('${i}')">✏️ Edit</button>
             ${isAdmin() ? `<button class="btn btn-red-soft btn-sm" onclick="closeModal('day-details-modal');deleteBill('${i}')">🗑️ Delete</button>` : ""}
         </div>`;
@@ -8460,17 +8576,76 @@ function phoneForName(db, name) {
     const c = db.customers.find(x => x.name.trim().toLowerCase() === n && x.phone) || db.bills.find(b => b.customerName.trim().toLowerCase() === n && b.phone);
     return c ? (c.phone || "") : "";
 }
+window.nsrEnsureAkTripForBill = function (db, bill) {
+    if (!db || !bill || bill.status === "Cancelled" || bill.transportType !== "ak") return false;
+    db.akTrips = Array.isArray(db.akTrips) ? db.akTrips : [];
+    const bnEsc = bill.billNo ? String(bill.billNo).replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&") : "";
+    const bnRe = bnEsc ? new RegExp("\\b" + bnEsc + "\\b", "i") : null;
+    const exists = db.akTrips.some(t =>
+        String(t.sourceBillId || "") === String(bill.id) ||
+        (bnRe && bnRe.test((t.customerName || "") + " " + (t.tripNote || "")))
+    );
+    if (exists) return false;
+    const nextInv = "AK-" + String(db.akTrips.length + 1).padStart(4, "0");
+    db.akTrips.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        invoiceNo: nextInv,
+        sourceBillId: bill.id,
+        date: bill.givenDate || today(),
+        customerName: (bill.customerName || "") + (bill.billNo ? " (" + bill.billNo + ")" : ""),
+        phone: bill.phone || "",
+        fromLoc: "முத்தனேந்தல்",
+        toLoc: bill.place || "நிகழ்ச்சி இடம்",
+        startKm: "", endKm: "", totalKm: "",
+        rentAmount: Math.max(0, Number(bill.transportCharge) || 0),
+        nsrRent: 0, tollCharge: 0, dieselCost: 0,
+        payMethod: (bill.status === "pre" || (bill.balance || 0) > 0) ? "Pending" : (bill.payMethod === "Own Use" ? "Own Use" : "NSR"),
+        driverName: bill.driverName || "",
+        tripType: "Drop", tripCategory: "nsr",
+        tripNote: "பில் " + (bill.billNo || ""),
+        createdBy: typeof creatorLabel === "function" ? creatorLabel() : "Admin"
+    });
+    try { localStorage.setItem("ak_trips", JSON.stringify(db.akTrips)); } catch (e) {}
+    return true;
+};
+window.nsrBackfillAkTrips = function (db) {
+    if (!db || !Array.isArray(db.bills)) return 0;
+    let added = 0;
+    db.bills.forEach(b => {
+        if (b && b.status !== "Cancelled" && b.transportType === "ak") {
+            if (window.nsrEnsureAkTripForBill(db, b)) added++;
+        }
+    });
+    return added;
+};
+if (typeof window.nsrNormalizePlace !== "function") {
+    window.nsrNormalizePlace = function (pl) {
+        const v = String(pl || "").replace(/\s+/g, " ").trim();
+        return v || "முத்தனேந்தல்";
+    };
+}
 function createBillFromParsedData(db, custName, place, givenDate, items, opts) {
     opts = opts || {};
     const billNo = nextBillNo(db);
     const days = Math.max(1, parseInt(opts.days, 10) || 1);
     const total = items.reduce((s, it) => s + it.qty * it.rate * days, 0);
     const normPlace = nsrNormalizePlace(place || "முத்தனேந்தல்");
+    const ops = Array.isArray(opts.operators) ? opts.operators.map(x => String(x || "").trim()).filter(Boolean) : [];
+    const status = ["out", "returned", "pre"].includes(opts.status) ? opts.status : "out";
+    const payMethod = opts.isFree ? "Free (₹0)" : (opts.payMethod || "Pending");
+    const retDate = status === "returned" ? (opts.returnDate || opts.expectedReturn || givenDate) : "Pending";
     const bill = normBill({
         id: uid("b"), billNo, customerName: custName, phone: opts.phone || phoneForName(db, custName), place: normPlace,
-        givenDate, returnDate: "Pending", expectedReturn: opts.expectedReturn || "", days,
-        eventType: opts.eventType || "", payMethod: opts.isFree ? "Free (₹0)" : "Pending", status: "out", createdBy: creatorLabel(),
-        items: items.map(it => ({ ...it, returned: 0, lost: 0 })), total, advance: 0, transportCharge: 0
+        givenDate, returnDate: retDate, expectedReturn: opts.expectedReturn || "", days,
+        eventType: opts.eventType || "", nightEvent: opts.nightEvent || "", payMethod, status, createdBy: creatorLabel(),
+        transportType: opts.transportType || "ak",
+        operators: ops, operatorCount: ops.length,
+        operatorLogs: ops.map(nm => ({ name: nm, days, battaPerDay: 0, custRatePerDay: 0, datesNote: "", workerId: "" })),
+        notes: opts.notes || "",
+        dieselTotal: Math.max(0, Number(opts.dieselTotal) || 0),
+        items: items.map(it => ({ ...it, returned: status === "returned" ? it.qty : 0, lost: 0 })),
+        total, advance: Math.max(0, Number(opts.advance) || 0), discount: Math.max(0, Number(opts.discount) || 0),
+        transportCharge: Math.max(0, Number(opts.transportCharge) || 0)
     });
     if (!canDirectSave()) {
         db.approvals = db.approvals || [];
@@ -8478,10 +8653,13 @@ function createBillFromParsedData(db, custName, place, givenDate, items, opts) {
         logAct(db, "WA பில் Approval-க்கு அனுப்பப்பட்டது", billNo + " - " + custName);
         return;
     }
-    items.forEach(it => {
-        if (it.invId) { const inv = db.inventory.find(x => x.id === it.invId); if (inv) inv.out = Math.min(inv.total, inv.out + it.qty); }
-    });
+    if (status === "out") {
+        items.forEach(it => {
+            if (it.invId) { const inv = db.inventory.find(x => x.id === it.invId); if (inv) inv.out = Math.min(inv.total, inv.out + it.qty); }
+        });
+    }
     db.bills.push(bill); db.billCounter++;
+    if (typeof window.nsrEnsureAkTripForBill === "function") window.nsrEnsureAkTripForBill(db, bill);
     logAct(db, "பில் (Auto Parser)", billNo + " - " + custName);
 }
 
@@ -8527,14 +8705,22 @@ window.parseWAAddItemsToBill = function () {
 };
 
 window.parseWATextToBill = function () {
+    try {
     const el = $("wa-nb-text") || $("wa-raw-text");
     const txt = (el ? el.value : "").trim();
     if (!txt) return showToast("⚠️ தயவுசெய்து டெக்ஸ்டை ஒட்டவும்!");
     const db = loadDB();
-    let extractedDate = today();
-    const dm = txt.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
-    if (dm) extractedDate = `${dm[3]}-${dm[2]}-${dm[1]}`;
+    const parseAnyDate = (str) => {
+        if (!str) return "";
+        const m1 = str.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (m1) return `${m1[3]}-${String(m1[2]).padStart(2, "0")}-${String(m1[1]).padStart(2, "0")}`;
+        const m2 = str.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (m2) return `${m2[1]}-${String(m2[2]).padStart(2, "0")}-${String(m2[3]).padStart(2, "0")}`;
+        return "";
+    };
+    let extractedDate = parseAnyDate(txt) || today();
     const lines = txt.split(/\r?\n/);
+    const metaKeyRe = /^(நாள்|days?|போன்|phone|ph|mobile|நிகழ்ச்சி|event|type|இரவு நிகழ்ச்சி|இரவு சிறப்பு நிகழ்ச்சி|night ?event|வண்டி வாடகை|transport ?charge|டீசல்|diesel|வண்டி|vehicle|வாகனம்|transport|ஆபரேட்டர்|operators?|ஆட்கள்|வேலையாட்கள்|staff|முடிவு தேதி|அவுக்கும் தேதி|அவுத்த தேதி|திருப்பி வாங்கிய தேதி|திருப்பி|expected|end ?date|end|return ?date|return|கொடுத்த தேதி|கட்டின தேதி|given|start|நிலை|pay|payment|status|அட்வான்ஸ்|advance|தள்ளுபடி|discount|குறிப்பு|notes?|remarks|மொத்த|பெயர்|ஊர்|தேதி|referred)\s*:/i;
     let curCust = "", curPlace = "", itemsList = [], parsedCount = 0, _waOpts = {};
     for (let i = 0; i < lines.length; i++) {
         let raw = lines[i].trim();
@@ -8542,27 +8728,68 @@ window.parseWATextToBill = function () {
         if (raw.startsWith("#") && raw.includes("|")) {
             if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList, _waOpts); parsedCount++; itemsList = []; _waOpts = {}; }
             const hp = raw.replace(/^#+\s*/, "").split("|").map(x => x.trim());
-            const hd = hp[0] ? hp[0].match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/) : null;
-            if (hd) { extractedDate = `${hd[3]}-${hd[2]}-${hd[1]}`; curCust = hp[1] || ""; curPlace = hp[2] || ""; }
+            const hd = hp[0] ? parseAnyDate(hp[0]) : "";
+            if (hd) { extractedDate = hd; curCust = hp[1] || ""; curPlace = hp[2] || ""; }
             else { curCust = hp[0] || ""; curPlace = hp[1] || ""; }
             continue;
         }
         let line = raw.replace(/^[*_]+|[*_]+$/g, "").trim();
         if (!line) continue;
-        if (line.includes(":") && !line.includes(" : ") && !line.match(/\d+$/) && !/^(நாள்|days?|போன்|phone|ph|நிகழ்ச்சி|event|type|நிலை|pay|status|மொத்த|பெயர்|ஊர்|தேதி|referred)\s*:/i.test(line)) {
+        if (line.includes(":") && !line.includes(" : ") && !line.match(/\d+$/) && !metaKeyRe.test(line)) {
             if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList, _waOpts); parsedCount++; itemsList = []; _waOpts = {}; }
             const parts = line.split(":");
             curCust = parts[0].trim(); curPlace = parts[1] ? parts[1].trim() : "";
         } else if (line.includes(":")) {
+            const firstColon = line.indexOf(":");
+            const rawKey = line.slice(0, firstColon).replace(/^\*\s*/, "").trim();
+            const rawVal = line.slice(firstColon + 1).trim();
+            if (/^(நாள்|days?)$/i.test(rawKey)) { _waOpts.days = Math.max(1, parseInt(rawVal, 10) || 1); continue; }
+            if (/^(போன்|phone|ph|mobile)$/i.test(rawKey)) { _waOpts.phone = normPhone(rawVal); continue; }
+            if (/^(நிகழ்ச்சி|event|type)$/i.test(rawKey)) { _waOpts.eventType = rawVal; continue; }
+            if (/^(வண்டி|vehicle|வாகனம்|transport)$/i.test(rawKey)) {
+                if (/bike|பைக்|சொந்த|self|auto|ஆட்டோ|two/i.test(rawVal)) _waOpts.transportType = "self";
+                else if (/outside|வெளி|வாடகை/i.test(rawVal)) _waOpts.transportType = "outside";
+                else _waOpts.transportType = "ak";
+                continue;
+            }
+            if (/^(ஆபரேட்டர்|operators?|ஆட்கள்|வேலையாட்கள்|staff)$/i.test(rawKey)) {
+                _waOpts.operators = rawVal.split(/[,/&]|\band\b/i).map(x => x.trim()).filter(Boolean);
+                continue;
+            }
+            if (/^(கொடுத்த தேதி|கட்டின தேதி|given|start)$/i.test(rawKey)) {
+                const gd = parseAnyDate(rawVal);
+                if (gd) extractedDate = gd;
+                continue;
+            }
+            if (/^(முடிவு தேதி|அவுக்கும் தேதி|அவுத்த தேதி|திருப்பி வாங்கிய தேதி|திருப்பி|expected|end ?date|end|return ?date|return)$/i.test(rawKey)) {
+                const ed = parseAnyDate(rawVal);
+                if (ed) {
+                    _waOpts.expectedReturn = ed;
+                    if (/அவுத்த|திருப்பி|return/i.test(rawKey)) { _waOpts.returnDate = ed; _waOpts.status = "returned"; }
+                }
+                continue;
+            }
+            if (/^(நிலை|pay|payment|status)$/i.test(rawKey)) {
+                if (/free|இலவச/i.test(rawVal)) { _waOpts.isFree = true; _waOpts.payMethod = "Free (₹0)"; }
+                else if (/கிரெடிட்|credit|pending|பாக்கி/i.test(rawVal)) { _waOpts.payMethod = "Pending"; }
+                else if (/gpay|upi|phonepe/i.test(rawVal)) { _waOpts.payMethod = "GPay"; }
+                else if (/cash|ரொக்கம்/i.test(rawVal)) { _waOpts.payMethod = "Cash"; }
+                if (/அவுத்தாச்சு|முடிந்தது|returned/i.test(rawVal)) _waOpts.status = "returned";
+                else if (/அவுக்கல|out|நடக்குது/i.test(rawVal)) _waOpts.status = "out";
+                else if (/pre|முன்பதிவு/i.test(rawVal)) _waOpts.status = "pre";
+                continue;
+            }
+            if (/^(இரவு நிகழ்ச்சி|இரவு சிறப்பு நிகழ்ச்சி|night ?event)$/i.test(rawKey)) { _waOpts.nightEvent = rawVal; continue; }
+            if (/^(வண்டி வாடகை|transport ?charge)$/i.test(rawKey)) { _waOpts.transportCharge = Math.max(0, Number(rawVal.replace(/[^\d.]/g, "")) || 0); continue; }
+            if (/^(டீசல்|diesel)$/i.test(rawKey)) { _waOpts.dieselTotal = Math.max(0, Number(rawVal.replace(/[^\d.]/g, "")) || 0); continue; }
+            if (/^(அட்வான்ஸ்|advance)$/i.test(rawKey)) { _waOpts.advance = Math.max(0, Number(rawVal.replace(/[^\d.]/g, "")) || 0); continue; }
+            if (/^(தள்ளுபடி|discount)$/i.test(rawKey)) { _waOpts.discount = Math.max(0, Number(rawVal.replace(/[^\d.]/g, "")) || 0); continue; }
+            if (/^(குறிப்பு|notes?|remarks)$/i.test(rawKey)) { _waOpts.notes = rawVal; continue; }
+            if (!rawKey || /^(மொத்த|பெயர்|ஊர்|தேதி|referred)/i.test(rawKey)) continue;
             const ip = line.split(":").map(x => x.trim());
             const itemName = ip[0].replace(/^\*\s*/, "").trim();
             const qty = parseInt(ip[1], 10) || 1;
-            const customRate = ip[2] !== undefined ? Number(ip[2]) : NaN;
-            if (/^(நாள்|days?)$/i.test(itemName)) { _waOpts.days = Math.max(1, parseInt(ip[1], 10) || 1); continue; }
-            if (/^(போன்|phone|ph)$/i.test(itemName)) { _waOpts.phone = normPhone(ip[1] || ""); continue; }
-            if (/^(நிகழ்ச்சி|event|type)$/i.test(itemName)) { _waOpts.eventType = ip[1] || ""; continue; }
-            if (/^(நிலை|pay|status)$/i.test(itemName) && /free|இலவச/i.test(ip[1] || "")) { _waOpts.isFree = true; continue; }
-            if (!itemName || /^(மொத்த|பெயர்|போன்|ஊர்|தேதி|referred)/i.test(itemName)) continue;
+            const customRate = ip[2] !== undefined && ip[2] !== "" ? Number(ip[2]) : NaN;
             const invMatch = findInvMatch(db, itemName);
             const rate = !isNaN(customRate) ? customRate : (invMatch ? invMatch.rate : 500);
             itemsList.push({ name: invMatch ? invMatch.name : itemName, qty, rate, invId: invMatch ? invMatch.id : "" });
@@ -8570,11 +8797,16 @@ window.parseWATextToBill = function () {
     }
     if (curCust && itemsList.length > 0) { createBillFromParsedData(db, curCust, curPlace, extractedDate, itemsList, _waOpts); parsedCount++; }
     if (parsedCount > 0) {
+        try { if (typeof window.nsrBackfillAkTrips === "function") window.nsrBackfillAkTrips(db); } catch (e) {}
         saveDB(db);
         if (el) el.value = "";
         showToast(`✅ வெற்றிகரமாக ${parsedCount} பில்கள் உருவாக்கப்பட்டுவிட்டன!`);
         navigateTo("bills", true);
     } else showToast("❌ டெக்ஸ்ட் ஃபார்மேட் சரியாகப் புரியவில்லை.");
+    } catch (err) {
+        console.error("parseWATextToBill error:", err);
+        showToast("❌ Auto சேர் பிழை: " + (err && err.message ? err.message : String(err)));
+    }
 };
 
 function mergeCustomerBillItems(items, defDays, ignoreRate = false) {
@@ -8749,7 +8981,7 @@ window.nsrIcon = (id, size = 24) => {
   return i ? `<svg ${NSR_ICON_ATTRS} width="${size}" height="${size}">${i.d}</svg>` : "";
 };
 
-window.getNsrColorDots = function(name, size = 10) {
+window.getNsrColorDots = function(name, size = 13) {
     const s = String(name || "").toLowerCase();
     if (!s) return "";
     const rules = [
@@ -10115,7 +10347,7 @@ function renderNewBill(el) {
                                 const defs = window.NSR_EVENT_TYPES || ["திருமண விழா மற்றும் வரவேற்பு", "காதணி விழா (காதுகுத்து)", "கோயில் திருவிழாக்கள் மற்றும் சாமி ஊர்வலம்", "பொது விழா"];
                                 const cust = (db.settings && Array.isArray(db.settings.customEventTypes)) ? db.settings.customEventTypes : [];
                                 const all = Array.from(new Set(defs.concat(cust))).filter(Boolean);
-                                return all.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("") + `<option value="__NEW__">➕ புதிய நிகழ்ச்சி சேர்...</option>`;
+                                return `<option value="">-- நிகழ்ச்சி தேர்வு (விருப்பம்) --</option>` + all.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("") + `<option value="__NEW__">➕ புதிய நிகழ்ச்சி சேர்...</option>`;
                             })()}
                         </select>
                         <div id="nb-event-new-wrap" class="hidden" style="display:none;gap:6px;margin-top:6px;">
@@ -11309,7 +11541,7 @@ function renderPayModal(b) {
         ${b.transportCharge > 0 ? `<div class="total-line"><span>வண்டி வாடகை:</span><span>₹${b.transportCharge}</span></div>` : ""}
         ${chargesOf(b) > 0 ? `<div class="total-line"><span>கூடுதல் கட்டணம்:</span><span>₹${chargesOf(b)}</span></div>` : ""}
         <div class="total-line"><span>இதுவரை செலுத்தியது:</span><span>₹${paidOf(b)}</span></div>
-        <div class="total-line grand"><span>பாக்கி:</span><span>₹${balanceOf(b)}</span></div>`;
+        <div class="total-line grand"><span>பாக்கி:</span><span>${(typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b)) ? "🎁 Free (இலவசம்) • ₹0" : "₹" + balanceOf(b)}</span></div>`;
     $("pm-amount").value = balanceOf(b) || "";
     const rows = [];
     if (b.advance > 0) rows.push(`<div class="list-card"><div class="list-top"><div><b>₹${b.advance}</b> <span class="badge badge-blue">முன்பணம்</span><div class="muted">${esc(fmtD(b.givenDate))}</div></div></div></div>`);
@@ -11321,16 +11553,40 @@ function savePayment() {
     if (!isAdmin()) return;
     const db = loadDB(), b = db.bills.find(x => x.id === $("pm-id").value);
     if (!b) return;
-    const amount = Number($("pm-amount").value) || 0, date = $("pm-date").value || today();
+    const method = $("pm-method").value;
+    const date = $("pm-date").value || today();
+    if (method === "Free (₹0)") {
+        b.payMethod = "Free (₹0)";
+        b.payStatus = "Free (₹0)";
+        b.balance = 0;
+        b.payments = Array.isArray(b.payments) ? b.payments : [];
+        logAct(db, "🎁 Free (இலவசம்)", b.billNo + " - " + (b.customerName || ""));
+        saveDB(db);
+        showToast("🎁 இந்த பில் Free (இலவசம்) எனப் பதிவானது!");
+        $("pm-note").value = "";
+        if (typeof closeModal === "function") closeModal("pay-modal");
+        else if ($("pay-modal")) $("pay-modal").classList.remove("open");
+        refresh();
+        if ($("detail-modal") && $("detail-modal").classList.contains("open") && typeof openBillDetailModal === "function") openBillDetailModal(b.id);
+        else if ($("ddm-modal") && $("ddm-modal").classList.contains("open") && typeof openBillDetailModal === "function") openBillDetailModal(b.id);
+        return;
+    }
+    const amount = Number($("pm-amount").value) || 0;
     if (amount <= 0) return showToast("சரியான தொகை தேவை!");
-    b.payments.push({ id: uid("p"), date, amount, method: $("pm-method").value, note: $("pm-note").value.trim(), by: currentUserName });
+    b.payments.push({ id: uid("p"), date, amount, method, note: $("pm-note").value.trim(), by: currentUserName });
     recalc(b);
     logAct(db, "பணம் பெறப்பட்டது", b.billNo + " - ₹" + amount);
     saveDB(db);
     showToast("✅ பணம் பதிவாகியது! பாக்கி: ₹" + b.balance);
     $("pm-note").value = "";
     renderPayModal(b);
+    if (b.balance <= 0) {
+        if (typeof closeModal === "function") closeModal("pay-modal");
+        else if ($("pay-modal")) $("pay-modal").classList.remove("open");
+    }
     refresh();
+    if ($("detail-modal") && $("detail-modal").classList.contains("open") && typeof openBillDetailModal === "function") openBillDetailModal(b.id);
+    else if ($("ddm-modal") && $("ddm-modal").classList.contains("open") && typeof openBillDetailModal === "function") openBillDetailModal(b.id);
 }
 window.deletePayment = function (billId, payId) {
     if (!isAdmin() || !ask("இந்த பணப் பதிவை நீக்கவா?")) return;
@@ -11525,16 +11781,60 @@ window.markOutsideRet = function (billId, itemIdx) {
     logAct(db, "வெளிப் பொருள் ஒப்படைப்பு", `${b.billNo} - ${b.items[itemIdx].name}`);
     saveDB(db); showToast("📦 வெளி கடையிடம் ஒப்படைக்கப்பட்டதாகப் பதிவானது!"); refresh();
 };
+window.editBillOps = window.editBillOps || [];
+window.renderEbOpsChips = function () {
+    const wrap = $("eb-ops-wrap"); if (!wrap) return;
+    const db = loadDB();
+    const names = [];
+    const seen = new Set();
+    const addN = (n) => { const nm = String(n || "").trim(); if (!nm) return; const k = nm.toLowerCase(); if (!seen.has(k)) { seen.add(k); names.push(nm); } };
+    (db.workers || []).forEach(w => addN(w && w.name));
+    (db.operators || []).forEach(o => addN(o && o.name));
+    (window.editBillOps || []).forEach(addN);
+    if (!names.length) { wrap.innerHTML = '<span class="muted" style="font-size:11px;">பெயர்களை கீழே சேர்க்கவும்</span>'; return; }
+    wrap.innerHTML = names.map(nm => {
+        const active = (window.editBillOps || []).some(x => String(x).trim().toLowerCase() === nm.toLowerCase());
+        const safe = esc(nm).replace(/'/g, "\\'");
+        return `<button type="button" class="chip" style="padding:4px 9px;font-size:11.5px;${active ? "background:#0b5d47;color:#fff;border-color:#0b5d47;" : ""}" onclick="toggleEbOp('${safe}')">${active ? "✓ " : ""}${esc(nm)}</button>`;
+    }).join("");
+};
+window.toggleEbOp = function (nm) {
+    const k = String(nm || "").trim().toLowerCase();
+    window.editBillOps = Array.isArray(window.editBillOps) ? window.editBillOps : [];
+    const idx = window.editBillOps.findIndex(x => String(x).trim().toLowerCase() === k);
+    if (idx !== -1) window.editBillOps.splice(idx, 1);
+    else window.editBillOps.push(String(nm).trim());
+    window.renderEbOpsChips();
+};
+window.addEbCustomOp = function () {
+    const inp = $("eb-new-op"); if (!inp) return;
+    const nm = (inp.value || "").trim(); if (!nm) return;
+    window.editBillOps = Array.isArray(window.editBillOps) ? window.editBillOps : [];
+    if (!window.editBillOps.some(x => String(x).trim().toLowerCase() === nm.toLowerCase())) window.editBillOps.push(nm);
+    inp.value = "";
+    window.renderEbOpsChips();
+};
 window.openEditBill = function (id) {
     if (!isAdmin()) return showToast("அட்மின் மட்டும் இதைச் செய்ய முடியும்!");
     const b = loadDB().bills.find(x => x.id === id);
     if (!b) return;
     $("eb-id").value = b.id; $("eb-no").value = b.billNo; $("eb-name").value = b.customerName; $("eb-phone").value = b.phone;
-    $("eb-place").value = b.place; if ($("eb-delivery")) $("eb-delivery").value = b.deliveryDate || ""; $("eb-given").value = b.givenDate; $("eb-expected").value = b.expectedReturn;
+    $("eb-place").value = b.place;
+    if ($("eb-event-type")) {
+        const _dbEv = loadDB();
+        const _defs = window.NSR_EVENT_TYPES || ["திருமண விழா மற்றும் வரவேற்பு", "காதணி விழா (காதுகுத்து)", "கோயில் திருவிழாக்கள் மற்றும் சாமி ஊர்வலம்", "பொது விழா", "Christmas", "மார்கழி பூஜை"];
+        const _cust = (_dbEv.settings && Array.isArray(_dbEv.settings.customEventTypes)) ? _dbEv.settings.customEventTypes : [];
+        const _allEv = Array.from(new Set(["", ..._defs, ..._cust, b.eventType || ""]));
+        $("eb-event-type").innerHTML = _allEv.map(t => `<option value="${esc(t)}">${t ? esc(t) : "-- நிகழ்ச்சி தேர்வு (விருப்பம்) --"}</option>`).join("");
+        $("eb-event-type").value = b.eventType || "";
+    }
+    if ($("eb-delivery")) $("eb-delivery").value = b.deliveryDate || ""; $("eb-given").value = b.givenDate; $("eb-expected").value = b.expectedReturn;
     $("eb-return").value = b.returnDate === "Pending" ? "" : b.returnDate;
     window.editPkgLines = Array.isArray(b.pkgLines) ? JSON.parse(JSON.stringify(b.pkgLines)) : []; if (typeof renderEbPkgLines === "function") renderEbPkgLines(); $("eb-days").value = b.days; $("eb-total").value = b.total; $("eb-advance").value = b.advance; $("eb-transport").value = b.transportCharge || 0; if ($("eb-tr-type")) $("eb-tr-type").value = b.transportType || "ak"; if ($("eb-discount")) { $("eb-discount").value = b.discount || 0; $("eb-discount").readOnly = !isAdmin(); } if ($("eb-final-amt")) $("eb-final-amt").readOnly = !isAdmin(); if ($("eb-final-amt")) $("eb-final-amt").value = "";
     editBillItems = JSON.parse(JSON.stringify(b.items || []));
     window.editBillItems = editBillItems;
+    window.editBillOps = Array.isArray(b.operators) ? b.operators.slice() : [];
+    if (typeof window.renderEbOpsChips === "function") window.renderEbOpsChips();
     renderEditBillItems();
     $("edit-bill-modal").classList.add("open");
 };
@@ -11548,6 +11848,7 @@ window.saveEditedBill = function () {
     if (b.status === "out") restoreStock(db, b);
     b.billNo = newNo; b.customerName = $("eb-name").value.trim(); b.phone = normPhone($("eb-phone").value);
     b.place = $("eb-place").value.trim();
+    if ($("eb-event-type")) b.eventType = $("eb-event-type").value.trim();
     if ($("eb-delivery")) b.deliveryDate = normalizeDate($("eb-delivery").value);
     b.givenDate = normalizeDate($("eb-given").value); b.expectedReturn = normalizeDate($("eb-expected").value);
     b.returnDate = $("eb-return").value.trim() ? normalizeDate($("eb-return").value.trim()) : "Pending";
@@ -11563,6 +11864,7 @@ window.saveEditedBill = function () {
     b.advance = Math.max(0, Number($("eb-advance").value) || 0);
     b.transportCharge = Math.max(0, Number($("eb-transport").value) || 0);
     if ($("eb-tr-type")) b.transportType = $("eb-tr-type").value || "ak";
+    if (Array.isArray(window.editBillOps)) { b.operators = window.editBillOps.filter(Boolean); b.operatorCount = b.operators.length; }
     if ($("eb-discount")) b.discount = Math.max(0, Number($("eb-discount").value) || 0);
     const hasPendingItems = b.items.some(it => outstandingQty(it) > 0);
     if (b.status !== "Cancelled") {
@@ -11578,7 +11880,7 @@ window.saveEditedBill = function () {
             linkedIndices.push(i);
         }
     });
-    if (b.status === "Cancelled" || b.transportCharge <= 0 || b.transportType !== "ak") {
+    if (b.status === "Cancelled" || b.transportType !== "ak") {
         for (let k = linkedIndices.length - 1; k >= 0; k--) db.akTrips.splice(linkedIndices[k], 1);
     } else if (linkedIndices.length === 1) {
         const t = db.akTrips[linkedIndices[0]];
@@ -11738,40 +12040,49 @@ window.buildYellowPkgRows = function (b) {
         return "-";
     };
     const pkgRows = (Array.isArray(b && b.pkgLines) && b.pkgLines.length > 0)
-        ? b.pkgLines.filter(pl => Number(pl.amount || 0) > 0).map(pl => ({
-            label: pl.label || "வாடகை",
-            qtyTxt: qtyForLabel(pl.label),
-            amount: Number(pl.amount || 0)
-        }))
+        ? b.pkgLines.filter(pl => Number(pl.amount || 0) > 0).map(pl => {
+            const _lbl = pl.label || "வாடகை";
+            const _dLbl = /நாள்|day/i.test(_lbl) ? _lbl : `${_lbl} (${days} நாள்)`;
+            return {
+                label: _dLbl,
+                qtyTxt: qtyForLabel(pl.label),
+                amount: Number(pl.amount || 0)
+            };
+        })
         : [];
     const grpOrder = ["🔊 மைக் செட்", "💡 லைட்டிங்", "⚡ ஜெனரேட்டர்", "🍲 பாத்திரம் வாடகை", "அடுப்பு", "மிக்ஸி", "சேர்", "டேபிள்", "ஸ்டூல்", "📦 மற்றவை"];
     const groups = new Map();
-    const addGrp = (key, qty, amt, isVessel) => {
-        if (!groups.has(key)) groups.set(key, { label: key, qty: 0, amount: 0, isVessel: !!isVessel });
+    const addGrp = (key, qty, amt, isVessel, itemD) => {
+        if (!groups.has(key)) groups.set(key, { label: key, qty: 0, amount: 0, isVessel: !!isVessel, maxDays: 0 });
         const g = groups.get(key);
-        if (Number(amt || 0) > 0) g.qty += Number(qty || 0);
+        if (Number(amt || 0) > 0) {
+            g.qty += Number(qty || 0);
+            const _d = Math.max(1, Number(itemD || days));
+            if (_d > g.maxDays) g.maxDays = _d;
+        }
         g.amount += Number(amt || 0);
     };
     items.forEach(it => {
         const nm = String(it.name || "").trim();
         const q = Number(it.qty || 0);
         const a = amtOf(it);
+        const dU = (it.itemDays && it.itemDays > 0) ? Number(it.itemDays) : days;
         const iv = findInv(it);
         const fld = iv ? String(iv.folder || "").trim() : "";
         const cat = iv ? String(iv.category || "").trim() : "";
-        if (/sound/i.test(fld) || /sound/i.test(cat)) { addGrp("🔊 மைக் செட்", q, a, false); return; }
-        if (/lighting|decor|கேபிள்|வயர்/i.test(fld) || /lighting|decor|கேபிள்|வயர்/i.test(cat)) { addGrp("💡 லைட்டிங்", q, a, false); return; }
-        if (/generator|ஜெனரேட்டர்/i.test(fld) || /generator|ஜெனரேட்டர்/i.test(cat)) { addGrp("⚡ ஜெனரேட்டர்", q, a, false); return; }
-        if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|பாக்ஸ்|8x12|8×12|எல்எம்டி|lmt|கிராஸ்ஓவர்|ஸ்பிளிட்டர்|லேப்டாப்|டேப்|லீட்|பின்|பேபி ஸ்டாண்ட்|sound|mic|speaker|amp|ahuja|horn|unit|mixer|wireless|stand|crossover|splitter|\bbt\b)/i.test(nm)) addGrp("🔊 மைக் செட்", q, a, false);
-        else if (/(லைட்|சீரியல்|தோரணம்|தட்டி|பல்பு|பவர்|சேசர்|smps|போல்|கிளாம்ப்|ஸ்டெபிலைசர்|சுவிட்ச்|சேஞ்ச்ஓவர்|நைலான்|led|போகஸ்|power|light|decor|bulb|serial|smd|flood|toran|strip|pixel|wire|cable|chaser|focus|tube|\bpar\b|watt)/i.test(nm)) addGrp("💡 லைட்டிங்", q, a, false);
-        else if (/அடுப்பு/i.test(nm)) addGrp("அடுப்பு", q, a, false);
-        else if (/மிக்ஸி|mixi/i.test(nm)) addGrp("மிக்ஸி", q, a, false);
-        else if (/சேர்|chair/i.test(nm)) addGrp("சேர்", q, a, false);
-        else if (/டேபிள்|table/i.test(nm)) addGrp("டேபிள்", q, a, false);
-        else if (/ஸ்டூல்|stool/i.test(nm)) addGrp("ஸ்டூல்", q, a, false);
-        else if (/ஜெனரேட்டர்|generator/i.test(nm)) addGrp("⚡ ஜெனரேட்டர்", q, a, false);
-        else if (/பாத்திரம்|அண்டா|சட்டி|குண்டான்|தவளை|தட்டு|டம்ளர்|கரண்டி|வாலி|டேக்ஸா|வாணலி|இட்லி|குக்கர்|பிரியாணி|சல்லடை|ஜக்|கப்|vessel|pot|plate|tumbler|bucket|cooker|pan|ladle|jug|cup/i.test(nm) || /பாத்திரம்/.test(fld)) addGrp("🍲 பாத்திரம் வாடகை", q, a, true);
-        else addGrp("📦 மற்றவை", q, a, false);
+        if (/sound/i.test(fld) || /sound/i.test(cat)) { addGrp("🔊 மைக் செட்", q, a, false, dU); return; }
+        if (/lighting|decor|கேபிள்|வயர்/i.test(fld) || /lighting|decor|கேபிள்|வயர்/i.test(cat)) { addGrp("💡 லைட்டிங்", q, a, false, dU); return; }
+        if (/generator|ஜெனரேட்டர்/i.test(fld) || /generator|ஜெனரேட்டர்/i.test(cat)) { addGrp("⚡ ஜெனரேட்டர்", q, a, false, dU); return; }
+        if (/(சவுண்ட்|மைக்|ஸ்பீக்கர்|ஆம்பிளி|ஆம்ப்|மிக்சர்|யூனிட்|ஹார்ன்|பாக்ஸ்|8x12|8×12|எல்எம்டி|lmt|கிராஸ்ஓவர்|ஸ்பிளிட்டர்|லேப்டாப்|டேப்|லீட்|பின்|பேபி ஸ்டாண்ட்|sound|mic|speaker|amp|ahuja|horn|unit|mixer|wireless|stand|crossover|splitter|\bbt\b)/i.test(nm)) addGrp("🔊 மைக் செட்", q, a, false, dU);
+        else if (/(லைட்|சீரியல்|தோரணம்|தட்டி|பல்பு|பவர்|சேசர்|smps|போல்|கிளாம்ப்|ஸ்டெபிலைசர்|சுவிட்ச்|சேஞ்ச்ஓவர்|நைலான்|led|போகஸ்|power|light|decor|bulb|serial|smd|flood|toran|strip|pixel|wire|cable|chaser|focus|tube|\bpar\b|watt)/i.test(nm)) addGrp("💡 லைட்டிங்", q, a, false, dU);
+        else if (/அடுப்பு/i.test(nm)) addGrp("அடுப்பு", q, a, false, dU);
+        else if (/மிக்ஸி|mixi/i.test(nm)) addGrp("மிக்ஸி", q, a, false, dU);
+        else if (/சேர்|chair/i.test(nm)) addGrp("சேர்", q, a, false, dU);
+        else if (/டேபிள்|table/i.test(nm)) addGrp("டேபிள்", q, a, false, dU);
+        else if (/ஸ்டூல்|stool/i.test(nm)) addGrp("ஸ்டூல்", q, a, false, dU);
+        else if (/ஜெனரேட்டர்|generator/i.test(nm)) addGrp("⚡ ஜெனரேட்டர்", q, a, false, dU);
+        else if (/பாத்திரம்|அண்டா|சட்டி|குண்டான்|தவளை|தட்டு|டம்ளர்|கரண்டி|வாலி|டேக்ஸா|வாணலி|இட்லி|குக்கர்|பிரியாணி|சல்லடை|ஜக்|கப்|vessel|pot|plate|tumbler|bucket|cooker|pan|ladle|jug|cup/i.test(nm) || /பாத்திரம்/.test(fld)) addGrp("🍲 பாத்திரம் வாடகை", q, a, true, dU);
+        else addGrp("📦 மற்றவை", q, a, false, dU);
     });
     const itemRows = Array.from(groups.values())
         .filter(g => Number(g.amount || 0) > 0)
@@ -11784,7 +12095,7 @@ window.buildYellowPkgRows = function (b) {
             return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
         })
         .map(g => ({
-            label: g.label,
+            label: `${g.label} (${Math.max(1, g.maxDays || days)} நாள்)`,
             qtyTxt: g.isVessel ? "மொத்தம்" : String(Math.max(1, g.qty)).padStart(2, "0"),
             amount: g.amount
         }));
@@ -11797,7 +12108,8 @@ window.viewBill = function (id, mode = "full") {
         try { safeStorageSet(DB_KEY, JSON.stringify(db)); } catch (e) {}
     }
     const isDraftPreview = (String(id) === "__draft_preview__");
-    const b = isDraftPreview ? window._previewDraftBillObj : db.bills.find(x => String(x.id) === String(id));
+    const isMergedPreview = (String(id) === "__merged_preview__");
+    const b = (isDraftPreview || isMergedPreview) ? window._previewDraftBillObj : db.bills.find(x => String(x.id) === String(id));
     if (!b) return;
     const canSeeBillAmt = canMemberSeeBillMoney(b, db);
     if (!canSeeBillAmt) mode = "pkg";
@@ -12517,8 +12829,6 @@ window.openContactEditModal = function (kind, key) {
         </div>`;
     $("day-details-modal").classList.add("open");
 };
-
-
 
 window.nsrToggleDotsPopup = function (menuId, ev) {
     if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -13452,7 +13762,7 @@ window.openCustomerLedger = function (phone) {
             <div class="list-card" style="padding:10px;">
                 <div class="list-top">
                     <div><span class="badge badge-blue">${esc(b.billNo)}</span> <b>${fmtD(b.givenDate)}</b><div class="muted">${b.items.map(it => esc(it.name) + "×" + it.qty).join(", ")}</div></div>
-                    <div style="text-align:right;"><b>${esc(money(grandOf(b)))}</b><div class="muted">${balanceOf(b) > 0 ? "பாக்கி: " + esc(money(balanceOf(b))) : "✅ வரவு"}</div></div>
+                    <div style="text-align:right;"><b>${(typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b)) ? "🎁 Free" : esc(money(grandOf(b)))}</b><div class="muted">${(typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b)) ? "🎁 இலவசம்" : (balanceOf(b) > 0 ? "பாக்கி: " + esc(money(balanceOf(b))) : "✅ வரவு")}</div></div>
                 </div>
             </div>`).join("") : ""}
         ${cEvents.length ? `<div style="font-weight:800;font-size:12.5px;color:var(--primary-deep);margin:8px 0 4px;">📅 நிகழ்ச்சிகள் (${cEvents.length}):</div>` + cEvents.map(ev => `
@@ -15491,6 +15801,8 @@ window.openRegularViewModal = function (rfId) {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rf-view-modal');openRegularEditModal('${sid(rf.id)}')">✏️ Edit</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="nsrRemoveDynModal('rf-view-modal');nsrRemoveDynModal('rf-cat-modal');sendRegularFunctionToBill('${sid(rf.id)}')">🧾 பில்லுக்கு அனுப்பு</button>
+            <button type="button" class="btn btn-soft btn-sm" style="border:1.5px solid #2563eb;color:#1d4ed8;font-weight:800;" onclick="nsrRemoveDynModal('rf-view-modal');nsrRemoveDynModal('rf-cat-modal');sendRegularFunctionToPreBooking('${sid(rf.id)}')">📌 Pre-Booking</button>
+            <button type="button" class="btn btn-soft btn-sm" style="border:1px solid #f59e0b;color:#92400e;" onclick="markRegularFunctionMissed('${sid(rf.id)}')">❌ இந்த வருஷம் இல்ல</button>
             <button type="button" class="btn btn-whatsapp btn-sm" onclick="shareRegularFunctionWA('${sid(rf.id)}')">📲 PDF / WA</button>
             ${isAdmin() ? `<button type="button" class="btn btn-red-soft btn-sm" onclick="delRegularFunction('${sid(rf.id)}')">🗑️</button>` : ""}
         </div>`;
@@ -15722,6 +16034,182 @@ window.sendRegularFunctionToBill = function (rfId) {
     }, 40);
 };
 
+window.sendRegularFunctionToPreBooking = function (rfId) {
+    const db = loadDB();
+    const rf = (db.regularFunctions || []).find(x => sid(x.id) === String(rfId));
+    if (!rf) return;
+    const tMap = { "ஜனவரி": 1, "பிப்ரவரி": 2, "மார்ச்": 3, "ஏப்ரல்": 4, "மே": 5, "ஜூன்": 6, "ஜூலை": 7, "ஆகஸ்ட்": 8, "செப்டம்பர்": 9, "அக்டோபர்": 10, "நவம்பர்": 11, "டிசம்பர்": 12 };
+    const now = new Date();
+    let evDate = today();
+    const moTxt = String(rf.month || "").trim();
+    const mNum = Number(rf.month) || tMap[moTxt] || (Object.keys(tMap).find(k => moTxt.includes(k)) ? tMap[Object.keys(tMap).find(k => moTxt.includes(k))] : 0);
+    if (mNum >= 1 && mNum <= 12) {
+        let yr = now.getFullYear();
+        const curM = now.getMonth() + 1;
+        const isPongal = /பொங்கல்|pongal/i.test(String(rf.eventType || "") + " " + String(rf.title || ""));
+        const day = Number(rf.day) || (isPongal ? 14 : 1);
+        if (mNum < curM || (mNum === curM && day < now.getDate())) yr += 1;
+        evDate = `${yr}-${pad(mNum)}-${pad(day)}`;
+    }
+    window._pendingRegularPreBook = { rfId: rf.id, eventType: rf.eventType || "", title: rf.title || "", cust: rf.note || rf.customerName || "", place: rf.place || "", date: evDate, items: Array.isArray(rf.items) ? rf.items : [] };
+    if (typeof window.setEventsTab === "function") window.setEventsTab("events");
+    navigateTo("events");
+    setTimeout(() => {
+        if ($("ev-title")) $("ev-title").value = rf.eventType || rf.title || "";
+        if ($("ev-cust")) $("ev-cust").value = rf.note || rf.customerName || "";
+        if ($("ev-place")) $("ev-place").value = rf.place || "";
+        const _isPongal = /பொங்கல்|pongal/i.test(String(rf.eventType || "") + " " + String(rf.title || ""));
+        const _dtObj = new Date(evDate + "T12:00:00");
+        const _setupObj = new Date(_dtObj.getTime() - 86400000);
+        const _endObj = new Date(_dtObj.getTime() + (_isPongal ? 86400000 : 0));
+        const _setupIso = `${_setupObj.getFullYear()}-${pad(_setupObj.getMonth() + 1)}-${pad(_setupObj.getDate())}`;
+        const _endIso = `${_endObj.getFullYear()}-${pad(_endObj.getMonth() + 1)}-${pad(_endObj.getDate())}`;
+        if ($("ev-book-date")) $("ev-book-date").value = today();
+        if ($("ev-setup-date")) $("ev-setup-date").value = _setupIso;
+        if ($("ev-end-date")) $("ev-end-date").value = _endIso;
+        if ($("ev-date")) { $("ev-date").value = evDate; try { $("ev-date").focus(); } catch (e) {} }
+        const matNote = (rf.items || []).filter(p => p && p.name).map(p => `${p.name}×${p.qty || 1}`).join(", ");
+        if ($("ev-desc")) $("ev-desc").value = [rf.title && rf.title !== rf.eventType ? rf.title : "", matNote ? "பொருட்கள்: " + matNote : ""].filter(Boolean).join(" | ");
+        showToast("📅 '" + (rf.title || "ரெகுலர்") + "' Events Pre-Booking படிவத்தில் ஏற்றப்பட்டது! தேதியை சரிபார்த்து சேமிக்கவும்.");
+    }, 60);
+};
+
+// === NSR v31.4: Non-Destructive Sectioned Merge PDF + 5d/3d Regular Alert + Sync Doctor ===
+
+
+window.tripRouteText = function (t) {
+    if (!t) return "-";
+    if (t.route && String(t.route).trim()) return String(t.route).trim();
+    const from = String(t.from || t.fromPlace || t.startPlace || t.pickup || "").trim();
+    const to = String(t.to || t.toPlace || t.endPlace || t.drop || t.place || "").trim();
+    if (from && to) return from + " → " + to;
+    return from || to || "-";
+};
+
+window.nsrIsFreeBill = function (b) {
+    if (!b) return false;
+    const pm = String(b.payMethod || b.payStatus || "").toLowerCase();
+    return pm.indexOf("free") !== -1 || pm.indexOf("இலவச") !== -1;
+};
+window.nsrBillRentalValue = function (b) {
+    if (!b) return 0;
+    const days = Math.max(1, Number(b.days) || 1);
+    const itemsSum = (Array.isArray(b.items) ? b.items : []).reduce((s, it) => {
+        const dU = (it.itemDays && it.itemDays > 0) ? it.itemDays : days;
+        const rate = Number(it.rate) || 0;
+        const qty = Number(it.qty) || 1;
+        return s + (it.isLot ? rate : qty * rate) * dU;
+    }, 0);
+    return Math.round(itemsSum + Number(b.transportCharge || 0));
+};
+
+window.nsrOpenSectionedMergePDF = function (idsOverride) {
+    const db = loadDB();
+    const selIds = Array.isArray(idsOverride) ? idsOverride.map(String) : (Array.isArray(window._lastMergeIds) ? window._lastMergeIds.map(String) : []);
+    if (selIds.length < 2) return showToast("⚠️ மெர்ஜ் PDF-க்கு 2 பில்கள் தேர்ந்தெடுக்கவும்!");
+    const matched = (db.bills || []).filter(b => selIds.includes(String(b.id)))
+        .sort((a, b) => String(a.givenDate || "").localeCompare(String(b.givenDate || "")));
+    if (matched.length < 2) return showToast("⚠️ பில்கள் கிடைக்கவில்லை!");
+    const first = matched[0];
+    let doneTotal = 0;
+    let donePaid = 0;
+    const pendingTitles = [];
+    const sectionsHtml = matched.map((b, idx) => {
+        const isOngoing = (b.status === "out" || b.status === "pre");
+        const bTot = (typeof grandOf === "function") ? grandOf(b) : Number(b.total || 0);
+        const bPaid = (typeof paidOf === "function") ? paidOf(b) : 0;
+        if (!isOngoing) { doneTotal += bTot; donePaid += bPaid; }
+        else pendingTitles.push(`${b.eventType || b.billNo} (${fmtD(b.givenDate)}${b.expectedReturn ? " → " + fmtD(b.expectedReturn) : ""})`);
+        const badge = isOngoing
+            ? `<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;">⏳ நடந்து கொண்டிருக்கிறது</span>`
+            : `<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;">✅ முடிந்தது</span>`;
+        const rows = (b.items || []).map((it, i) => {
+            const _dU = Math.max(1, Number(it.itemDays || b.days || 1));
+            const _amt = it.isLot ? Number(it.rate || 0) : (Number(it.rate || 0) * Number(it.qty || 1) * _dU);
+            return `<tr><td>${i + 1}</td><td>${esc(it.name || "-")} <span style="color:#64748b;font-size:11px;">(${_dU} நாள்)</span></td><td style="text-align:center;">${esc(it.qty || 1)}</td><td style="text-align:right;">${isOngoing ? "—" : ("₹" + _amt)}</td></tr>`;
+        }).join("");
+        return `
+        <div style="margin:12px 0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;">
+            <div style="background:#f8fafc;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div><b>பகுதி ${idx + 1} • ${esc(b.billNo)}</b> • ${esc(fmtD(b.givenDate))}${b.expectedReturn ? ` → ${esc(fmtD(b.expectedReturn))}` : ""} (<b>${Math.max(1, Number(b.days || 1))} நாள்</b>)</div>
+                ${badge}
+            </div>
+            <table class="invoice-table" style="margin:0;"><thead><tr><th>#</th><th>விவரம்</th><th style="text-align:center;">எண்ணிக்கை</th><th style="text-align:right;">தொகை</th></tr></thead><tbody>${rows}</tbody></table>
+            <div style="padding:7px 10px;text-align:right;font-size:12.5px;font-weight:800;background:#fff;">${isOngoing ? `<span style="color:#92400e;">⏳ இறுதி கணக்கு நிலுவையில் (நிகழ்ச்சி முடிந்ததும் சேர்க்கப்படும்)</span>` : `பகுதி ${idx + 1} தொகை: ₹${bTot}${bPaid > 0 ? ` | வரவு: ₹${bPaid}` : ""}`}</div>
+        </div>`;
+    }).join("");
+    const doneBal = Math.max(0, doneTotal - donePaid);
+    const fullHtml = `
+        <div style="margin-bottom:8px;font-size:13px;line-height:1.6;">
+            <b>வாடிக்கையாளர்:</b> ${esc(first.customerName || "-")}<br>
+            <b>ஊர்:</b> ${esc(first.place || "-")} ${first.eventType ? `• <b>நிகழ்ச்சி:</b> ${esc(first.eventType)}` : ""}
+        </div>
+        ${sectionsHtml}
+        <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #10b981;font-size:13px;line-height:1.7;">
+            <div><b>${pendingTitles.length ? "✅ இப்போது செலுத்த வேண்டியது (முடிந்த பணி)" : "💰 மொத்தத் தொகை (அனைத்தும் சேர்த்து)"}: ₹${doneTotal}</b></div>
+            ${donePaid > 0 ? `<div>வரவு: ₹${donePaid} | <b>பாக்கி: ₹${doneBal}</b></div>` : ""}
+            ${pendingTitles.length ? `<div style="color:#92400e;font-size:11.5px;margin-top:4px;">⏳ நடைபெறும் பணி: ${esc(pendingTitles.join(", "))} — முடிந்த பிறகு இறுதி தொகை தனியாகச் சேர்க்கப்படும்.</div>` : ""}
+        </div>`;
+    const waTxt = `*NEW SELVAM RADIOS - இணைக்கப்பட்ட பில்*\n👤 ${first.customerName || "-"}\n📍 ${first.place || "-"}\n\n✅ முடிந்த பணி மொத்தம்: *₹${doneTotal}*${donePaid > 0 ? `\nவரவு: ₹${donePaid} | பாக்கி: *₹${doneBal}*` : ""}${pendingTitles.length ? `\n\n⏳ நடைபெறுகிறது: ${pendingTitles.join(", ")}` : ""}\nநன்றி! 🙏`;
+    if (typeof CommonShare !== "undefined" && CommonShare.openPDFModal) {
+        CommonShare.openPDFModal({ docTitle: `Merged_${first.place || "NSR"}`, subTitle: "COMBINED CUSTOMER BILL (SEPARATE RECORDS KEPT)", htmlContent: fullHtml, whatsappText: waTxt, whatsappPhone: first.phone || "" });
+    }
+};
+
+window.nsrGetUpcomingRegularAlerts = function (db) {
+    db = db || loadDB();
+    const rfs = Array.isArray(db.regularFunctions) ? db.regularFunctions : [];
+    const evs = Array.isArray(db.events) ? db.events : [];
+    const missed = Array.isArray(db.missedRegulars) ? db.missedRegulars : [];
+    const tMap = { "ஜனவரி": 1, "பிப்ரவரி": 2, "மார்ச்": 3, "ஏப்ரல்": 4, "மே": 5, "ஜூன்": 6, "ஜூலை": 7, "ஆகஸ்ட்": 8, "செப்டம்பர்": 9, "அக்டோபர்": 10, "நவம்பர்": 11, "டிசம்பர்": 12 };
+    const now = new Date();
+    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const alerts = [];
+    rfs.forEach(rf => {
+        const moTxt = String(rf.month || "").trim();
+        const mNum = Number(rf.month) || tMap[moTxt] || (Object.keys(tMap).find(k => moTxt.includes(k)) ? tMap[Object.keys(tMap).find(k => moTxt.includes(k))] : 0);
+        if (mNum < 1 || mNum > 12) return;
+        const isPongal = /பொங்கல்|pongal/i.test(String(rf.eventType || "") + " " + String(rf.title || ""));
+        const day = Number(rf.day) || (isPongal ? 14 : 1);
+        let yr = now.getFullYear();
+        let target = new Date(yr, mNum - 1, day).getTime();
+        let diffDays = Math.round((target - todayMid) / 86400000);
+        if (diffDays < -2) { yr += 1; target = new Date(yr, mNum - 1, day).getTime(); diffDays = Math.round((target - todayMid) / 86400000); }
+        if (diffDays >= 0 && diffDays <= 5) {
+            const alreadyMissed = missed.some(m => String(m.rfId) === String(rf.id) && String(m.year) === String(yr));
+            const alreadyBooked = evs.some(e => String(e.date || "").startsWith(String(yr)) && String(e.place || "").trim().toLowerCase() === String(rf.place || "").trim().toLowerCase() && String(e.title || "").toLowerCase().includes(String(rf.eventType || rf.title || "").slice(0, 5).toLowerCase()));
+            if (!alreadyMissed && !alreadyBooked) alerts.push({ rf, daysLeft: diffDays, date: `${yr}-${pad(mNum)}-${pad(day)}` });
+        }
+    });
+    return alerts;
+};
+
+window.nsrRenderSyncDoctorStrip = function () {
+    const db = loadDB();
+    const bCount = (db.bills || []).length;
+    const isFile = String(location.protocol || "").toLowerCase() === "file:" || String(location.href || "").includes("filemanager");
+    const lastSync = localStorage.getItem("NSR_LAST_SYNC_TS") || "";
+    const syncLbl = lastSync ? new Date(Number(lastSync)).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "இன்னும் இல்லை";
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;margin-bottom:8px;border-radius:10px;font-size:11px;font-weight:700;background:${isFile ? "#fef2f2" : "#f0fdf4"};border:1px solid ${isFile ? "#fca5a5" : "#86efac"};color:${isFile ? "#991b1b" : "#166534"};">
+        <span>${isFile ? "⚠️ Local File!" : "☁️ Cloud Sync"} • பில்: ${bCount} • கடைசி Sync: ${esc(syncLbl)}</span>
+        <button type="button" class="btn btn-soft btn-sm" style="padding:2px 8px;font-size:10.5px;" onclick="if(typeof syncFromCloud==='function')syncFromCloud(true);else if(typeof pullFromCloud==='function')pullFromCloud();else refresh();">🔄 Sync</button>
+    </div>`;
+};
+
+window.markRegularFunctionMissed = function (rfId) {
+    const db = loadDB();
+    const rf = (db.regularFunctions || []).find(x => sid(x.id) === String(rfId));
+    if (!rf) return;
+    const yr = new Date().getFullYear();
+    const mo = pad(new Date().getMonth() + 1);
+    db.missedRegulars = Array.isArray(db.missedRegulars) ? db.missedRegulars : [];
+    if (!db.missedRegulars.some(m => String(m.rfId) === String(rf.id) && String(m.year) === String(yr))) {
+        db.missedRegulars.push({ id: uid("mr"), rfId: rf.id, title: rf.title || "", place: rf.place || "", year: yr, ym: yr + "-" + mo, note: "இந்த வருஷம் நடைபெறவில்லை / மிஸ் ஆச்சு", date: today() });
+        logAct(db, "⚠️ ரெகுலர் மிஸ் / இல்லை", (rf.title || "") + " (" + yr + ")");
+        saveDB(db);
+    }
+    showToast("⚠️ '" + (rf.title || "") + "' — " + yr + " மிஸ் ஆன ரெகுலர் பட்டியலில் பதிவானது!");
+};
 window.saveCurrentDraftToRegular = function () {
     const rawName = ($("nb-name")?.value || "").trim();
     const evType = ($("nb-event-type")?.value || "").trim();
@@ -15751,9 +16239,52 @@ window.saveCurrentDraftToRegular = function () {
     showToast("⭐ '" + title + "' ரெகுலர் ஃபங்ஷனில் சேமிக்கப்பட்டது!");
 };
 
+window.nsrOpenEventDetailModal = function (place, title, billIdsArr) {
+    const db = loadDB();
+    const ids = Array.isArray(billIdsArr) ? billIdsArr.map(String) : [];
+    const matched = (db.bills || []).filter(b => ids.includes(String(b.id)) || (place && String(b.place || "").trim().toLowerCase() === String(place).trim().toLowerCase() && title && String(b.eventType || b.customerName || "").trim().toLowerCase() === String(title).trim().toLowerCase()));
+    if (!matched.length) return showToast("இந்த நிகழ்ச்சிக்கு பில் பதிவு இல்லை.");
+    const sorted = matched.slice().sort((a, b) => String(a.givenDate || "").localeCompare(String(b.givenDate || "")));
+    const opsSet = new Set();
+    const visitLines = [];
+    sorted.forEach(b => {
+        const bOps = new Set();
+        (b.operators || []).forEach(n => { const t = String(n || "").trim(); if (t) { bOps.add(t); opsSet.add(t); } });
+        (b.operatorLogs || []).forEach(o => { const t = String((o && o.name) || "").trim(); if (t) { bOps.add(t); opsSet.add(t); } });
+        (db.assignments || []).forEach(a => {
+            if (String(a.billId || "") === String(b.id) || (normalizeDate(a.date || "") === normalizeDate(b.givenDate || "") && String(a.title || "").toLowerCase().includes(String(b.place || "___").toLowerCase()))) {
+                const t = String(a.workerName || "").trim();
+                if (t) { bOps.add(t); opsSet.add(t); }
+            }
+        });
+        const trLbl = b.transportType === "outside" ? "🚕 ஹையர் வண்டி" : (b.transportType === "self" ? "🏍️ பைக் / சொந்த வண்டி" : "🚚 AK தோஸ்த்");
+        visitLines.push(`<div style="padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px;font-size:12.5px;">
+            <b>📅 ${fmtD(b.givenDate)}${b.expectedReturn ? " → " + fmtD(b.expectedReturn) : ""}</b> (${b.days || 1} நாள்) • ${trLbl}
+            <div class="muted" style="font-size:11.5px;margin-top:2px;">👷 ${bOps.size ? esc(Array.from(bOps).join(", ")) : "ஆபரேட்டர் பதிவு இல்லை"}</div>
+        </div>`);
+    });
+    const matMap = new Map();
+    sorted.forEach(b => (b.items || []).forEach(it => {
+        const nm = String(it.name || "").trim();
+        if (!nm) return;
+        matMap.set(nm, (matMap.get(nm) || 0) + Number(it.qty || 1));
+    }));
+    const matHtml = Array.from(matMap.entries()).map(([nm, q]) => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #e2e8f0;font-size:12.5px;"><span>${esc(nm)}</span><b>× ${q}</b></div>`).join("");
+    const totAmt = sorted.reduce((s, b) => s + Number(grandOf(b) || 0), 0);
+    const paidAmt = sorted.reduce((s, b) => s + Number(paidOf(b) || 0), 0);
+    const balAmt = Math.max(0, totAmt - paidAmt);
+    const admBox = isAdmin() ? `<div style="margin-top:10px;padding:9px 11px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;font-size:12.5px;font-weight:800;color:#065f46;">💰 மொத்தம்: ₹${totAmt} • வரவு: ₹${paidAmt} • பாக்கி: ₹${balAmt}</div>` : "";
+    $("ddm-title").textContent = `📍 ${place || ""} — ${title || sorted[0].eventType || sorted[0].customerName}`;
+    $("ddm-body").innerHTML = `<div style="font-weight:800;font-size:12.5px;margin-bottom:6px;color:#0b5d47;">📅 வேலை நடந்த தேதிகள் &amp; ஆட்கள்</div>
+        ${visitLines.join("")}
+        <div style="font-weight:800;font-size:12.5px;margin:10px 0 4px;color:#0b5d47;">📦 லாஸ்ட் டைம் யூஸ் பண்ணிய மெட்டீரியல்</div>
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px;">${matHtml || '<span class="muted">பொருட்கள் இல்லை</span>'}</div>
+        ${admBox}`;
+    $("day-details-modal").classList.add("open");
+};
 window.saveBillToRegular = function (billIdx) {
     const db = loadDB();
-    const b = (db.bills || [])[billIdx];
+    const b = (db.bills || []).find(x => String(x.id) === String(billIdx)) || (db.bills || [])[Number(billIdx)];
     if (!b) return;
     const defTitle = (b.place && b.eventType) ? `${b.place} ${b.eventType}` : (b.customerName || b.eventType || "ரெகுலர் ஃபங்ஷன்").trim();
     const title = (prompt("⭐ ரெகுலர் ஃபங்ஷன் தலைப்பு (Headline):", defTitle) || "").trim();
@@ -15893,15 +16424,30 @@ window.openVillageDetailModal = function (villageKey) {
     const v = list.find(x => x.name.toLowerCase() === String(villageKey || "").toLowerCase());
     if (!v) return;
     const adm = isAdmin();
-    const billsHtml = v.bills.length === 0 ? `<div class="muted" style="font-size:12px;">பில்கள் இல்லை.</div>` :
-        v.bills.slice().reverse().map(b => `
-            <div onclick="nsrRemoveDynModal('vil-modal');openBillDetailModal('${sid(b.id)}')" style="cursor:pointer;padding:7px 9px;background:#fff;border:1px solid var(--border-light);border-radius:8px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">
-                <div>
-                    <div style="font-weight:800;font-size:12.5px;">🧾 ${esc(b.eventType || b.customerName || "நிகழ்ச்சி")}</div>
-                    <div class="muted" style="font-size:11px;">${esc(b.customerName || "-")} • ${esc(fmtD(b.givenDate || b.date || ""))}</div>
+    const evGrpMap = new Map();
+    v.bills.forEach(b => {
+        const custK = String(b.customerName || "-").trim().toLowerCase();
+        const evK = String(b.eventType || "").trim().toLowerCase();
+        const key = custK + "||" + evK;
+        if (!evGrpMap.has(key)) evGrpMap.set(key, { title: b.eventType || b.customerName || "நிகழ்ச்சி", cust: b.customerName || "-", bills: [] });
+        evGrpMap.get(key).bills.push(b);
+    });
+    const evGroups = Array.from(evGrpMap.values()).reverse();
+    const billsHtml = evGroups.length === 0 ? `<div class="muted" style="font-size:12px;">நிகழ்ச்சிகள் இல்லை.</div>` :
+        evGroups.map(g => {
+            const idsJson = esc(JSON.stringify(g.bills.map(x => String(x.id))));
+            const safePl = esc(v.name).replace(/'/g, "\\'");
+            const safeTt = esc(g.title).replace(/'/g, "\\'");
+            const totAmt = g.bills.reduce((s, x) => s + Number(grandOf(x) || 0), 0);
+            const dtLbl = g.bills.length > 1 ? `${fmtD(g.bills[0].givenDate || "")} (${g.bills.length} பில்)` : fmtD(g.bills[0].givenDate || "");
+            return `<div onclick="nsrRemoveDynModal('vil-modal');nsrOpenEventDetailModal('${safePl}','${safeTt}',JSON.parse(this.dataset.ids))" data-ids="${idsJson}" style="cursor:pointer;padding:8px 10px;background:#fff;border:1px solid var(--border-light);border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="min-width:0;flex:1;">
+                    <div style="font-weight:800;font-size:12.5px;">🎉 ${esc(g.title)}${g.bills.length > 1 ? ` <span class="badge badge-blue" style="font-size:10px;">${g.bills.length}</span>` : ""}</div>
+                    <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(g.cust)} • ${esc(dtLbl)}</div>
                 </div>
-                ${adm ? `<span style="font-weight:800;font-size:12px;color:var(--primary-dark);">₹${num(b.total, 0)}</span>` : `<span class="muted" style="font-size:11px;">👁️</span>`}
-            </div>`).join("");
+                ${adm ? `<span style="font-weight:800;font-size:12px;color:var(--primary-dark);flex-shrink:0;">₹${totAmt}</span>` : `<span class="muted" style="font-size:11px;flex-shrink:0;">👁️</span>`}
+            </div>`;
+        }).join("");
     const evHtml = v.events.length === 0 ? "" :
         `<div style="font-size:12px;font-weight:800;margin:8px 0 4px;">📅 புக்கிங் (${v.events.length})</div>` +
         v.events.slice().reverse().map(e => `<div style="padding:6px 9px;background:#fff;border:1px solid var(--border-light);border-radius:8px;margin-bottom:4px;font-size:12px;"><b>${esc(e.title)}</b> — ${esc(fmtD(e.date))} ${e.customerName ? `(${esc(e.customerName)})` : ""}</div>`).join("");
@@ -16065,7 +16611,15 @@ function renderEvents(el) {
             <div class="card-title"><span>${isEnEv ? "📅 New Event / Booking" : "📅 புதிய நிகழ்ச்சி / முன்பதிவு"}</span></div>
             <div class="form-grid-2">
                 <div class="form-group"><label class="form-label">நிகழ்ச்சி பெயர் *</label><input type="text" id="ev-title" class="form-input" placeholder="திருவிழா / திருமணம்"></div>
-                <div class="form-group"><label class="form-label">தேதி *</label><input type="date" id="ev-date" class="form-input" value="${today()}"></div>
+                <div class="form-group"><label class="form-label">📞 புக்கிங் தேதி</label><input type="date" id="ev-book-date" class="form-input" value="${today()}"></div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">📦 கட்டும் / ஏற்றும் தேதி (விருப்பம்)</label><input type="date" id="ev-setup-date" class="form-input"></div>
+                <div class="form-group"><label class="form-label">🎉 நிகழ்ச்சி தொடக்கம் *</label><input type="date" id="ev-date" class="form-input" value="${today()}" onchange="if($('ev-end-date')&&(!$('ev-end-date').value||$('ev-end-date').value<this.value))$('ev-end-date').value=this.value;"></div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group"><label class="form-label">🏁 நிகழ்ச்சி முடிவு தேதி</label><input type="date" id="ev-end-date" class="form-input" value="${today()}"></div>
+                <div class="form-group" style="display:flex;align-items:flex-end;"><div class="muted" style="font-size:11.5px;padding-bottom:8px;">💡 2 நாள் நிகழ்ச்சி என்றால் முடிவு தேதியை மாற்றவும்</div></div>
             </div>
             <div class="form-grid-2">
                 <div class="form-group"><label class="form-label">வாடிக்கையாளர் பெயர்</label><div class="inp-pick-wrap"><input type="text" id="ev-cust" class="form-input" oninput="showCustSuggest(this,'ev-phone','ev-place')" onblur="hidePlaceSuggest(this)" placeholder="பெயர்"><button type="button" class="inp-pick-btn" onclick="openSavedPicker('ev-cust','cust')">▾</button></div></div>
@@ -16084,7 +16638,7 @@ function renderEvents(el) {
                     <div>
                         <b>${esc(e.title)}</b>
                         ${(e.customerName || e.phone) ? `<div class="muted">👤 ${esc(e.customerName || "-")} ${e.phone ? `| 📞 <a href="tel:${esc(e.phone)}" style="color:var(--primary-dark);text-decoration:none;font-weight:700;">${esc(e.phone)}</a>` : ""}</div>` : ""}
-                        <div class="muted">📅 ${esc(fmtD(e.date))} | 📍 ${esc(e.place || "-")}</div>
+                        <div class="muted">${e.bookingDate ? `📞 புக்கிங்: <b>${esc(fmtD(e.bookingDate))}</b> • ` : ""}${e.setupDate ? `📦 கட்டுறது: <b>${esc(fmtD(e.setupDate))}</b> • ` : ""}🎉 நிகழ்ச்சி: <b>${esc(fmtD(e.date))}${e.endDate && e.endDate !== e.date ? ` → ${esc(fmtD(e.endDate))} (${Math.max(1, dayDiff(e.date, e.endDate) + 1)} நாள்)` : ""}</b> | 📍 ${esc(e.place || "-")}</div>
                         ${e.desc ? `<div class="muted">${esc(e.desc)}</div>` : ""}
                     </div>
                     <div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn btn-whatsapp btn-sm" onclick="shareSingleEvent('${sid(e.id)}')" title="Share">📲</button>${isAdmin() ? `<button class="btn btn-primary btn-sm" onclick="convertEventToBill('${sid(e.id)}')">🚀 Bill</button><button class="btn btn-soft btn-sm" onclick="openUniEdit('event','${sid(e.id)}')">✏️</button><button class="btn btn-red-soft btn-sm" onclick="delEvent('${sid(e.id)}')">🗑️</button>` : ""}</div>
@@ -16101,8 +16655,14 @@ window.convertEventToBill = function (evId) {
         if ($("nb-name")) $("nb-name").value = ev.customerName || ev.title || "";
         if ($("nb-phone")) $("nb-phone").value = ev.phone || "";
         if ($("nb-place")) $("nb-place").value = ev.place || "";
+        if ($("nb-delivery") && ev.setupDate) $("nb-delivery").value = normalizeDate(ev.setupDate);
         if ($("nb-given") && ev.date) $("nb-given").value = normalizeDate(ev.date);
-        if ($("nb-expected") && ev.date) $("nb-expected").value = normalizeDate(ev.date);
+        if ($("nb-expected")) $("nb-expected").value = normalizeDate(ev.endDate || ev.date || "");
+        if ($("nb-event-type") && ev.title) {
+            const _etSel = $("nb-event-type");
+            const _hit = Array.from(_etSel.options || []).find(o => o.value && ev.title.toLowerCase().includes(o.value.toLowerCase()));
+            if (_hit) _etSel.value = _hit.value;
+        }
         if (ev.desc && $("custom-item-name")) $("custom-item-name").value = ev.desc;
         if (typeof onNbDates === "function") onNbDates();
         showToast("🚀 நிகழ்ச்சி விவரம் பில்லில் நிரப்பப்பட்டது!");
@@ -16146,12 +16706,15 @@ window.parseWAEvents = function () {
 };
 window.addEvent = function () {
     const title = $("ev-title").value.trim(), date = normalizeDate($("ev-date").value);
+    const bookingDate = normalizeDate(($("ev-book-date") && $("ev-book-date").value) || today());
+    const setupDate = ($("ev-setup-date") && $("ev-setup-date").value) ? normalizeDate($("ev-setup-date").value) : "";
+    const endDate = ($("ev-end-date") && $("ev-end-date").value) ? normalizeDate($("ev-end-date").value) : date;
     const customerName = $("ev-cust").value.trim(), phone = normPhone($("ev-phone").value);
     const place = $("ev-place").value.trim(), desc = $("ev-desc").value.trim();
     if (!title || !date) return showToast("நிகழ்ச்சி பெயர் மற்றும் தேதி தேவை!");
     if (phone && !validPhone(phone)) return showToast("சரியான 10 இலக்க போன் நம்பர் கொடுக்கவும்!");
     const db = loadDB();
-    const evObj = { id: uid("ev"), title, customerName, phone, place, date, desc, createdBy: creatorLabel() };
+    const evObj = { id: uid("ev"), title, customerName, phone, place, date, endDate: endDate >= date ? endDate : date, setupDate, bookingDate, desc, createdBy: creatorLabel() };
     if (!canDirectSave()) {
         db.approvals = db.approvals || [];
         db.approvals.unshift({ id: uid("apr"), type: "event", label: `📅 நிகழ்ச்சி: ${title} (${fmtD(date)})`, by: creatorLabel(), ts: new Date().toISOString(), payload: evObj });
@@ -17050,7 +17613,6 @@ window.renderDeveloperStudio = function (el) {
                 { key: "purchases", icon: "🛒", bg: "#ede9fe", title: "புதிய கொள்முதல்", desc: "பொருள் வாங்கியது", click: "navigateTo('purchases')" },
                 { key: "reports", icon: "📊", bg: "#e0f2fe", title: "ரிப்போர்ட்", desc: "NSR கணக்கு", click: "navigateTo('reports')" },
                 { key: "wa-hub", icon: "💬", bg: "#dcfce7", title: "WA மெசேஜ்", desc: "ஆட்டோ பில்", click: "navigateTo('wa-hub')" },
-                { key: "chat", icon: "💬", bg: "#d1fae5", title: "டீம் சாட்", desc: "NSR Chat", click: "navigateTo('chat')" },
                 { key: "theme-manager", icon: "🎨", bg: "#fae8ff", title: "தீம் & அளவு", desc: "Colors & 3D", click: "navigateTo('theme-manager')" },
                 { key: "settings", icon: "⚙️", bg: "#dcfce7", title: "அமைப்புகள்", desc: "Backup & Sync", click: "navigateTo('settings')" }
             ], "nsr", () => toggleNsrOrderEdit && toggleNsrOrderEdit())}`;
@@ -18225,7 +18787,9 @@ window.openAssignDetailModal = function (id) {
 };
 
 function renderOperators(el) {
+    if (!el) return;
     try { document.body.classList.toggle("nsr-member-full", !!selectedMemberId); } catch (e) {}
+    try {
     const db = loadDB();
     if (selectedMemberId) {
         const w = (db.workers || []).find(x => x.id === selectedMemberId);
@@ -18236,7 +18800,7 @@ function renderOperators(el) {
             const mAssigns = (db.assignments || []).filter(a => a.workerId === w.id || (a.workerName || "").trim().toLowerCase() === wNameLow);
             const showAkTrips = isAdmin1();
             const mTrips = showAkTrips ? getAkTrips().filter(t => (t.driverName || "").toLowerCase().includes(wNameLow) || (t.createdBy || "").toLowerCase().includes(wNameLow)) : [];
-            const canSeeSalary = isAdmin() || w.id === currentUserId;
+            const canSeeSalary = isAdmin();
             const pendBatta = sumArr(mAssigns.filter(a => !a.paid), a => a.batta || 0);
             const paidBatta = sumArr(mAssigns.filter(a => a.paid), a => a.batta || 0);
             el.innerHTML = `
@@ -18339,6 +18903,10 @@ function renderOperators(el) {
             }).join("")}
         </div>` : ""}`;
     if (isAdmin()) wrapListPageWithFab(el, "➕ வேலை ஒதுக்கீடு & பேட்டா");
+    } catch (err) {
+        console.error("renderOperators error:", err);
+        el.innerHTML = `<div class="card" style="padding:14px;border:1px solid #fca5a5;background:#fef2f2;color:#991b1b;"><b>⚠️ Team &amp; Batta லோட் பிழை:</b> ${esc(err && err.message ? err.message : String(err))}</div>`;
+    }
 }
 
 window.addWorkerFromOperators = async function () {
@@ -18785,7 +19353,6 @@ window.openRepairBillDetailModal = function (batchKey) {
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');openRepairPayModal('${sid(lead.id)}')">💰 பணம்</button>
             ${hasUnsent ? `<button type="button" class="btn btn-primary btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');openRepairSendModal('${sid(lead.id)}')">📤 Sent</button>` : ''}
             ${hasPend ? `<button type="button" class="btn btn-green btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');openRepairReturnModal('${sid(lead.id)}')">📥 Received</button>` : ''}
-            ${isAdmin() ? `<button type="button" class="btn btn-soft btn-sm" onclick="nsrSendReminderToChat('🔧 ரிப்பேரிங் நிலுவை: ${esc(cat).replace(/'/g, "\\'")}', 'repairing')">🔔 நினைவூட்டு</button>` : ""}
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-bill-modal');editRepair('${sid(lead.id)}')">✏️ Edit</button>
             <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrConfirmDeleteRepair('${sid(lead.id)}', '${esc(sh)}', 'rep-bill-modal')">🗑️ Delete</button>
         </div>
@@ -18874,7 +19441,6 @@ window.openRepairCategoryModal = function (catName) {
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');openRepairPayModal('${sid(firstPend.id)}')">💰 பணம்</button>
             ${hasUnsent ? `<button type="button" class="btn btn-primary btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');openRepairSendModal('${sid(firstPend.id)}')">📤 Send</button>` : ''}
             <button type="button" class="btn btn-green btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');openRepairReturnModal('${sid(firstPend.id)}')">📥 Received</button>
-            ${isAdmin() ? `<button type="button" class="btn btn-soft btn-sm" onclick="nsrSendReminderToChat('🔧 ரிப்பேரிங் நிலுவை: ${esc(catName).replace(/'/g, "\\'")}', 'repairing')">🔔 நினைவூட்டு</button>` : ""}
             <button type="button" class="btn btn-soft btn-sm" onclick="nsrRemoveDynModal('rep-cat-modal');editRepair('${sid(firstPend.id)}')">✏️ Edit</button>
             <button type="button" class="btn btn-red-soft btn-sm" onclick="nsrConfirmDeleteRepair('${sid(firstPend.id)}', '${esc(catName).replace(/'/g, "\\'")}', 'rep-cat-modal')">🗑️ Delete</button>
         </div>` : ''}
@@ -21162,15 +21728,32 @@ window.renderReports = function(el) {
                 ${(() => {
                     const freeBills = mBills.filter(b => nsrIsFreeBill(b));
                     const freeVal = sumArr(freeBills, b => nsrBillRentalValue(b));
+                    const discVal = sumArr(mBills, b => Number(b.discount || 0));
+                    const ymPrefix = `${repState.year}-${pad(repState.month)}`;
+                    const freeEx = (db.exchanges || []).filter(ex => String(ex.payStatus || "") === "Free" && normalizeDate(ex.date || "").startsWith(ymPrefix));
+                    const exFreeVal = sumArr(freeEx, ex => Number(ex.amount || ex.total || 0));
                     const freeCost = sumArr(freeBills, b => (b.dieselTotal || 0) + sumArr(b.items || [], it => it.isOutside ? (Number(it.outsideCost) || 0) : 0) + sumArr(b.operatorLogs || [], ol => (Number(ol.days) || 1) * (Number(ol.battaPerDay) || 0)));
-                    return (freeBills.length > 0 && activeTab !== "ak") ? `<div class="acc-card" style="margin-top:8px;border-color:#c084fc;background:rgba(192,132,252,0.08);">
-                        <div class="acc-head" style="cursor:default;">
-                            <span style="color:#7e22ce;font-weight:800;">🎁 Free (இலவசம்) (${freeBills.length})</span>
-                            <span style="font-size:11px;font-weight:800;color:#6b21a8;">மதிப்பு ₹${freeVal} • நேரடி செலவு ₹${freeCost}</span>
+                    return ((freeBills.length > 0 || discVal > 0 || freeEx.length > 0) && activeTab !== "ak") ? `<div class="acc-card" style="margin-top:8px;border-color:#c084fc;background:rgba(192,132,252,0.08);">
+                        <div class="acc-head" style="cursor:default;flex-direction:column;align-items:flex-start;gap:4px;">
+                            <span style="color:#7e22ce;font-weight:800;">🎁 Free &amp; சலுகை (Bills: ${freeBills.length}${freeEx.length ? ` • Exchange: ${freeEx.length}` : ""})</span>
+                            <div style="font-size:11.5px;font-weight:700;color:#6b21a8;line-height:1.5;">
+                                Bill Free: <b>₹${freeVal}</b> • தள்ளுபடி: <b>₹${discVal}</b>${freeEx.length ? ` • Exchange Free: <b>₹${exFreeVal}</b>` : ""}
+                                <br>நேரடி செலவு (Out-of-Pocket): <b>₹${freeCost}</b>
+                            </div>
                         </div>
                     </div>` : "";
                 })()}
-                ${isAdmin() ? `<button type="button" class="btn btn-soft btn-full btn-sm" style="margin-top:8px;border:1px solid var(--primary);color:var(--primary-deep);font-weight:800;" onclick="nsrPostMonthlyTeamRecapToChat(${repState.year},${repState.month})">📣 டீம் சாதனையை NSR Chat-ல் போஸ்ட் (${pad(repState.month)}/${repState.year})</button>` : ""}
+                ${(() => {
+                    const ymKey = `${repState.year}-${pad(repState.month)}`;
+                    const missed = (db.missedRegulars || []).filter(m => String(m.ym || "").startsWith(ymKey) || String(m.year) === String(repState.year));
+                    return (missed.length > 0 && activeTab !== "ak") ? `<div class="acc-card" style="margin-top:8px;border-color:#f59e0b;background:rgba(245,158,11,0.08);">
+                        <div class="acc-head" style="cursor:default;flex-direction:column;align-items:flex-start;gap:4px;">
+                            <span style="color:#92400e;font-weight:800;">⚠️ மிஸ் ஆன / நடக்காத ரெகுலர் (${missed.length})</span>
+                            <div style="font-size:11.5px;color:#78350f;line-height:1.5;">${missed.map(m => `• ${esc(m.title)}${m.place ? ` (${esc(m.place)})` : ""}`).join("<br>")}</div>
+                        </div>
+                    </div>` : "";
+                })()}
+                ${isAdmin() ? `` : ""}
                 <button type="button" class="btn btn-soft btn-full btn-sm" style="margin-top:6px;" onclick="exportReportCSV()">📊 Excel (CSV) டவுன்லோட்</button>
                 ${isAdmin1() ? `<button type="button" class="btn btn-green btn-full btn-sm" style="margin-top:6px;" onclick="exportMasterExcel()">📊 Master Excel Full Report (.xlsx)</button>` : ""}`;
             })()}
@@ -24745,7 +25328,6 @@ document.addEventListener("DOMContentLoaded", function() {
             const t = d.title || n.title || "NEW SELVAM RADIOS";
             const b = d.body || n.body || "புது அப்டேட் வந்திருக்கு!";
             if (typeof showToast === "function") showToast("🔔 " + t + ": " + b);
-            if (window.currentRoute === "chat" && typeof window.nsrRefreshChat === "function") window.nsrRefreshChat(true);
           });
         }
       } catch (e) {}
@@ -24754,334 +25336,6 @@ document.addEventListener("DOMContentLoaded", function() {
 })();
 </script>
 
-
-<!-- NSR_CHAT_AND_DEEPLINK_V27 -->
-<script>
-(function () {
-  var chatPollTimer = null;
-  var lastChatCache = [];
-
-  function nsrChatApiUrl() {
-    try {
-      var db = JSON.parse(localStorage.getItem("NSR_SECURE_CLOUD_DB_V21") || "{}");
-      if (db && db.settings && db.settings.cloudUrl && db.settings.cloudUrl.indexOf("script.google.com") !== -1) return db.settings.cloudUrl.trim();
-    } catch (e) {}
-    return "https://script.google.com/macros/s/AKfycbzsIHm-77E5mWubLqhUsT68MUmHx6rtk0GzL6CIS_7dub1T3avW_3aUCrVXQVUoEKhH/exec";
-  }
-
-  function nsrChatSession() {
-    try {
-      return JSON.parse(localStorage.getItem("NSR_SESSION_V1") || "null") || {};
-    } catch (e) { return {}; }
-  }
-
-  function fmtChatTime(ms) {
-    if (!ms) return "";
-    try {
-      var d = new Date(Number(ms));
-      return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + " • " +
-             d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
-    } catch (e) { return ""; }
-  }
-
-  function renderChatListHtml(msgs) {
-    var s = nsrChatSession();
-    var myName = String(s.name || window.currentUserName || "").trim().toLowerCase();
-    if (!msgs || !msgs.length) {
-      return '<div style="text-align:center;color:var(--text-muted);padding:34px 12px;font-size:13px;">💬 இன்னும் மெசேஜ் எதுவும் இல்ல.<br>முதல் மெசேஜை நீ அனுப்பு!</div>';
-    }
-    return msgs.map(function (m) {
-      var isMine = myName && String(m.sender || "").trim().toLowerCase() === myName;
-      var isRem = m.type === "reminder";
-      var bg = isRem ? "#fef3c7" : (isMine ? "#dcfce7" : "var(--white)");
-      var border = isRem ? "1px solid #f59e0b" : "1px solid var(--border-light)";
-      var align = isRem ? "center" : (isMine ? "flex-end" : "flex-start");
-      var maxW = isRem ? "94%" : "82%";
-      var tabBtn = (isRem && m.tab)
-        ? '<div style="margin-top:6px;"><button type="button" class="btn btn-soft btn-sm" style="padding:3px 9px;font-size:11px;" onclick="navigateTo(\'' + String(m.tab).replace(/[^a-z-]/g, "") + '\')">👉 அந்தப் பேஜ் திற</button></div>'
-        : "";
-      var roleBadge = (m.role && m.role.indexOf("admin") !== -1) ? ' <span class="badge badge-blue" style="font-size:9px;">Admin</span>' : "";
-      return '<div style="display:flex;justify-content:' + align + ';margin-bottom:8px;">' +
-        '<div style="max-width:' + maxW + ';background:' + bg + ';border:' + border + ';border-radius:14px;padding:8px 11px;box-shadow:0 1px 4px rgba(15,23,42,0.06);">' +
-          '<div style="font-size:11px;font-weight:800;color:' + (isRem ? "#92400e" : "#0f172a") + ';margin-bottom:3px;">' +
-            (isRem ? "🔔 நினைவூட்டல் • " : "") + esc(m.sender || "NSR") + roleBadge +
-          '</div>' +
-          '<div style="font-size:13px;white-space:pre-wrap;line-height:1.45;color:#1e293b;">' + esc(m.message || "") + '</div>' +
-          tabBtn +
-          '<div style="font-size:10px;color:#64748b;text-align:right;margin-top:4px;">' + esc(fmtChatTime(m.time)) + '</div>' +
-        '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  window.nsrRefreshChat = async function (silent) {
-    var box = document.getElementById("nsr-chat-messages");
-    if (!silent && box && !lastChatCache.length) {
-      box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px;">⏳ மெசேஜ்கள் வருது...</div>';
-    }
-    try {
-      var res = await fetch(nsrChatApiUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "get_chat", limit: 150 })
-      });
-      var data = await res.json();
-      if (data && data.ok && Array.isArray(data.messages)) {
-        lastChatCache = data.messages;
-        var el = document.getElementById("nsr-chat-messages");
-        if (el) {
-          el.innerHTML = renderChatListHtml(lastChatCache);
-          el.scrollTop = el.scrollHeight;
-        }
-      }
-    } catch (e) {
-      if (!silent && typeof showToast === "function") showToast("⚠️ Chat load ஆகல (இணையத்தைச் சரிபார்க்கவும்)");
-    }
-  };
-
-  window.nsrSendChatMessage = async function () {
-    var inp = document.getElementById("nsr-chat-input");
-    var btn = document.getElementById("nsr-chat-send-btn");
-    if (!inp) return;
-    var msg = (inp.value || "").trim();
-    if (!msg) return;
-    var s = nsrChatSession();
-    var sender = s.name || window.currentUserName || "NSR";
-    var role = s.role || (typeof isAdmin === "function" && isAdmin() ? "admin" : "worker");
-    inp.value = "";
-    if (btn) btn.disabled = true;
-    try {
-      var res = await fetch(nsrChatApiUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "post_chat", sender: sender, role: role, message: msg })
-      });
-      var data = await res.json();
-      if (data && data.ok) {
-        await window.nsrRefreshChat(true);
-      } else {
-        inp.value = msg;
-        var _eCode = (data && data.error) ? String(data.error) : "ERROR";
-        var _eMsg = _eCode === "UNKNOWN_ACTION" ? "Apps Script-ஐ புதிய v31 Code.gs-க்கு Deploy பண்ணவும்!" : _eCode;
-        if (typeof showToast === "function") showToast("⚠️ மெசேஜ் போகல: " + _eMsg);
-      }
-    } catch (e) {
-      inp.value = msg;
-      if (typeof showToast === "function") showToast("⚠️ Network Error!");
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  };
-
-  // Admin-only Direct Reminder -> NSR Chat + Immediate Push to ALL
-  
-// =========================================================================
-// v29 HELPERS: Tamil <-> Tanglish Alias Map, Free-Bill Check & Team Recap
-// =========================================================================
-window.nsrNormalizePlace = function (s) {
-    const raw = String(s || "").trim();
-    if (!raw) return "";
-    const k = raw.toLowerCase().replace(/[^a-z0-9\u0B80-\u0BFF]+/g, " ").trim();
-    const map = [
-        [["muthanenthal", "muthanendhal", "muthanendal", "muthananthal", "முத்தனேந்தல்", "முத்தமிழ்தன்"], "முத்தனேந்தல்"],
-        [["vaagudi", "vagudi", "vagudy", "vaagudy", "வாகுடி", "வகுடி"], "வாகுடி"],
-        [["sivagangai", "sivaganga", "சிவகங்கை"], "சிவகங்கை"],
-        [["manamadurai", "manamadhurai", "மானாமதுரை"], "மானாமதுரை"],
-        [["ilayangudi", "ilaiyankudi", "இளையான்குடி"], "இளையான்குடி"],
-        [["parthibanur", "parthibanoor", "பார்த்திபனூர்"], "பார்த்திபனூர்"],
-        [["kalayarkovil", "kalaiyarkovil", "காளையார்கோவில்"], "காளையார்கோவில்"],
-        [["paramakudi", "பரமக்குடி"], "பரமக்குடி"],
-        [["madurai", "மதுரை"], "மதுரை"],
-        [["thirupuvanam", "thiruppuvanam", "திருப்புவனம்"], "திருப்புவனம்"]
-    ];
-    for (let i = 0; i < map.length; i++) {
-        const keys = map[i][0], canon = map[i][1];
-        for (let j = 0; j < keys.length; j++) {
-            if (k === keys[j] || k.indexOf(keys[j]) !== -1) return canon;
-        }
-    }
-    return raw;
-};
-window.nsrNormalizeWorkerName = function (s) {
-    const raw = String(s || "").trim();
-    if (!raw) return "";
-    const k = raw.toLowerCase().replace(/\s+/g, " ").trim();
-    const map = [
-        [["arun", "arun kumar", "அருண்"], "அருண்"],
-        [["kamal", "kamalesh", "கமல்"], "கமல்"],
-        [["karthik", "karthikeyan", "கார்த்திக்"], "கார்த்திக்"],
-        [["murugan", "முருகன்"], "முருகன்"],
-        [["selvam", "செல்வம்"], "செல்வம்"],
-        [["surya", "suriya", "சூர்யா"], "சூர்யா"],
-        [["vijay", "விஜய்"], "விஜய்"],
-        [["ravi", "ரவி"], "ரவி"]
-    ];
-    for (let i = 0; i < map.length; i++) {
-        const keys = map[i][0], canon = map[i][1];
-        for (let j = 0; j < keys.length; j++) {
-            if (k === keys[j]) return canon;
-        }
-    }
-    return raw;
-};
-window.nsrIsFreeBill = function (b) {
-    if (!b) return false;
-    const pm = String(b.payMethod || b.payStatus || "").toLowerCase();
-    return pm.indexOf("free") !== -1 || pm.indexOf("இலவச") !== -1;
-};
-window.nsrBillRentalValue = function (b) {
-    if (!b) return 0;
-    const days = Math.max(1, Number(b.days) || 1);
-    const itemsSum = (Array.isArray(b.items) ? b.items : []).reduce((s, it) => {
-        const dU = (it.itemDays && it.itemDays > 0) ? it.itemDays : days;
-        const rate = Number(it.rate) || 0;
-        const qty = Number(it.qty) || 1;
-        return s + (it.isLot ? rate : qty * rate) * dU;
-    }, 0);
-    const pkgSum = (Array.isArray(b.pkgLines) ? b.pkgLines : []).reduce((s, pl) => s + (Number(pl.amount) || 0), 0);
-    return Math.max(Number(b.total) || 0, itemsSum + pkgSum);
-};
-window.nsrBuildMonthlyTeamRecapText = function (db, year, month) {
-    const ym = String(year) + "-" + pad(month);
-    const mNames = ["", "ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
-    const mLabel = (mNames[month] || ym) + " " + year;
-    const bills = (db && Array.isArray(db.bills) ? db.bills : []).filter(b => {
-        if (!b || b.status === "Cancelled" || b.status === "pre") return false;
-        return normalizeDate(b.givenDate || "").startsWith(ym);
-    });
-    if (!bills.length) return "";
-    const evCounts = {}, placeCounts = {}, workerCounts = {};
-    bills.forEach(b => {
-        const ev = String(b.eventType || "பொது நிகழ்ச்சி").trim() || "பொது நிகழ்ச்சி";
-        evCounts[ev] = (evCounts[ev] || 0) + 1;
-        const pl = nsrNormalizePlace(b.place || "");
-        if (pl) placeCounts[pl] = (placeCounts[pl] || 0) + 1;
-        const seenW = {};
-        const addW = nm => {
-            const wn = nsrNormalizeWorkerName(nm);
-            if (wn && !seenW[wn]) { seenW[wn] = true; workerCounts[wn] = (workerCounts[wn] || 0) + 1; }
-        };
-        if (Array.isArray(b.operators)) b.operators.forEach(addW);
-        if (Array.isArray(b.operatorLogs)) b.operatorLogs.forEach(o => addW(o && o.name));
-    });
-    const evLine = Object.entries(evCounts).sort((a, b) => b[1] - a[1]).map(x => `${x[0]} (${x[1]})`).join(" • ");
-    const places = Object.keys(placeCounts);
-    const wSorted = Object.entries(workerCounts).sort((a, b) => b[1] - a[1]);
-    const medals = ["🥇", "🥈", "🥉"];
-    return [
-        `🎉 NEW SELVAM RADIOS — ${mLabel} டீம் சாதனை!`,
-        ``,
-        `📅 மொத்த நிகழ்ச்சிகள்: ${bills.length}`,
-        evLine ? `(${evLine})` : "",
-        places.length ? `\n📍 நாம் சென்ற ஊர்கள் (${places.length}):\n${places.join(", ")}` : "",
-        wSorted.length ? `\n⭐ இந்த மாத டீம் நட்சத்திரங்கள்:\n${wSorted.slice(0, 8).map((w, i) => `${medals[i] || "🔹"} ${w[0]} — ${w[1]} நிகழ்ச்சி`).join("\n")}` : "",
-        `\nஎல்லா நிகழ்ச்சிகளையும் சிறப்பாக முடித்த நம்ம டீம் அனைவருக்கும் நன்றி & பாராட்டுக்கள்! 💪🔥`
-    ].filter(Boolean).join("\n");
-};
-window.nsrPostMonthlyTeamRecapToChat = async function (year, month) {
-    if (!isAdmin()) return showToast("அட்மின் மட்டும் அனுப்ப முடியும்!");
-    const db = loadDB();
-    const msg = nsrBuildMonthlyTeamRecapText(db, year, month);
-    if (!msg) return showToast("இந்த மாதத்தில் நிகழ்ச்சி பில்கள் இல்லை!");
-    try {
-        if (typeof nsrSendReminderToChat === "function") {
-            await nsrSendReminderToChat(msg, "chat");
-        } else {
-            showToast("⚠️ Chat இணைப்பு தயாரில்லை.");
-        }
-    } catch (e) {
-        showToast("⚠️ அனுப்ப முடியவில்லை: " + (e.message || e));
-    }
-};
-
-window.nsrSendReminderToChat = async function (text, tab) {
-    if (typeof isAdmin === "function" && !isAdmin()) {
-      return showToast("⚠️ அட்மின் மட்டும் நினைவூட்டல் அனுப்ப முடியும்!");
-    }
-    var s = nsrChatSession();
-    var sender = s.name || window.currentUserName || "Admin";
-    var role = s.role || "admin";
-    var tok = s.sessionToken || "";
-    var cleanMsg = String(text || "").trim();
-    if (!cleanMsg) return showToast("⚠️ நினைவூட்டல் தகவல் இல்லை!");
-    showToast("⏳ NSR Chat + Push அனுப்பப்படுகிறது...");
-    try {
-      var res = await fetch(nsrChatApiUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "send_admin_reminder_chat",
-          sessionToken: tok,
-          sender: sender,
-          role: role,
-          tab: String(tab || ""),
-          message: cleanMsg
-        })
-      });
-      var data = await res.json();
-      if (data && data.ok) {
-        showToast("✅ NSR Chat + எல்லார் போனுக்கும் அனுப்பப்பட்டது!");
-        if (window.currentRoute === "chat") window.nsrRefreshChat(true);
-      } else {
-        showToast("⚠️ அனுப்ப முடியல: " + (data && data.error || "ERROR"));
-      }
-    } catch (e) {
-      showToast("⚠️ Network Error!");
-    }
-  };
-
-  // Render dedicated NSR Team Chat page
-  window.renderNsrChat = function (el) {
-    if (!el) return;
-    var adm = (typeof isAdmin === "function") && isAdmin();
-    el.innerHTML =
-      '<div class="card" style="padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-        '<div><strong style="font-size:15px;">💬 NSR டீம் சாட்</strong><div class="muted" style="font-size:11px;">எல்லா அட்மின் & டீம் மெம்பர்கள் (நேரடி Push அலர்ட்)</div></div>' +
-        '<button type="button" class="btn btn-soft btn-sm" onclick="nsrRefreshChat(false)">🔄 புதுப்பி</button>' +
-      '</div>' +
-      '<div id="nsr-chat-messages" class="card" style="padding:10px;height:56vh;overflow-y:auto;background:var(--bg-soft,#f1f5f9);margin-bottom:10px;">' +
-        renderChatListHtml(lastChatCache) +
-      '</div>' +
-      '<div class="card" style="padding:8px;display:flex;gap:8px;align-items:center;">' +
-        '<input type="text" id="nsr-chat-input" class="form-input" style="flex:1;margin:0;" placeholder="மெசேஜ் டைப் பண்ணுங்க..." onkeydown="if(event.key===\'Enter\')nsrSendChatMessage()">' +
-        '<button type="button" id="nsr-chat-send-btn" class="btn btn-primary" onclick="nsrSendChatMessage()">🚀</button>' +
-      '</div>' +
-      (adm ? '<div class="muted" style="font-size:11px;text-align:center;margin-top:6px;">💡 Repairing / Exchange / Bills / Events பக்கத்திலுள்ள <b>🔔 நினைவூட்டு</b> பட்டன் தட்டுனா நேரா இந்த Chat-க்கு வரும் + உடனே Push போகும்!</div>' : "");
-
-    window.nsrRefreshChat(false);
-    if (chatPollTimer) clearInterval(chatPollTimer);
-    chatPollTimer = setInterval(function () {
-      if (window.currentRoute === "chat") window.nsrRefreshChat(true);
-      else { clearInterval(chatPollTimer); chatPollTimer = null; }
-    }, 20000);
-  };
-
-  // Deep-link from URL (?tab=...) or Service Worker postMessage
-  function applyDeepLinkTab(tab) {
-    var allowed = { events: "events", bills: "bills", repairing: "repairing", repairs: "repairing", exchange: "exchange", exchanges: "exchange", chat: "chat", settings: "settings" };
-    var target = allowed[String(tab || "").toLowerCase()];
-    if (!target) return;
-    setTimeout(function () {
-      if (typeof navigateTo === "function") navigateTo(target);
-    }, 400);
-  }
-
-  window.addEventListener("load", function () {
-    try {
-      var params = new URLSearchParams(window.location.search || "");
-      var t = params.get("tab");
-      if (t) applyDeepLinkTab(t);
-    } catch (e) {}
-    if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
-      navigator.serviceWorker.addEventListener("message", function (ev) {
-        if (ev && ev.data && ev.data.type === "NSR_OPEN_TAB") {
-          applyDeepLinkTab(ev.data.tab);
-        }
-      });
-    }
-  });
-})();
-</script>
 
 </body>
 </html>
