@@ -5485,12 +5485,51 @@ function getReminders(db, includeAk = false) {
             out.push({ key: "tr3|" + tr.id, kind: "upcoming", text: `${label}: ${tr.customerName} (${tr.fromLoc} ➔ ${tr.toLoc})` });
         }
     });
-    const d15 = addDays(t, 15);
-    (db.purchases || []).forEach(p => {
-        if (p.validityDate && p.validityDate >= t && p.validityDate <= d15) {
-            out.push({ key: "war|" + p.id, kind: "upcoming", text: `🛡️ Warranty முடியப் போகிறது (${fmtD(p.validityDate)}): ${p.name} (${p.shopName || "-"})` });
-        }
+    // 🔧 Pending Repairs (Admin + Member)
+    (db.repairs || []).forEach(r => {
+        if (!r || r.returned) return;
+        const st = String(r.status || "").toLowerCase();
+        if (st === "done" || st === "returned" || st === "received" || st === "completed" || st === "cancelled") return;
+        const remQ = Math.max(0, (Number(r.qty) || 1) - (Number(r.returnedQty) || 0));
+        if (remQ <= 0) return;
+        out.push({ key: "rep|" + (r.id || r.itemName), kind: "repair", route: "repairing", text: `🔧 ரிப்பேரிங் நிலுவை: ${r.itemName || r.name || "பொருள்"} ×${remQ} (${r.shopName || "-"})` });
     });
+    // 🔁 Pending Exchanges (Admin + Member)
+    (db.exchanges || []).forEach(ex => {
+        if (!ex) return;
+        const st = String(ex.status || "out").toLowerCase();
+        if (st === "returned" || st === "done" || st === "completed" || st === "closed" || st === "cancelled") return;
+        const remQ = Math.max(0, (Number(ex.qty) || 1) - (Number(ex.returnedQty) || 0));
+        if (remQ <= 0) return;
+        out.push({ key: "ex|" + (ex.id || ex.itemName), kind: "exchange", route: "exchange", text: `🔁 கொடுத்தல் வாங்கல் நிலுவை: ${ex.itemName || "பொருள்"} ×${remQ} (${ex.shopName || "-"})` });
+    });
+    // Admin-only alerts: Warranty, Stock 0, Pending Balance, Pending Approvals, AK Docs
+    if (typeof isAdmin === "function" && isAdmin()) {
+        const d15 = addDays(t, 15);
+        (db.purchases || []).forEach(p => {
+            if (p.validityDate && p.validityDate >= t && p.validityDate <= d15) {
+                out.push({ key: "war|" + p.id, kind: "upcoming", route: "purchases", text: `🛡️ Warranty முடியப் போகிறது (${fmtD(p.validityDate)}): ${p.name} (${p.shopName || "-"})` });
+            }
+        });
+        const zeroItems = (db.inventory || []).filter(it => it && Math.max(0, Number(it.total || 0) - Number(it.out || 0)) <= 0);
+        if (zeroItems.length > 0) {
+            out.push({ key: "stk0|" + t, kind: "stock", route: "inventory", text: `📦 ஸ்டாக் 0 ஆன பொருட்கள்: ${zeroItems.length} இனங்கள்` });
+        }
+        const dueBills = (db.bills || []).filter(b => b && b.status !== "Cancelled" && b.status !== "pre" && balanceOf(b) > 0);
+        const dueSum = dueBills.reduce((a, b) => a + balanceOf(b), 0);
+        if (dueSum > 0) {
+            out.push({ key: "dueSum|" + t, kind: "payment", route: "bills", text: `💰 பாக்கி தொகை (${dueBills.length} பில்கள்): ₹${dueSum}` });
+        }
+        const aprCnt = (db.approvals || []).length;
+        if (aprCnt > 0) {
+            out.push({ key: "apr|" + t, kind: "approval", route: "dashboard", text: `⏳ நிலுவை Admin Approvals: ${aprCnt}` });
+        }
+        const docs = db.akVehicleDocs || {};
+        const d30 = addDays(t, 30);
+        [["FC", docs.fcExpiry], ["Insurance", docs.insuranceExpiry], ["Pollution", docs.pollutionExpiry]].forEach(([lbl, dt]) => {
+            if (dt && dt <= d30) out.push({ key: "doc|" + lbl, kind: "doc", route: "transport", text: `📄 வண்டி ${lbl} முடிவு: ${fmtD(dt)}` });
+        });
+    }
     return out;
 }
 
@@ -7772,33 +7811,152 @@ window.shareUnifiedReminders = function () {
     CommonShare.openPDFModal({ docTitle: `Reminders_${tdStr}`, subTitle: `தினசரி நினைவூட்டல் சுருக்கம் (${fmtD(tdStr)})`, htmlContent, whatsappText: waTxt });
 };
 
+window.nsrIsUserBillFollower = function (b) {
+    if (!b) return false;
+    if (typeof isAdmin === "function" && isAdmin()) return true;
+    const me = String(typeof currentUserName !== "undefined" ? currentUserName : "").trim().toLowerCase();
+    if (!me) return false;
+    const ops = Array.isArray(b.operators) ? b.operators.map(x => String(x || "").trim().toLowerCase()) : [];
+    const ref = String(b.referredBy || "").trim().toLowerCase();
+    return ops.includes(me) || (ref && ref === me);
+};
+window.nsrGetBillFollowers = function (b) {
+    const out = [];
+    if (b && Array.isArray(b.operators)) b.operators.forEach(o => { if (o) out.push(String(o).trim()); });
+    if (b && b.referredBy) out.push(String(b.referredBy).trim());
+    return Array.from(new Set(out.filter(Boolean)));
+};
+window.openNsrKeyRemPopup = function (kind) {
+    const db = loadDB(), td = today();
+    const tEl = $("ddm-title"), bEl = $("ddm-body");
+    if (!tEl || !bEl) return;
+    let title = "🔔 நினைவூட்டல்கள்", rows = [];
+    const rowHtml = (line1, line2, clickJs, badge) =>
+        `<div class="list-card" style="cursor:pointer;padding:10px 12px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;" onclick="closeModal('day-details-modal');${clickJs}">
+            <div style="min-width:0;"><div style="font-weight:900;font-size:13.5px;color:#0f172a;">${line1}</div>${line2 ? `<div class="muted" style="font-size:11px;margin-top:2px;">${line2}</div>` : ""}</div>
+            ${badge ? `<span style="font-weight:900;font-size:12px;color:#b91c1c;white-space:nowrap;">${badge}</span>` : `<span style="opacity:.5;">▸</span>`}
+        </div>`;
+    if (kind === "balance") {
+        title = "💰 பாக்கி உள்ள பில்கள்";
+        const bills = (db.bills || []).filter(b => b && b.status !== "Cancelled" && b.status !== "pre" && balanceOf(b) > 0 && nsrIsUserBillFollower(b));
+        rows = bills.map(b => rowHtml(`${esc(b.billNo || "-")} — ${esc(b.customerName || "-")}`, "", `openBillDetailModal('${sid(b.id)}')`, "▸"));
+    } else if (kind === "batta") {
+        title = "👷 பேட்டா பாக்கி";
+        const byOp = {};
+        (db.assignments || []).filter(a => a && !a.paid && Number(a.batta || 0) > 0).forEach(a => {
+            const nm = String(a.workerName || "Unknown").trim();
+            byOp[nm] = (byOp[nm] || 0) + Number(a.batta || 0);
+        });
+        rows = Object.entries(byOp).map(([nm, amt]) => rowHtml(esc(nm), "", `window._focusOperatorName=${JSON.stringify(nm)};navigateTo('operators')`, "₹" + amt));
+    } else if (kind === "approvals") {
+        title = "⏳ அப்ரூவலுக்கு காத்திருப்பவை";
+        rows = (db.approvals || []).map(ap => rowHtml(esc(ap.label || ap.type), esc(ap.by || ""), `navigateTo('dashboard')`, "▸"));
+    } else if (kind === "repairs") {
+        title = "🔧 ரிப்பேரிங் நிலுவை";
+        rows = (db.repairs || []).filter(r => r && !r.returned).map(r => {
+            const d = String(r.sentDate || r.date || "").slice(0, 10);
+            const days = d ? Math.max(0, dayDiff(d, td)) : 0;
+            return rowHtml(esc(r.name || "பொருள்"), esc(r.shopName || ""), `setInvTab('repairing')`, days > 0 ? `${days} நாள்` : "இன்று");
+        });
+    } else if (kind === "exchange") {
+        title = "🤝 கொடுத்தல் வாங்கல் நிலுவை";
+        rows = (db.exchanges || []).filter(x => x && x.status === "out").map(x => {
+            const d = String(x.date || "").slice(0, 10);
+            const days = d ? Math.max(0, dayDiff(d, td)) : 0;
+            return rowHtml(`${esc(x.shopName || "-")} — ${esc(x.itemName || "")}`, "", `navigateTo('exchange')`, days > 0 ? `${days} நாள்` : "இன்று");
+        });
+    } else if (kind === "stock0") {
+        title = "📦 ஸ்டாக் 0 ஆன பொருட்கள்";
+        rows = (db.inventory || []).filter(it => it && !it.isPending && (Number(it.total) - Number(it.out)) <= 0).map(it =>
+            rowHtml(esc(it.name || "-"), esc(it.category || ""), `navigateTo('inventory')`, "0")
+        );
+    } else if (kind === "warranty") {
+        title = "🛡️ வாரண்டி அலர்ட்";
+        rows = (db.repairs || []).filter(r => r && r.warrantyDate && String(r.warrantyDate).slice(0, 10) >= td).map(r =>
+            rowHtml(esc(r.name || "-"), esc(r.shopName || ""), `setInvTab('repairing')`, fmtD(r.warrantyDate))
+        );
+    }
+    tEl.textContent = title;
+    bEl.innerHTML = rows.length ? rows.join("") : `<div class="empty-state">✅ எதுவும் நிலுவையில் இல்லை.</div>`;
+    openModal("day-details-modal");
+};
+window.openAdminBroadcastPushModal = function () {
+    const tEl = $("ddm-title"), bEl = $("ddm-body");
+    if (!tEl || !bEl) return;
+    tEl.textContent = "📣 அறிவிப்பு அனுப்பு (Admin 1)";
+    bEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;padding:4px 0;">
+            <input id="adm-bc-title" class="inp" placeholder="டைட்டில் (உதா: ஆப் அப்டேட்)" value="NEW SELVAM RADIOS" />
+            <textarea id="adm-bc-body" class="inp" rows="3" placeholder="மெசேஜ் (உதா: புதிய அப்டேட் போட்டுருக்கேன், ரீப்ரெஷ் பண்ணிக்கோங்க)"></textarea>
+            <select id="adm-bc-scope" class="inp">
+                <option value="all">👥 எல்லாருக்கும் அனுப்பு</option>
+                <option value="admins">🛡️ அட்மின்களுக்கு மட்டும்</option>
+                <option value="operators">👷 ஆப்ரேட்டர்களுக்கு மட்டும்</option>
+            </select>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+                <button type="button" class="btn btn-primary" style="flex:1;" onclick="window.sendAdmin1BroadcastNow()">🚀 Push அனுப்பு</button>
+                <button type="button" class="btn btn-soft" onclick="closeModal('day-details-modal');shareUnifiedReminders();">📄 PDF / WA</button>
+            </div>
+            <div id="adm-bc-status" style="font-size:12px;font-weight:700;text-align:center;"></div>
+        </div>`;
+    openModal("day-details-modal");
+};
+window.sendAdmin1BroadcastNow = function () {
+    const title = ($("adm-bc-title") && $("adm-bc-title").value.trim()) || "NEW SELVAM RADIOS";
+    const body = ($("adm-bc-body") && $("adm-bc-body").value.trim()) || "";
+    const scope = ($("adm-bc-scope") && $("adm-bc-scope").value) || "all";
+    const st = $("adm-bc-status");
+    if (!body) { if (st) st.textContent = "⚠️ மெசேஜ் டைப் பண்ணுங்க!"; return; }
+    if (typeof window.nsrSendSmartPush === "function") {
+        window.nsrSendSmartPush({ scope, title, body, bypassQuiet: true, url: "./?tab=dashboard" });
+        if (st) st.textContent = "✅ அறிவிப்பு அனுப்பப்பட்டது!";
+        showToast("📣 அறிவிப்பு எல்லாருக்கும் அனுப்பப்பட்டது!");
+        setTimeout(() => closeModal("day-details-modal"), 700);
+    }
+};
+
 window.nsrUnifiedRemindersHeroHTML = function (db, S, tdStr) {
+    const adm = (typeof isAdmin === "function" && isAdmin());
+    const adm1 = (typeof isAdmin1 === "function" && isAdmin1());
     const outCnt = (db.bills || []).filter(b => b && b.status === "out").length;
     const odCnt = (S && S.overdue ? S.overdue.length : 0);
     const evCnt = (db.events || []).filter(e => e && (!e.date || e.date >= tdStr)).length + (db.bills || []).filter(b => b && b.status === "pre").length;
-    const custDue = (db.bills || []).filter(b => b && b.status !== "Cancelled").reduce((s, b) => s + Math.max(0, balanceOf(b)), 0);
-    const pendBatta = (db.assignments || []).filter(a => a && !a.paid).reduce((s, a) => s + Number(a.batta || 0), 0);
-    const akAlerts = (typeof isAdmin1 === "function" && isAdmin1() && typeof getAkMileageAndAlerts === "function") ? getAkMileageAndAlerts().docAlerts : [];
+    const dueBills = (db.bills || []).filter(b => b && b.status !== "Cancelled" && b.status !== "pre" && balanceOf(b) > 0 && nsrIsUserBillFollower(b));
+    const custDue = dueBills.reduce((s, b) => s + Math.max(0, balanceOf(b)), 0);
+    const pendBatta = adm ? (db.assignments || []).filter(a => a && !a.paid).reduce((s, a) => s + Number(a.batta || 0), 0) : 0;
+    const aprCnt = adm ? (db.approvals || []).length : 0;
+    const repCnt = (db.repairs || []).filter(r => r && !r.returned).length;
+    const exCnt = (db.exchanges || []).filter(x => x && x.status === "out").length;
+    const stock0Cnt = (db.inventory || []).filter(it => it && !it.isPending && (Number(it.total) - Number(it.out)) <= 0).length;
+    const warCnt = adm ? (db.repairs || []).filter(r => r && r.warrantyDate && String(r.warrantyDate).slice(0, 10) >= tdStr).length : 0;
+    const akAlerts = (adm1 && typeof getAkMileageAndAlerts === "function") ? getAkMileageAndAlerts().docAlerts : [];
     const isEnHero = (typeof prefs !== "undefined" && prefs.lang === "en");
-    const pill = (ico, lbl, val, click, warn) => `<div class="adm1-hero-pill" onclick="event.stopPropagation();${click}" style="cursor:pointer;${warn ? "background:rgba(220,38,38,0.28);color:#fecaca;border:1px solid rgba(254,202,202,0.4);" : ""}">${ico} ${lbl}: <b>${val}</b></div>`;
-    return `<div class="adm1-hero-clay">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    const pill = (ico, lbl, val, click, warn) => `<div class="adm1-hero-pill" onclick="event.stopPropagation();${click}" style="cursor:pointer;padding:7px 11px;font-size:11.5px;${warn ? "background:rgba(220,38,38,0.28);color:#fecaca;border:1px solid rgba(254,202,202,0.4);" : ""}">${ico} ${lbl}: <b>${val}</b></div>`;
+    const pills = [];
+    if (outCnt > 0) pills.push(pill("📤", isEnHero ? "Out" : "வெளியே", outCnt, "openNsrReminderPopup('overdue')", false));
+    if (odCnt > 0) pills.push(pill("⚠️", isEnHero ? "Overdue" : "தாமதம்", odCnt, "openNsrReminderPopup('overdue')", true));
+    if (evCnt > 0) pills.push(pill("📅", isEnHero ? "Events" : "நிகழ்ச்சி", evCnt, "openNsrReminderPopup('events')", false));
+    if (custDue > 0) pills.push(pill("💰", isEnHero ? "Balance" : "பாக்கி", "₹" + custDue, "openNsrKeyRemPopup('balance')", true));
+    if (pendBatta > 0) pills.push(pill("👷", isEnHero ? "Batta" : "பேட்டா", "₹" + pendBatta, "openNsrKeyRemPopup('batta')", true));
+    if (aprCnt > 0) pills.push(pill("⏳", isEnHero ? "Approvals" : "அப்ரூவல்", aprCnt, "openNsrKeyRemPopup('approvals')", true));
+    if (repCnt > 0) pills.push(pill("🔧", isEnHero ? "Repairs" : "ரிப்பேரிங்", repCnt, "openNsrKeyRemPopup('repairs')", false));
+    if (exCnt > 0) pills.push(pill("🤝", isEnHero ? "Exchange" : "கொடுத்தல்", exCnt, "openNsrKeyRemPopup('exchange')", false));
+    if (stock0Cnt > 0) pills.push(pill("📦", isEnHero ? "Stock 0" : "ஸ்டாக் 0", stock0Cnt, "openNsrKeyRemPopup('stock0')", true));
+    if (warCnt > 0) pills.push(pill("🛡️", isEnHero ? "Warranty" : "வாரண்டி", warCnt, "openNsrKeyRemPopup('warranty')", false));
+    if (akAlerts.length > 0) pills.push(pill("🚚", isEnHero ? "AK Docs" : "AK ஆவணம்", akAlerts.length, "navigateTo('transport')", true));
+    return `<div class="adm1-hero-clay" style="padding:14px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
             <div>
-                <div style="font-size:10px;opacity:0.9;font-weight:800;">${isEnHero ? "🔔 Key Reminders" : "🔔 முக்கிய நினைவூட்டல்கள்"}</div>
-                <div style="font-size:14.5px;font-weight:900;color:#fde047;">${odCnt > 0 ? `⚠️ ${odCnt} ${isEnHero ? "Overdue" : "தாமதம்"} • ` : ""}${outCnt} ${isEnHero ? "Out" : "வெளியே"} • ${evCnt} ${isEnHero ? "Booking" : "முன்பதிவு"}</div>
+                <div style="font-size:11px;opacity:0.92;font-weight:800;">${isEnHero ? "🔔 Key Reminders" : "🔔 முக்கிய நினைவூட்டல்கள்"}</div>
+                <div style="font-size:15px;font-weight:900;color:#fde047;">${odCnt > 0 ? `⚠️ ${odCnt} ${isEnHero ? "Overdue" : "தாமதம்"} • ` : ""}${outCnt} ${isEnHero ? "Out" : "வெளியே"} • ${evCnt} ${isEnHero ? "Booking" : "முன்பதிவு"}</div>
             </div>
-            <div style="display:flex;gap:4px;">
-                <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;font-size:9.5px;border-radius:99px;" onclick="shareUnifiedReminders()">📤 ${isEnHero ? "Share" : "பகிர்"}</button>
-                
+            <div style="display:flex;gap:5px;">
+                ${adm1 ? `<button type="button" class="btn btn-soft btn-sm" style="padding:4px 10px;font-size:10.5px;border-radius:99px;" onclick="openAdminBroadcastPushModal()">📣 ${isEnHero ? "Send" : "அனுப்பு"}</button>`
+                       : `<button type="button" class="btn btn-soft btn-sm" style="padding:4px 10px;font-size:10.5px;border-radius:99px;" onclick="shareUnifiedReminders()">📤 ${isEnHero ? "Share" : "பகிர்"}</button>`}
             </div>
         </div>
-        <div class="adm1-hero-sub" style="flex-wrap:wrap;">
-            ${pill("📤", isEnHero ? "Out" : "வெளியே", outCnt, "openNsrReminderPopup('overdue')", false)}
-            ${pill("⚠️", isEnHero ? "Overdue" : "தாமதம்", odCnt, "openNsrReminderPopup('overdue')", odCnt > 0)}
-            ${pill("📅", isEnHero ? "Events" : "நிகழ்ச்சி", evCnt, "openNsrReminderPopup('events')", false)}
-            ${pill("💰", isEnHero ? "Balance" : "பாக்கி", "₹" + custDue, "openSummaryBreakupPDF('balance')", custDue > 0)}
-            ${pill("👷", isEnHero ? "Batta" : "பேட்டா", "₹" + pendBatta, "navigateTo('operators')", pendBatta > 0)}
-            ${akAlerts.length ? pill("🚚", isEnHero ? "AK Docs" : "AK ஆவணம்", akAlerts.length, "navigateTo('transport')", true) : ""}
+        <div class="adm1-hero-sub" style="flex-wrap:wrap;gap:6px;">
+            ${pills.length ? pills.join("") : `<div style="font-size:12px;font-weight:800;opacity:0.92;">✅ அனைத்தும் சரியாக உள்ளது!</div>`}
         </div>
     </div>`;
 };
@@ -8515,6 +8673,16 @@ window.approveWorkerItem = function (id) {
                 if (x) { Object.assign(x, { salt, alg, pinHash, serverHash, pinView: String(p.newPin) }); saveDB(fresh); }
             });
         }
+    } else if (ap.type === "bill_edit" && p.billId && p.updatedBill) {
+        const idxB = (db.bills || []).findIndex(x => x.id === p.billId);
+        if (idxB !== -1) {
+            const oldB = db.bills[idxB];
+            restoreStock(db, oldB);
+            const nb = normBill(p.updatedBill);
+            db.bills[idxB] = nb;
+            if (nb.status === "out") applyStock(db, nb);
+            recalc(db.bills[idxB]);
+        }
     } else if (ap.type === "purchase") {
         let inv = db.inventory.find(x => x.name.toLowerCase() === String(p.name || "").toLowerCase());
         if (inv) { inv.total += (p.qty || 1); inv.category = p.category || inv.category; }
@@ -8525,6 +8693,9 @@ window.approveWorkerItem = function (id) {
     db.approvals.splice(idx, 1);
     logAct(db, "✅ Approval வழங்கப்பட்டது", ap.label + " (" + ap.by + ")");
     saveDB(db);
+    if (typeof window.nsrSendSmartPush === "function" && ap.by) {
+        window.nsrSendSmartPush({ scope: "user", targetName: String(ap.by).split(" (")[0], bypassQuiet: true, title: "✅ அப்ரூவல் கிடைத்தது!", body: ap.label, url: "./?tab=bills" });
+    }
     showToast("✅ அனுமதி வழங்கப்பட்டு சேமிக்கப்பட்டது!");
     refresh();
 };
@@ -8537,6 +8708,9 @@ window.rejectWorkerItem = function (id) {
     db.approvals.splice(idx, 1);
     logAct(db, "❌ Approval நிராகரிப்பு", ap.label + " (" + ap.by + ")");
     saveDB(db);
+    if (typeof window.nsrSendSmartPush === "function" && ap.by) {
+        window.nsrSendSmartPush({ scope: "user", targetName: String(ap.by).split(" (")[0], bypassQuiet: true, title: "❌ அப்ரூவல் நிராகரிப்பு!", body: ap.label, url: "./?tab=bills" });
+    }
     showToast("❌ பதிவு நிராகரிக்கப்பட்டது");
     refresh();
 };
@@ -8651,6 +8825,7 @@ function createBillFromParsedData(db, custName, place, givenDate, items, opts) {
         db.approvals = db.approvals || [];
         db.approvals.unshift({ id: uid("apr"), type: "bill", label: `🧾 WA பில்: ${billNo} - ${custName}`, by: creatorLabel(), ts: new Date().toISOString(), payload: { bill } });
         logAct(db, "WA பில் Approval-க்கு அனுப்பப்பட்டது", billNo + " - " + custName);
+        if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "admins", isApproval: true, bypassQuiet: true, title: "⏳ அப்ரூவல் கோரிக்கை!", body: `WA பில் ${billNo} • ${custName} (${creatorLabel()})`, url: "./?tab=dashboard" });
         return;
     }
     if (status === "out") {
@@ -8661,6 +8836,14 @@ function createBillFromParsedData(db, custName, place, givenDate, items, opts) {
     db.bills.push(bill); db.billCounter++;
     if (typeof window.nsrEnsureAkTripForBill === "function") window.nsrEnsureAkTripForBill(db, bill);
     logAct(db, "பில் (Auto Parser)", billNo + " - " + custName);
+    if (typeof window.nsrSendSmartPush === "function") {
+        window.nsrSendSmartPush({
+            scope: "all",
+            title: status === "pre" ? "📌 Pre-Booking!" : "🧾 புதிய பில்!",
+            body: `${custName} • ${normPlace || "-"}`,
+            url: "./?tab=bills"
+        });
+    }
 }
 
 window.parseWAAddItemsToBill = function () {
@@ -11335,6 +11518,7 @@ window.saveBill = function (wa) {
     if (!canDirectSave()) {
         db.approvals = db.approvals || [];
         db.approvals.unshift({ id: uid("apr"), type: "bill", label: `🧾 புதிய பில்: ${billNo} - ${name}`, by: creatorLabel(), ts: new Date().toISOString(), payload: { bill } });
+        if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "admins", isApproval: true, bypassQuiet: true, title: "⏳ அப்ரூவல் கோரிக்கை!", body: `புதிய பில் ${billNo} • ${name} (${creatorLabel()})`, url: "./?tab=dashboard" });
         saveDB(db); draftItems = [];
         showToast("⏳ பில் Admin Approval-க்கு அனுப்பப்பட்டது!");
         navigateTo("dashboard", true);
@@ -11398,6 +11582,14 @@ window.saveBill = function (wa) {
 
     logAct(db, isPre ? "Pre-Booking" : "புதிய பில்", billNo + " - " + name + " - ₹" + grandOf(bill));
     saveDB(db);
+    if (typeof window.nsrSendSmartPush === "function") {
+        window.nsrSendSmartPush({
+            scope: "all",
+            title: isPre ? "📌 Pre-Booking!" : "🧾 புதிய பில்!",
+            body: `${name} • ${place || "-"}`,
+            url: "./?tab=bills"
+        });
+    }
     window._nbReferredBy = ""; draftItems = []; draftOperatorLogs = []; try { localStorage.removeItem("nsr_nb_draft"); } catch (e) {}
     showToast(isPre ? "📌 Pre-Booking காலண்டரில் பதியப்பட்டது!" : "✅ பில் & டிரான்ஸ்போர்ட் சேமிக்கப்பட்டது!");
     if (!wa) showCelebration(isPre ? "📌 Pre-Booking தயார்!" : "🎉 பில் வெற்றிகரமாகப் போடப்பட்டது!", billNo + " • " + name);
@@ -11502,6 +11694,15 @@ window.confirmReturn = function () {
     recalc(b);
     logAct(db, done ? "முழு திரும்பல்" : "பகுதி திரும்பல்", b.billNo + " - " + parts.join(", ") + extra);
     saveDB(db);
+    if (typeof window.nsrSendSmartPush === "function") {
+        window.nsrSendSmartPush({
+            scope: "operators",
+            operators: nsrGetBillFollowers(b),
+            title: done ? "📥 முழு பொருள் திரும்பியது!" : "🔄 பகுதி திரும்பல்!",
+            body: `${b.customerName} • ${b.place || "-"}`,
+            url: "./?tab=bills"
+        });
+    }
     closeModal("return-modal");
     showToast(done ? "📥 அனைத்தும் திரும்பின" : "🔄 பகுதி திரும்பல் பதிவாகியது");
     refresh();
@@ -11561,6 +11762,7 @@ function savePayment() {
         b.balance = 0;
         b.payments = Array.isArray(b.payments) ? b.payments : [];
         logAct(db, "🎁 Free (இலவசம்)", b.billNo + " - " + (b.customerName || ""));
+        if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "admins", title: "🎁 Free (இலவசம்) பில்!", body: `${b.billNo} • ${b.customerName || "-"}`, url: "./?tab=bills" });
         saveDB(db);
         showToast("🎁 இந்த பில் Free (இலவசம்) எனப் பதிவானது!");
         $("pm-note").value = "";
@@ -11576,6 +11778,7 @@ function savePayment() {
     b.payments.push({ id: uid("p"), date, amount, method, note: $("pm-note").value.trim(), by: currentUserName });
     recalc(b);
     logAct(db, "பணம் பெறப்பட்டது", b.billNo + " - ₹" + amount);
+    if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "operators", operators: nsrGetBillFollowers(b), title: balanceOf(b) <= 0 ? "✅ பேமெண்ட் முடிந்தது!" : "💰 பேமெண்ட் பெறப்பட்டது!", body: `${b.customerName} (${b.place || "-"}) • ₹${amount}`, url: "./?tab=bills" });
     saveDB(db);
     showToast("✅ பணம் பதிவாகியது! பாக்கி: ₹" + b.balance);
     $("pm-note").value = "";
@@ -11904,6 +12107,30 @@ window.saveEditedBill = function () {
         });
     }
     try { localStorage.setItem("ak_trips", JSON.stringify(db.akTrips)); } catch (e) {}
+    if (typeof isAdmin === "function" && !isAdmin()) {
+        const dbOrig = loadDB();
+        const origB = (dbOrig.bills || []).find(x => x.id === b.id);
+        const diffs = [];
+        if (origB) {
+            const oldMap = {}; (origB.items || []).forEach(it => oldMap[String(it.name || "").trim()] = Number(it.qty) || 0);
+            const newMap = {}; (b.items || []).forEach(it => newMap[String(it.name || "").trim()] = Number(it.qty) || 0);
+            const keys = Array.from(new Set(Object.keys(oldMap).concat(Object.keys(newMap))));
+            keys.forEach(k => { if (oldMap[k] !== newMap[k]) diffs.push(`${k}: ${oldMap[k] || 0} → ${newMap[k] || 0}`); });
+            if (Number(origB.advance || 0) !== Number(b.advance || 0)) diffs.push(`அட்வான்ஸ்: ₹${origB.advance || 0} → ₹${b.advance || 0}`);
+            if (Number(origB.discount || 0) !== Number(b.discount || 0)) diffs.push(`தள்ளுபடி: ₹${origB.discount || 0} → ₹${b.discount || 0}`);
+        }
+        const diffTxt = diffs.length ? diffs.slice(0, 4).join(" | ") : "பில் விவரம் திருத்தம்";
+        dbOrig.approvals = dbOrig.approvals || [];
+        dbOrig.approvals.unshift({ id: uid("apr"), type: "bill_edit", label: `✏️ பில் திருத்தம் ${b.billNo} (${b.customerName}): ${diffTxt}`, by: creatorLabel(), ts: new Date().toISOString(), payload: { billId: b.id, updatedBill: b } });
+        saveDB(dbOrig);
+        if (typeof window.nsrSendSmartPush === "function") {
+            window.nsrSendSmartPush({ scope: "admins", isApproval: true, bypassQuiet: true, title: "⏳ பில் திருத்த அப்ரூவல்!", body: `${b.billNo} • ${b.customerName}: ${diffTxt}`, url: "./?tab=dashboard" });
+        }
+        closeModal("edit-bill-modal");
+        showToast("⏳ திருத்தம் Admin Approval-க்கு அனுப்பப்பட்டது!");
+        refresh();
+        return;
+    }
     logAct(db, "பில் திருத்தம்", b.billNo + " - " + b.customerName);
     saveDB(db);
     closeModal("edit-bill-modal");
@@ -12266,12 +12493,12 @@ window.viewBill = function (id, mode = "full") {
                 <tbody>${rows}</tbody>
             </table>`}
             ${canSeeBillAmt ? `<div style="font-size:12.5px;line-height:1.8;margin-top:8px;border-top:1.5px solid #0284c7;padding-top:8px;">
-                ${b.transportCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>பொருட்கள் வாடகை</span><b>₹${Math.max(0, grandOf(b) - Number(b.transportCharge || 0))}</b></div>
+                ${b.transportCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>பொருட்கள் வாடகை</span><b>₹${Math.max(0, Number(b.total) || 0)}</b></div>
                 <div style="display:flex;justify-content:space-between;"><span>வண்டி வாடகை (AK Transport)</span><b>₹${b.transportCharge}</b></div>` : ""}
-                <div style="display:flex;justify-content:space-between;font-weight:800;"><span>மொத்த தொகை</span><b>₹${grandOf(b)}</b></div>
-                ${(b.transportAdvance || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#059669;"><span>⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு (AK)</span><b>- ₹${b.transportAdvance}</b></div>` : ""}
                 ${chargesOf(b) > 0 ? `<div style="display:flex;justify-content:space-between;"><span>கூடுதல் கட்டணம்</span><b>₹${chargesOf(b)}</b></div>` : ""}
-                ${isNsr && (b.discount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#dc2626;"><span>🏷️ தள்ளுபடி (Discount)</span><b>- ₹${b.discount}</b></div><div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed #cbd5e1;padding-top:3px;"><span>நிகர மொத்தம் (Net Total)</span><b>₹${grandOf(b)}</b></div>` : ""}
+                <div style="display:flex;justify-content:space-between;font-weight:800;"><span>மொத்த தொகை</span><b>₹${grandOf(b) + Math.max(0, Number(b.discount) || 0)}</b></div>
+                ${(b.discount || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#dc2626;font-weight:800;"><span>🏷️ தள்ளுபடி (Discount)</span><b>- ₹${b.discount}</b></div><div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed #cbd5e1;padding-top:3px;"><span>நிகர மொத்தம் (Net Total)</span><b>₹${grandOf(b)}</b></div>` : ""}
+                ${(b.transportAdvance || 0) > 0 ? `<div style="display:flex;justify-content:space-between;color:#059669;"><span>⛽ வண்டி அட்வான்ஸ் / டீசல் வரவு (AK)</span><b>- ₹${b.transportAdvance}</b></div>` : ""}
                 <div style="display:flex;justify-content:space-between;"><span>செலுத்தியது</span><b>₹${paidOf(b)}</b></div>
                 <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#0c4a6e;margin-top:4px;padding:6px 8px;background:#e0f2fe;border-radius:7px;"><span>செலுத்த வேண்டிய தொகை</span><span>₹${bal}</span></div>
                 ${isNsr ? (() => {
@@ -13853,6 +14080,7 @@ window.addCustomer = function () {
     if (!canDirectSave()) {
         db.approvals = db.approvals || [];
         db.approvals.unshift({ id: uid("apr"), type: "customer", label: `👥 புதிய வாடிக்கையாளர்: ${name} (${phone})`, by: creatorLabel(), ts: new Date().toISOString(), payload: custObj });
+        if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "admins", isApproval: true, bypassQuiet: true, title: "⏳ அப்ரூவல் கோரிக்கை!", body: `வாடிக்கையாளர்: ${name} (${creatorLabel()})`, url: "./?tab=dashboard" });
         saveDB(db); showToast("⏳ Admin Approval-க்கு அனுப்பப்பட்டது!"); refresh(); return;
     }
     db.customers.push(custObj);
@@ -16718,9 +16946,11 @@ window.addEvent = function () {
     if (!canDirectSave()) {
         db.approvals = db.approvals || [];
         db.approvals.unshift({ id: uid("apr"), type: "event", label: `📅 நிகழ்ச்சி: ${title} (${fmtD(date)})`, by: creatorLabel(), ts: new Date().toISOString(), payload: evObj });
+        if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "admins", isApproval: true, bypassQuiet: true, title: "⏳ அப்ரூவல் கோரிக்கை!", body: `நிகழ்ச்சி: ${title} (${fmtD(date)}) • ${creatorLabel()}`, url: "./?tab=dashboard" });
         saveDB(db); showToast("⏳ நிகழ்ச்சி Admin Approval-க்கு அனுப்பப்பட்டது!"); refresh(); return;
     }
     db.events.push(evObj);
+    if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "all", title: "🆕 புதிய புக்கிங்!", body: `${title} • ${place || "-"} (${fmtD(date)})`, url: "./?tab=events" });
     if (phone && validPhone(phone) && !db.customers.some(c => normPhone(c.phone) === phone)) {
         db.customers.push({ id: uid("cust"), name: customerName || title, phone, place, idType: "", idNo: "" });
     }
@@ -19940,6 +20170,14 @@ window.confirmRepairReturn = function (id) {
         r.updatedAt = Date.now();
     });
     if (!anyReturned && addShopCost === 0) return showToast("⚠️ திரும்பி வந்த எண்ணிக்கை உள்ளிடவும்!");
+    if (anyReturned && typeof window.nsrSendSmartPush === "function") {
+        window.nsrSendSmartPush({
+            scope: "all",
+            title: allReturned ? "✅ ரிப்பேரிங் திரும்பியது!" : "🔄 ரிப்பேர் பகுதி திரும்பியது!",
+            body: `${(r0 && r0.name) || "பொருள்"}${(r0 && r0.shopName) ? " @ " + r0.shopName : ""}`,
+            url: "./?tab=repairing"
+        });
+    }
     if (tMode === "தோஸ்து (டீசல்)") {
         syncAkOwnTripFromNsr(db, { date: retDate, title: `ரிப்பேர் எடுப்பு - ${lead.shopName || "கடை"}`, place: lead.shopName || "ரிப்பேர் கடை", travelCost: addTCost, note: `${lead.name}` });
     }
@@ -20309,6 +20547,7 @@ window.addRepair = function () {
         if (!canDirectSave()) {
             db.approvals = db.approvals || [];
             db.approvals.unshift({ id: uid("apr"), type: "repair", label: `🛠️ ரிப்பேர்: ${it.name} (Qty: ${it.qty})`, by: creatorLabel(), ts: new Date().toISOString(), payload: rpObj });
+            if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "admins", isApproval: true, bypassQuiet: true, title: "⏳ அப்ரூவல் கோரிக்கை!", body: `ரிப்பேர்: ${it.name} ×${it.qty} (${creatorLabel()})`, url: "./?tab=dashboard" });
         } else {
             db.repairs.push(rpObj);
         }
@@ -20322,6 +20561,15 @@ window.addRepair = function () {
     rpDraftItems = [];
     logAct(db, "ரிப்பேர் பதிவு", `${itemsToSave.length} பொருட்கள் @ ${shopName}`);
     saveDB(db);
+    if (canDirectSave() && typeof window.nsrSendSmartPush === "function") {
+        const repNames = itemsToSave.slice(0, 2).map(x => x.name).join(", ");
+        window.nsrSendSmartPush({
+            scope: "all",
+            title: sentToShop ? "🔧 ரிப்பேரிங் கொடுத்தாச்சு!" : "🛠️ ரிப்பேர் ஸ்டாக் பதிவு!",
+            body: `${repNames}${shopName ? " @ " + shopName : ""}`,
+            url: "./?tab=repairing"
+        });
+    }
     window.repSubTab = "all";
     showToast(canDirectSave() ? "✅ ரிப்பேர் பதிவு சேமிக்கப்பட்டது!" : "⏳ Admin Approval-க்கு அனுப்பப்பட்டது!");
     if (openGCal && expectedReturn) {
@@ -20607,6 +20855,7 @@ window.addPurchase = function () {
         if (!canDirectSave()) {
             db.approvals = db.approvals || [];
             db.approvals.unshift({ id: uid("apr"), type: "purchase", label: `🛒 கொள்முதல்: ${it.name} (Qty: ${it.qty})`, by: creatorLabel(), ts: new Date().toISOString(), payload: purObj });
+            if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "admins", isApproval: true, bypassQuiet: true, title: "⏳ அப்ரூவல் கோரிக்கை!", body: `கொள்முதல்: ${it.name} ×${it.qty} (${creatorLabel()})`, url: "./?tab=dashboard" });
             return;
         }
         let inv = db.inventory.find(x => x.name.toLowerCase() === it.name.toLowerCase());
@@ -20837,7 +21086,16 @@ window.saveExchange = function () {
     }
     exDraftItems = [];
     logAct(db, "கொடுத்தல் வாங்கல்", `${dir === "given" ? "கொடுத்தது" : "வாங்கியது"}: ${shopName} (${itemsToSave.length} பொருள்)`);
-    saveDB(db); showToast(trAmt > 0 ? "✅ பரிமாற்றம் & AK டிரிப் சேமிக்கப்பட்டது!" : "✅ பதிவு சேமிக்கப்பட்டது!"); refresh();
+    saveDB(db);
+    if (typeof window.nsrSendSmartPush === "function") {
+        window.nsrSendSmartPush({
+            scope: "all",
+            title: dir === "given" ? "🤝 கொடுத்தல் பதிவு!" : "🤝 வாங்கல் பதிவு!",
+            body: `${shopName} • ${itemsToSave.slice(0,2).map(x => x.itemName).join(", ")}`,
+            url: "./?tab=exchange"
+        });
+    }
+    showToast(trAmt > 0 ? "✅ பரிமாற்றம் & AK டிரிப் சேமிக்கப்பட்டது!" : "✅ பதிவு சேமிக்கப்பட்டது!"); refresh();
 };
 window.returnExchange = function (id) {
     const db0 = loadDB(), ex0 = (db0.exchanges || []).find(x => x.id === id); if (!ex0) return;
@@ -20848,7 +21106,16 @@ window.returnExchange = function (id) {
         if (ex.returnedQty >= (ex.qty || 1)) { ex.status = "returned"; ex.returnDate = today(); }
         ex.updatedAt = Date.now();
         logAct(db, "பரிமாற்றம் திரும்பியது", `${ex.shopName} - ${ex.itemName} (${retQ})`);
-        saveDB(db); showToast(ex.status === "returned" ? "✅ முழுவதும் திரும்பியது!" : `✅ ${retQ} திரும்பியது; மீதி ${ex.qty - ex.returnedQty}!`); refresh();
+        saveDB(db);
+        if (typeof window.nsrSendSmartPush === "function") {
+            window.nsrSendSmartPush({
+                scope: "all",
+                title: ex.status === "returned" ? "✅ பரிமாற்றம் திரும்பியது!" : "🔄 பரிமாற்றம் பகுதி திரும்பல்!",
+                body: `${ex.shopName} • ${ex.itemName}`,
+                url: "./?tab=exchange"
+            });
+        }
+        showToast(ex.status === "returned" ? "✅ முழுவதும் திரும்பியது!" : `✅ ${retQ} திரும்பியது; மீதி ${ex.qty - ex.returnedQty}!`); refresh();
     };
     if (rem > 1) {
         nsrStyledPrompt(`${ex0.itemName}: மொத்தம் ${ex0.qty}, மீதி ${rem} உள்ளது. எத்தனை திரும்பியது?`, String(rem), (ans) => {
@@ -24507,18 +24774,27 @@ window.nsrQrSvg = function (text, size = 86) {
 
 function getNsrSubNotifsList() {
     const db = loadDB(), t = today(), out = [];
-    const odBills = (db.bills || []).filter(b => b.status === "out" && b.expectedReturn && b.expectedReturn < t);
-    const pendBills = (db.bills || []).filter(b => b.status !== "Cancelled" && balanceOf(b) > 0);
-    const lowInv = (db.inventory || []).filter(i => !i.isPending && (i.total - i.out) <= ((db.settings && db.settings.lowStock) || 2));
-    const pendRep = (db.repairs || []).filter(r => !r.returned);
-    const pendPur = (db.purchases || []).filter(p => p.payStatus === "Pending");
-    const nearEv = (db.events || []).filter(e => e.date >= t && e.date <= addDays(t, 2));
-    if (odBills.length) out.push({ ico: "⚠️", title: `தாமதமான பில்கள் (${odBills.length})`, sub: odBills.slice(0,3).map(b => `${b.billNo} ${b.customerName}`).join(", "), route: "bills" });
-    if (pendBills.length && currentRoute === "bills") out.push({ ico: "💰", title: `பாக்கி உள்ள பில்கள் (${pendBills.length})`, sub: `மொத்த பாக்கி: ${money(sumArr(pendBills, b => balanceOf(b)))}`, route: "bills" });
-    if (lowInv.length) out.push({ ico: "📦", title: `ஸ்டாக் குறைவு (${lowInv.length})`, sub: lowInv.slice(0,3).map(i => i.name).join(", "), route: "inventory" });
-    if (pendRep.length) out.push({ ico: "🔧", title: `சர்வீஸில் உள்ளவை (${pendRep.length})`, sub: pendRep.slice(0,3).map(r => r.name).join(", "), route: "repairing" });
-    if (pendPur.length) out.push({ ico: "🛒", title: `கொள்முதல் Pending (${pendPur.length})`, sub: `பாக்கி: ${money(sumArr(pendPur, p => p.amount))}`, route: "purchases" });
-    if (nearEv.length) out.push({ ico: "📅", title: `அடுத்த 2 நாள் நிகழ்ச்சிகள் (${nearEv.length})`, sub: nearEv.slice(0,3).map(e => `${fmtD(e.date)} ${e.title || e.customerName || ""}`).join(", "), route: "events" });
+    const r = String(typeof currentRoute !== "undefined" ? currentRoute : "");
+    if (r === "bills") {
+        const odBills = (db.bills || []).filter(b => b.status === "out" && b.expectedReturn && b.expectedReturn < t);
+        const pendBills = (db.bills || []).filter(b => b.status !== "Cancelled" && b.status !== "pre" && balanceOf(b) > 0 && nsrIsUserBillFollower(b));
+        if (odBills.length) out.push({ ico: "⚠️", title: `தாமதமான பில்கள் (${odBills.length})`, sub: odBills.slice(0,3).map(b => `${b.billNo} ${b.customerName}`).join(", "), route: "bills" });
+        if (pendBills.length) out.push({ ico: "💰", title: `பாக்கி உள்ள பில்கள் (${pendBills.length})`, sub: `மொத்த பாக்கி: ${money(sumArr(pendBills, b => balanceOf(b)))}`, route: "bills" });
+    } else if (r === "inventory") {
+        const lowInv = (db.inventory || []).filter(i => !i.isPending && (i.total - i.out) <= ((db.settings && db.settings.lowStock) || 2));
+        if (lowInv.length) out.push({ ico: "📦", title: `ஸ்டாக் குறைவு (${lowInv.length})`, sub: lowInv.slice(0,3).map(i => i.name).join(", "), route: "inventory" });
+    } else if (r === "repairing") {
+        const pendRep = (db.repairs || []).filter(x => !x.returned);
+        if (pendRep.length) out.push({ ico: "🔧", title: `சர்வீஸில் உள்ளவை (${pendRep.length})`, sub: pendRep.slice(0,3).map(x => x.name).join(", "), route: "repairing" });
+    } else if (r === "purchases") {
+        const pendPur = (db.purchases || []).filter(p => p.payStatus === "Pending");
+        if (pendPur.length) out.push({ ico: "🛒", title: `கொள்முதல் Pending (${pendPur.length})`, sub: `பாக்கி: ${money(sumArr(pendPur, p => p.amount))}`, route: "purchases" });
+    } else if (r === "events") {
+        const nearEv = (db.events || []).filter(e => e.date >= t && e.date <= addDays(t, 2));
+        const nearPre = (db.bills || []).filter(b => b.status === "pre" && b.givenDate >= t && b.givenDate <= addDays(t, 2));
+        if (nearEv.length) out.push({ ico: "📅", title: `அடுத்த 2 நாள் நிகழ்ச்சிகள் (${nearEv.length})`, sub: nearEv.slice(0,3).map(e => `${fmtD(e.date)} ${e.title || e.customerName || ""}`).join(", "), route: "events" });
+        if (nearPre.length) out.push({ ico: "📌", title: `Pre-Booking (${nearPre.length})`, sub: nearPre.slice(0,3).map(b => `${b.customerName} (${b.place || "-"})`).join(", "), route: "events" });
+    }
     return out;
 }
 window.updateNsrNotifBadge = function () {
@@ -25262,17 +25538,35 @@ document.addEventListener("DOMContentLoaded", function() {
       if (statusEl) statusEl.textContent = "⚠️ Network Error!";
     }
   };
-  window.nsrSendAutoEventPush = function (title, body, targetName) {
+  window.nsrSendSmartPush = function (opts) {
     try {
+      opts = opts || {};
       const url = nsrGetGasUrl();
       const stoken = nsrGetSessionTok();
       if (!url || !stoken || navigator.onLine === false) return;
+      const payload = {
+        action: "send_push_notification",
+        sessionToken: stoken,
+        scope: opts.scope || (opts.targetName ? "user" : "all"),
+        title: String(opts.title || "NEW SELVAM RADIOS"),
+        body: String(opts.body || ""),
+        targetName: String(opts.targetName || ""),
+        operators: Array.isArray(opts.operators) ? opts.operators : [],
+        url: String(opts.url || "./"),
+        isApproval: !!opts.isApproval,
+        respectQuiet: opts.respectQuiet === true,
+        bypassQuiet: opts.bypassQuiet === true
+      };
+      if (!payload.body) return;
       fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "send_push_notification", sessionToken: stoken, title, body, targetName: targetName || "", url: "./" })
+        body: JSON.stringify(payload)
       }).catch(() => {});
     } catch (e) {}
+  };
+  window.nsrSendAutoEventPush = function (title, body, targetName, url) {
+    window.nsrSendSmartPush({ scope: targetName ? "user" : "all", title, body, targetName: targetName || "", url: url || "./" });
   };
 
   window.nsrSendBroadcastPush = async function () {
