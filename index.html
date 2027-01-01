@@ -3905,56 +3905,17 @@ function loadDB() {
             try { localStorage.setItem("nsr25BulbRate50v28", "1"); } catch (e) {}
             if (_changed) { try { safeStorageSet(DB_KEY, JSON.stringify(_db)); } catch (e) {} }
         }
-        if (!localStorage.getItem("nsrSirukudiBillAddedV30") && Array.isArray(_db.bills)) {
-            const _exists = _db.bills.some(b => b && String(b.customerName || "").includes("வெங்கலம்") && normalizeDate(b.givenDate || "") === "2026-12-15");
-            if (!_exists) {
-                const _findId = nm => {
-                    const m = (Array.isArray(_db.inventory) ? _db.inventory : []).find(iv => String(iv.name || "").trim().toLowerCase() === String(nm || "").trim().toLowerCase());
-                    return m ? m.id : "";
-                };
-                const _srItems = [
-                    { name: "Big Horn", qty: 3, rate: 0, itemDays: 30, datesNote: "15/12 → 14/01 (1 மாசம்)", returned: 0, lost: 0, invId: _findId("Big Horn") },
-                    { name: "80W Unit", qty: 3, rate: 0, itemDays: 30, datesNote: "15/12 → 14/01 (1 மாசம்)", returned: 0, lost: 0, invId: _findId("80W Unit") },
-                    { name: "100W (BT Ahuja Amplifier)", qty: 1, rate: 400, itemDays: 30, datesNote: "15/12 → 14/01 (1 மாசம்)", returned: 0, lost: 0, invId: _findId("100W (BT Ahuja Amplifier)") },
-                    { name: "25 Bulb 12V Single Colour (PINK)", qty: 14, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 14, lost: 0, invId: _findId("25 Bulb 12V Single Colour (PINK)") },
-                    { name: "25 Bulb 12V Single Colour (GREEN)", qty: 12, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 12, lost: 0, invId: _findId("25 Bulb 12V Single Colour (GREEN)") },
-                    { name: "25 Bulb 12V Single Colour (YELLOW)", qty: 9, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 9, lost: 0, invId: _findId("25 Bulb 12V Single Colour (YELLOW)") },
-                    { name: "25 Bulb 12V Single Colour (WHITE)", qty: 9, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 9, lost: 0, invId: _findId("25 Bulb 12V Single Colour (WHITE)") },
-                    { name: "25 Bulb 12V Single Colour (BLUE)", qty: 5, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 5, lost: 0, invId: _findId("25 Bulb 12V Single Colour (BLUE)") },
-                    { name: "25 Bulb 12V Single Colour (WARM WHITE)", qty: 5, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 5, lost: 0, invId: _findId("25 Bulb 12V Single Colour (WARM WHITE)") },
-                    { name: "25 Bulb 12V Single Colour (RED)", qty: 3, rate: 50, itemDays: 1, datesNote: "23/12 → 24/12", returned: 3, lost: 0, invId: _findId("25 Bulb 12V Single Colour (RED)") },
-                    { name: "50 Bulb 12V Single Colour (ICE BLUE)", qty: 10, rate: 150, itemDays: 1, datesNote: "23/12 → 24/12", returned: 10, lost: 0, invId: _findId("50 Bulb 12V Single Colour (ICE BLUE)") },
-                    { name: "SMPS Power Brown 400 Watts", qty: 2, rate: 0, itemDays: 1, datesNote: "23/12 → 24/12", returned: 2, lost: 0, invId: _findId("SMPS Power Brown 400 Watts") },
-                    { name: "SMPS Power Silver 500 Watts", qty: 1, rate: 0, itemDays: 1, datesNote: "23/12 → 24/12", returned: 1, lost: 0, invId: _findId("SMPS Power Silver 500 Watts") },
-                    { name: "ஃபிளட் LED லைட் (Flood LED Light)", qty: 2, rate: 150, itemDays: 1, datesNote: "23/12 → 24/12", returned: 2, lost: 0, invId: _findId("ஃபிளட் LED லைட் (Flood LED Light)") }
-                ];
-                const _srTotal = _srItems.reduce((s, it) => s + (it.qty * it.rate * it.itemDays), 0);
-                const _bNo = (typeof nextBillNo === "function") ? nextBillNo(_db) : ("NS-" + String((_db.billCounter || 1)).padStart(4, "0"));
-                const _srBill = {
-                    id: "b_sirukudi_margazhi_2026",
-                    billNo: _bNo,
-                    customerName: "ஶ்ரீ வெங்கலம்உடைய அய்யனார் கோவில்",
-                    phone: "",
-                    place: "சிறுகுடி",
-                    givenDate: "2026-12-15",
-                    expectedReturn: "2027-01-14",
-                    returnDate: "Pending",
-                    days: 30,
-                    eventType: "மார்கழி பூஜை",
-                    payMethod: "Pending",
-                    status: "out",
-                    createdBy: "Admin",
-                    items: _srItems,
-                    total: _srTotal,
-                    advance: 0,
-                    transportCharge: 0
-                };
-                _db.bills.push(typeof normBill === "function" ? normBill(_srBill) : _srBill);
-                _db.billCounter = Math.max((_db.billCounter || 1) + 1, 1);
-                try { localStorage.setItem("nsrSirukudiBillAddedV30", "1"); safeStorageSet(DB_KEY, JSON.stringify(_db)); } catch (e) {}
-            } else {
-                try { localStorage.setItem("nsrSirukudiBillAddedV30", "1"); } catch (e) {}
-            }
+        if (Array.isArray(_db.bills)) {
+            const _bm = new Map();
+            const _del = (_db.settings && _db.settings.deletedIds) || {};
+            _db.bills.forEach(b => {
+                if (!b || b.id === undefined) return;
+                const k = String(b.id);
+                if (_del[k]) return;
+                const cur = _bm.get(k);
+                if (!cur || (b.updatedAt || 0) >= (cur.updatedAt || 0)) _bm.set(k, b);
+            });
+            _db.bills = Array.from(_bm.values());
         }
         return _db;
     } catch (e) { return defaultDB(); }
@@ -5701,10 +5662,12 @@ window.openMergedBillModal = function (mode = "full") {
         returnDate: "Pending",
         days: Math.max(...sortedBills.map(b => Number(b.days || 1))),
         items: typeof sortItemsByPreset === "function" ? sortItemsByPreset(combinedItems) : combinedItems,
-        total: sortedBills.reduce((s, b) => s + Number(grandOf(b) || 0), 0),
+        total: sortedBills.reduce((s, b) => s + Number(b.total || 0), 0),
         advance: sortedBills.reduce((s, b) => s + Number(paidOf(b) || 0), 0),
         transportCharge: sortedBills.reduce((s, b) => s + Number(b.transportCharge || 0), 0),
         discount: sortedBills.reduce((s, b) => s + Number(b.discount || 0), 0),
+        payMethod: sortedBills.every(b => typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b)) ? "Free (₹0)" : "Pending",
+        payStatus: sortedBills.every(b => typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b)) ? "Free (₹0)" : "Pending",
         pkgLines: [],
         operators: []
     };
@@ -5757,10 +5720,22 @@ window.confirmPermanentMergeBills = function (idsOverride) {
     master.payments = mergedPay;
     master.expectedReturn = matched[matched.length - 1].expectedReturn || master.expectedReturn;
     master.days = Math.max(...matched.map(b => Number(b.days || 1)));
+    master.advance = matched.reduce((s, b) => s + Number(b.advance || 0), 0);
     master.transportCharge = matched.reduce((s, b) => s + Number(b.transportCharge || 0), 0);
     master.discount = matched.reduce((s, b) => s + Number(b.discount || 0), 0);
-    master.total = mergedItems.reduce((s, it) => s + (it.isLot ? Number(it.rate || 0) : Number(it.qty || 0) * Number(it.rate || 0) * Math.max(1, Number(it.itemDays || 1))), 0) + master.transportCharge;
+    master.total = mergedItems.reduce((s, it) => s + (it.isLot ? Number(it.rate || 0) : Number(it.qty || 0) * Number(it.rate || 0) * Math.max(1, Number(it.itemDays || 1))), 0);
+    const allFree = matched.every(b => typeof nsrIsFreeBill === "function" && nsrIsFreeBill(b));
+    if (!allFree) {
+        if (String(master.payMethod || "").toLowerCase().includes("free") || String(master.payMethod || "").includes("இலவச")) master.payMethod = "Pending";
+        if (String(master.payStatus || "").toLowerCase().includes("free") || String(master.payStatus || "").includes("இலவச")) master.payStatus = "";
+    }
     if (typeof recalc === "function") recalc(master);
+    if (!allFree && Number(master.balance || 0) > 0) {
+        master.payStatus = "Pending";
+        if (String(master.payMethod || "").toLowerCase() === "paid") master.payMethod = "Pending";
+    } else if (!allFree && Number(master.balance || 0) <= 0) {
+        master.payStatus = "Paid";
+    }
     others.forEach(ob => {
         if (typeof toTrash === "function") toTrash(db, "bill", ob, "Merged into " + master.billNo);
         const idx = (db.bills || []).findIndex(x => String(x.id) === String(ob.id));
@@ -6949,6 +6924,11 @@ window.openNsrReminderPopup = function (kind) {
         const low = (db.inventory || []).filter(i => (i.total - i.out) <= 2);
         html = low.length ? low.map(i => `<div class="list-card" style="padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;"><b>${esc(i.name)}</b><span class="badge ${(i.total - i.out) <= 0 ? "badge-red" : "badge-amber"}">கையிருப்பு: ${Math.max(0, i.total - i.out)}</span></div>`).join("")
              : `<div class="empty-state">எல்லா பொருட்களும் கையிருப்பில் உள்ளன! ✅</div>`;
+    } else if (kind === "out") {
+        title = "📤 வெளியே உள்ள பில்கள் (Out)";
+        const outs = (db.bills || []).filter(b => b && b.status === "out");
+        html = outs.length ? outs.map(b => `<div class="list-card" style="cursor:pointer;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;" onclick="closeModal('day-details-modal');openBillDetailModal('${sid(b.id)}')"><div><b>${esc(b.billNo)} — ${esc(b.customerName)}</b><div class="muted">📍 ${esc(b.place || "-")} • வர வேண்டியது: ${fmtD(b.expectedReturn)}</div></div><span style="opacity:.6;">▸</span></div>`).join("")
+             : `<div class="empty-state">வெளியே உள்ள பில்கள் இல்லை! ✅</div>`;
     } else {
         title = "⚠️ தாமதமான பில்கள் (Overdue)";
         const ods = (db.bills || []).filter(b => b.status === "out" && b.expectedReturn && b.expectedReturn < t);
@@ -7901,17 +7881,37 @@ window.openAdminBroadcastPushModal = function () {
         </div>`;
     openModal("day-details-modal");
 };
-window.sendAdmin1BroadcastNow = function () {
+window.sendAdmin1BroadcastNow = async function () {
     const title = ($("adm-bc-title") && $("adm-bc-title").value.trim()) || "NEW SELVAM RADIOS";
     const body = ($("adm-bc-body") && $("adm-bc-body").value.trim()) || "";
     const scope = ($("adm-bc-scope") && $("adm-bc-scope").value) || "all";
     const st = $("adm-bc-status");
     if (!body) { if (st) st.textContent = "⚠️ மெசேஜ் டைப் பண்ணுங்க!"; return; }
-    if (typeof window.nsrSendSmartPush === "function") {
-        window.nsrSendSmartPush({ scope, title, body, bypassQuiet: true, url: "./?tab=dashboard" });
-        if (st) st.textContent = "✅ அறிவிப்பு அனுப்பப்பட்டது!";
-        showToast("📣 அறிவிப்பு எல்லாருக்கும் அனுப்பப்பட்டது!");
-        setTimeout(() => closeModal("day-details-modal"), 700);
+    const url = (typeof getCloudCfg === "function" && getCloudCfg().url) || "";
+    let stoken = "";
+    try { const s = JSON.parse(localStorage.getItem("NSR_SESSION_V1") || "null"); stoken = (s && s.sessionToken) || ""; } catch (e) {}
+    if (!url || !stoken || String(stoken).startsWith("offline_")) {
+        if (st) st.textContent = "⚠️ Offline Session! Logout → Login பண்ணி மறுபடியும் முயற்சி பண்ணுங்க.";
+        return;
+    }
+    if (st) st.textContent = "⏳ அனுப்பப்படுகிறது...";
+    try {
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "send_push_notification", sessionToken: stoken, scope, title, body, bypassQuiet: true, url: "./?tab=dashboard" })
+        });
+        const j = await res.json();
+        if (j && j.ok && Number(j.sent || 0) > 0) {
+            if (st) st.textContent = `✅ ${j.sent} போன்களுக்கு Push போச்சு!`;
+            showToast(`📣 ${j.sent} போன்களுக்கு Push அனுப்பப்பட்டது!`);
+        } else if (j && j.note === "NO_TOKENS") {
+            if (st) st.textContent = "⚠️ NO_TOKENS — Settings → Notification-ல் Push ஆன் பண்ணுங்க!";
+        } else {
+            if (st) st.textContent = "⚠️ செல்லவில்லை: " + ((j && (j.error || j.note)) || "Unknown error");
+        }
+    } catch (e) {
+        if (st) st.textContent = "⚠️ Network எரர்! இன்டர்நெட் / Deploy செக் பண்ணுங்க.";
     }
 };
 
@@ -7933,7 +7933,7 @@ window.nsrUnifiedRemindersHeroHTML = function (db, S, tdStr) {
     const isEnHero = (typeof prefs !== "undefined" && prefs.lang === "en");
     const pill = (ico, lbl, val, click, warn) => `<div class="adm1-hero-pill" onclick="event.stopPropagation();${click}" style="cursor:pointer;padding:7px 11px;font-size:11.5px;${warn ? "background:rgba(220,38,38,0.28);color:#fecaca;border:1px solid rgba(254,202,202,0.4);" : ""}">${ico} ${lbl}: <b>${val}</b></div>`;
     const pills = [];
-    if (outCnt > 0) pills.push(pill("📤", isEnHero ? "Out" : "வெளியே", outCnt, "openNsrReminderPopup('overdue')", false));
+    if (outCnt > 0) pills.push(pill("📤", isEnHero ? "Out" : "வெளியே", outCnt, "openNsrReminderPopup('out')", false));
     if (odCnt > 0) pills.push(pill("⚠️", isEnHero ? "Overdue" : "தாமதம்", odCnt, "openNsrReminderPopup('overdue')", true));
     if (evCnt > 0) pills.push(pill("📅", isEnHero ? "Events" : "நிகழ்ச்சி", evCnt, "openNsrReminderPopup('events')", false));
     if (custDue > 0) pills.push(pill("💰", isEnHero ? "Balance" : "பாக்கி", "₹" + custDue, "openNsrKeyRemPopup('balance')", true));
@@ -8435,7 +8435,12 @@ function filteredBills(db) {
         if (f.from && (b.givenDate || "") < f.from) return false;
         if (f.to && (b.givenDate || "") > f.to) return false;
         return true;
-    }).slice().reverse();
+    }).slice().sort((a, b) => {
+        const da = normalizeDate(a.givenDate || "");
+        const db2 = normalizeDate(b.givenDate || "");
+        if (da !== db2) return db2.localeCompare(da);
+        return String(b.billNo || "").localeCompare(String(a.billNo || ""), undefined, { numeric: true });
+    });
 }
 
 function billCardHTML(b) {
@@ -8633,8 +8638,10 @@ window.approveWorkerItem = function (id) {
         if (b.phone && !db.customers.some(c => normPhone(c.phone) === normPhone(b.phone))) {
             db.customers.push({ id: uid("cust"), name: b.customerName, phone: normPhone(b.phone), place: b.place, idType: "", idNo: "" });
         }
-        db.bills.push(b);
-        db.billCounter = Math.max(db.billCounter + 1, 1);
+        if (!db.bills.some(x => x && String(x.id) === String(b.id))) {
+            if (!db.bills.some(x => x && String(x.id) === String(b.id))) db.bills.push(b);
+            db.billCounter = Math.max(db.billCounter + 1, 1);
+        }
     } else if (ap.type === "customer") {
         db.customers.push(p);
     } else if (ap.type === "event") {
@@ -8762,7 +8769,7 @@ window.nsrEnsureAkTripForBill = function (db, bill) {
     if (exists) return false;
     const nextInv = "AK-" + String(db.akTrips.length + 1).padStart(4, "0");
     db.akTrips.unshift({
-        id: Date.now() + Math.floor(Math.random() * 1000),
+        id: "ak_bill_" + String(bill.id),
         invoiceNo: nextInv,
         sourceBillId: bill.id,
         date: bill.givenDate || today(),
@@ -8800,6 +8807,10 @@ if (typeof window.nsrNormalizePlace !== "function") {
 }
 function createBillFromParsedData(db, custName, place, givenDate, items, opts) {
     opts = opts || {};
+    const _dupPlace = nsrNormalizePlace(place || "முத்தனேந்தல்").toLowerCase();
+    const _dupCust = String(custName || "").trim().toLowerCase();
+    const _dupExists = (db.bills || []).some(b => b && b.status !== "Cancelled" && String(b.customerName || "").trim().toLowerCase() === _dupCust && nsrNormalizePlace(b.place || "").toLowerCase() === _dupPlace && String(b.givenDate || "").slice(0,10) === String(givenDate || "").slice(0,10));
+    if (_dupExists) { showToast("⚠️ இதே பெயர்/ஊர்/தேதி பில் ஏற்கனவே உள்ளது!"); return; }
     const billNo = nextBillNo(db);
     const days = Math.max(1, parseInt(opts.days, 10) || 1);
     const total = items.reduce((s, it) => s + it.qty * it.rate * days, 0);
@@ -8833,7 +8844,7 @@ function createBillFromParsedData(db, custName, place, givenDate, items, opts) {
             if (it.invId) { const inv = db.inventory.find(x => x.id === it.invId); if (inv) inv.out = Math.min(inv.total, inv.out + it.qty); }
         });
     }
-    db.bills.push(bill); db.billCounter++;
+    if (!db.bills.some(x => x && String(x.id) === String(bill.id))) { db.bills.push(bill); db.billCounter++; }
     if (typeof window.nsrEnsureAkTripForBill === "function") window.nsrEnsureAkTripForBill(db, bill);
     logAct(db, "பில் (Auto Parser)", billNo + " - " + custName);
     if (typeof window.nsrSendSmartPush === "function") {
@@ -11492,6 +11503,9 @@ window.saveBill = function (wa) {
         return showToast("பொருட்கள் தேவை!");
     }
     if (isDate(given) && isDate(expected) && expected < given) return showToast("திரும்ப வேண்டிய தேதி, கொடுத்த தேதிக்கு முன் இருக்க முடியாது!");
+    if (window._nsrSavingBillLock) return;
+    window._nsrSavingBillLock = true;
+    setTimeout(() => { window._nsrSavingBillLock = false; }, 1200);
 
     const short = draftShortages(db).filter(r => r.need > r.avail);
     if (short.length && !ask("⚠️ அதே தேதியில் பொருள் பற்றாக்குறை:\n" + short.map(r => "• " + r.name + " (கேட்டது " + r.need + ", கிடைப்பது " + Math.max(0, r.avail) + ")" + (r.conflicts && r.conflicts.length ? " — புக்கிங்: " + r.conflicts.slice(0, 2).join(", ") : "")).join("\n") + "\n\nஅப்படியும் பில்லைச் சேமிக்கவா?")) return;
@@ -11530,8 +11544,13 @@ window.saveBill = function (wa) {
         Object.keys(need).forEach(id => { const inv = db.inventory.find(x => x.id === id); if (inv) inv.out = Math.min(inv.total, inv.out + need[id]); });
     }
     if (validPhone(phone) && !db.customers.some(c => normPhone(c.phone) === phone)) db.customers.push({ id: "cust_" + Date.now(), name, phone, place, idType: "", idNo: "" });
-    db.bills.push(bill);
-    db.billCounter = Math.max(db.billCounter + 1, 1);
+    const _mPlace = typeof nsrNormalizePlace === "function" ? nsrNormalizePlace(place || "").toLowerCase() : String(place || "").trim().toLowerCase();
+    const _mDup = db.bills.some(b => b && b.status !== "Cancelled" && String(b.customerName || "").trim().toLowerCase() === String(name || "").trim().toLowerCase() && (typeof nsrNormalizePlace === "function" ? nsrNormalizePlace(b.place || "").toLowerCase() : String(b.place || "").trim().toLowerCase()) === _mPlace && String(b.givenDate || "").slice(0,10) === String(given || "").slice(0,10) && Math.abs(Number(b.total || 0) - Number(bill.total || 0)) < 1);
+    if (_mDup && !ask("⚠️ இதே பெயர் / ஊர் / தேதி / தொகையில் பில் ஏற்கனவே உள்ளது.\n\nஅப்படியும் மறுபடியும் டபுள் என்ட்ரியாக சேமிக்கவா?")) { window._nsrSavingBillLock = false; return; }
+    if (!db.bills.some(x => x && String(x.id) === String(bill.id))) {
+        db.bills.push(bill);
+        db.billCounter = Math.max(db.billCounter + 1, 1);
+    }
     if (Array.isArray(db.events) && db.events.length) {
         const convId = window._convertingEventId || "";
         window._convertingEventId = null;
@@ -11775,8 +11794,11 @@ function savePayment() {
     }
     const amount = Number($("pm-amount").value) || 0;
     if (amount <= 0) return showToast("சரியான தொகை தேவை!");
+    if (String(b.payMethod || "").toLowerCase().includes("free") || String(b.payMethod || "").includes("இலவச")) b.payMethod = method;
+    if (String(b.payStatus || "").toLowerCase().includes("free") || String(b.payStatus || "").includes("இலவச")) b.payStatus = "";
     b.payments.push({ id: uid("p"), date, amount, method, note: $("pm-note").value.trim(), by: currentUserName });
     recalc(b);
+    b.payStatus = balanceOf(b) > 0 ? "Pending" : "Paid";
     logAct(db, "பணம் பெறப்பட்டது", b.billNo + " - ₹" + amount);
     if (typeof window.nsrSendSmartPush === "function") window.nsrSendSmartPush({ scope: "operators", operators: nsrGetBillFollowers(b), title: balanceOf(b) <= 0 ? "✅ பேமெண்ட் முடிந்தது!" : "💰 பேமெண்ட் பெறப்பட்டது!", body: `${b.customerName} (${b.place || "-"}) • ₹${amount}`, url: "./?tab=bills" });
     saveDB(db);
@@ -12069,6 +12091,11 @@ window.saveEditedBill = function () {
     if ($("eb-tr-type")) b.transportType = $("eb-tr-type").value || "ak";
     if (Array.isArray(window.editBillOps)) { b.operators = window.editBillOps.filter(Boolean); b.operatorCount = b.operators.length; }
     if ($("eb-discount")) b.discount = Math.max(0, Number($("eb-discount").value) || 0);
+    const _netAfterDisc = Math.max(0, (Number(b.total) || 0) + (Number(b.transportCharge) || 0) - (Number(b.discount) || 0));
+    if (_netAfterDisc > 0 && (String(b.payMethod || "").toLowerCase().includes("free") || String(b.payStatus || "").toLowerCase().includes("free") || String(b.payMethod || "").includes("இலவச") || String(b.payStatus || "").includes("இலவச"))) {
+        b.payMethod = "Pending";
+        b.payStatus = "";
+    }
     const hasPendingItems = b.items.some(it => outstandingQty(it) > 0);
     if (b.status !== "Cancelled") {
         if (b.returnDate !== "Pending" && !hasPendingItems) b.status = "returned";
